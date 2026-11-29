@@ -1,0 +1,402 @@
+<title>Day 3 Morning Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: same lab-notebook column as the Day 3–5 lessons; one section open at a time */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.3rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.tag.p{border-color:var(--cl);color:var(--cl)} .tag.t{border-color:var(--am);color:var(--am)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+nav.toc a{color:var(--cl)}
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:0}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 22px;display:flex;gap:12px;align-items:baseline}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"+";font-family:var(--mono);color:var(--cl);width:1ch}
+details.sec[open]>summary::before{content:"–"}
+details.sec>summary .eyebrow{white-space:nowrap}
+.body{padding:0 22px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.fb{font-size:.92rem;color:var(--muted)}
+.mono{font-family:var(--mono)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+pre.code{margin:0;padding:12px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-size:.8rem;line-height:1.55;overflow-x:auto;white-space:pre}
+pre.code .cm{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid2>*{min-width:0}
+.card{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--bg);display:flex;flex-direction:column;gap:6px;min-width:0}
+.card .k{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem;width:100%}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.92rem}
+.chk input{margin-top:5px;accent-color:var(--cl)}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.risk{border-radius:4px;padding:8px 12px;font-size:.9rem}
+.risk.badr{background:var(--bads)} .risk.okr{background:var(--oks)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+@media (prefers-reduced-motion:reduce){.meter div{transition:none}}
+.out{font-family:var(--mono);font-size:.8rem;border:1px dashed var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+.out .x{background:var(--bads);color:var(--bad);border-radius:2px;padding:0 2px}
+.out .y{background:var(--oks);color:var(--ok);border-radius:2px;padding:0 2px}
+.q{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.opt{text-align:left}
+.opt.right{border-color:var(--ok);background:var(--oks)} .opt.wrong{border-color:var(--bad);background:var(--bads)}
+.stats{display:flex;gap:14px;font-size:.9rem;color:var(--muted)}
+details.faq{border-top:1px solid var(--line);padding-top:10px} details.faq summary{cursor:pointer;font-weight:600}
+details.faq>*+*{margin-top:8px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.grid3>*{min-width:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kbd{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--bg);white-space:nowrap}
+ol li+li,ul li+li{margin-top:4px}
+.chk label{cursor:pointer}
+details.sec>summary{flex-wrap:wrap;row-gap:2px} details.sec>summary h2{min-width:0}
+.body>div{min-width:0}
+code{overflow-wrap:anywhere}
+.kind{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.k-talk{color:var(--op);background:var(--ops)} .k-guided{color:var(--cl);background:var(--cls)} .k-chal{color:var(--am);background:var(--ams)} .k-quiz{color:var(--ok);background:var(--oks)} .k-sim{color:var(--bad);background:var(--bads)} .k-demo{color:var(--muted);background:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.88rem;color:var(--muted)}
+.topic{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.04em;padding:2px 9px;border-radius:99px;border:1px dashed var(--muted);color:var(--ink);white-space:nowrap}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:.78rem}
+.pipe .st{border:1px solid var(--cl);background:var(--cls);color:var(--ink);border-radius:4px;padding:4px 8px;white-space:nowrap}
+.pipe .st b{color:var(--cl)} .pipe .ar{color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">FDE Forge · Day 3 morning · Mon 30 Nov 2026 · 9:30 AM to 12:30 PM</div>
+    <h1>Copilot on, data cleaned: build the store-day table</h1>
+    <p>This morning you switch on Copilot. Then you use it to build one table you can trust from the two raw Rossmann files. Copilot writes the code. You check every line, and the tests decide if it is right.</p>
+    <p>Open one section at a time. Each step names the file, the lines and the result you should see.</p>
+    <div class="legend"><span class="kind k-talk">Talk</span><span>trainer explains</span><span class="kind k-guided">Guided lab</span><span>trainer shows each step, then you repeat it</span><span class="kind k-chal">Challenge</span><span>you work on your own in pairs; the trainer gives hints only</span><span class="kind k-quiz">Quiz</span><span>read and answer; do not run anything</span></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#m0">Morning plan</a><a href="#m1">Recap quiz</a><a href="#m2">Copilot talk</a><a href="#m3">Data prep ideas</a><a href="#m4">L1 instructions file</a><a href="#m5">Build S1–S6</a><a href="#m6">Decision log</a><a href="#m7">Words</a>
+    </nav>
+  </header>
+
+  <!-- 0 -->
+  <details class="sec" id="m0" open>
+    <summary><span class="eyebrow">Overview</span><h2>The morning plan</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Time</th><th>Block</th><th>You finish with</th></tr>
+        <tr><td class="num">9:30–9:50</td><td><b>Recap quiz</b>: 6 broken snippets from Day 2</td><td>Your score out of 6</td></tr>
+        <tr><td class="num">9:50–10:10</td><td><b>Copilot talk</b> with live demo</td><td>The 4 checks before you accept code</td></tr>
+        <tr><td class="num">10:10–10:30</td><td><b>Data prep talk</b></td><td>The 6 stages: load, clean, join, add features, validate, save</td></tr>
+        <tr><td class="num">10:30–10:40</td><td><b>L1</b>: write <code>.github/copilot-instructions.md</code></td><td>The file is filled in</td></tr>
+        <tr><td class="num">10:40–11:00</td><td><b>Build S1–S2</b> with Copilot</td><td>5 tests pass</td></tr>
+        <tr><td class="num">11:00–11:15</td><td>Break</td><td></td></tr>
+        <tr><td class="num">11:15–12:30</td><td><b>Build S3–S6</b> with Copilot, one step at a time</td><td>19 of 19 tests pass and <code>rossmann.db</code> exists</td></tr>
+        <tr><td class="num">12:30–1:30</td><td>Lunch</td><td></td></tr>
+      </table></div>
+      <div class="problem"><b>Before 9:30</b>
+        <ol>
+          <li>Download <code>day3-starter.zip</code> from the FDE-Forge repo (folder <code>day03</code>). No GitHub account yet? Get the zip from the trainer on Teams. Unzip it.</li>
+          <li>Open the <code>day3-starter</code> folder in VS Code (File → Open Folder).</li>
+          <li>Open a terminal in VS Code (Terminal → New Terminal) and run these lines one by one:</li>
+        </ol>
+<pre class="code">python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python -m pytest -q</pre>
+        <p>Expected last line: <code>1 failed, 18 errors</code>. That is correct. Nothing is built yet.</p>
+        <p class="fb">SQLite needs no install. It is built into Python as <code>sqlite3</code>.</p>
+      </div>
+      <p class="not"><b>Pairs:</b> work in pairs all morning. One person types, the other reads every Copilot suggestion out loud before it is accepted. Swap after each step.</p>
+    </div>
+  </details>
+
+  <!-- 1 -->
+  <details class="sec" id="m1">
+    <summary><span class="kind k-quiz">Quiz</span><span class="eyebrow">9:30 · 20 min</span><span class="topic">Topic: Production Python (Day 2 recap)</span><h2>Recap quiz: what is wrong with this code?</h2></summary>
+    <div class="body">
+      <p>Each snippet breaks one Day 2 production rule. With your pair, write down: (1) which rule, (2) the fix in one line. Then press Show answer.</p>
+      <div id="recap"></div>
+      <p class="stats" id="recapScore">Score: 0 of 6 marked right</p>
+    </div>
+  </details>
+
+  <!-- 2 -->
+  <details class="sec" id="m2">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:50 · 20 min · talk with live demo</span><span class="topic">Topic: Copilot</span><h2>Copilot talk: how to use it, and how to check it</h2></summary>
+    <div class="body">
+      <div class="problem"><b>Why this matters</b>
+        <p>Copilot writes code fast. It also writes wrong code fast, and it sounds just as sure either way. Today you use it for real in the build. The rule stays: <b>Copilot assists. You own correctness.</b></p>
+      </div>
+      <div class="card"><div class="k">1 · Three ways to use it (5 min)</div>
+        <div class="scroll"><table>
+          <tr><th>Way</th><th>Use it for</th><th>Today</th></tr>
+          <tr><td><b>Inline</b> (grey text)</td><td>Finishing a line or a short function you are already writing. <span class="kbd">Tab</span> accepts, <span class="kbd">Esc</span> rejects.</td><td>Small edits in the build</td></tr>
+          <tr><td><b>Chat · Ask</b></td><td>Understanding: explain code or an error, draft a function. It changes nothing by itself.</td><td>Every build step (S1–S6)</td></tr>
+          <tr><td><b>Chat · Agent</b></td><td>A clear task across several files. It edits files and runs commands.</td><td>Not today. Only with a written scope (refer E3 on the Day 2 page).</td></tr>
+        </table></div>
+      </div>
+      <div class="card"><div class="k">2 · Three Chat prompts: explain, fix, test (5 min, live demo)</div>
+        <ul>
+          <li><b>Explain:</b> select code, then type <code>Explain the selected code line by line.</code> Use it on any line you can't explain.</li>
+          <li><b>Fix:</b> select the code, paste the error into Chat, then type <code>Fix this error. Change only the selected code.</code> Copilot fixes the <i>error</i>, not always the <i>answer</i>. Run the tests again.</li>
+          <li><b>Tests:</b> select a function and type <code>Write pytest tests for the selected function.</code> in plain words. Read the expected numbers. Copilot's tests can be wrong too.</li>
+        </ul>
+      </div>
+      <div class="card"><div class="k">3 · What Copilot can see (3 min)</div>
+        <p>It sees the open file, what you select, and files you attach with <code>#file</code>. It does <b>not</b> see your CSV data, the client meeting, or which files are locked. If it isn't written where Copilot can see it, Copilot guesses. That is why you write <code>.github/copilot-instructions.md</code> first (refer L1).</p>
+      </div>
+      <div class="card"><div class="k">4 · Four checks before you accept any code (5 min)</div>
+        <div class="grid2">
+          <div><b>Explain:</b> I can explain every line to my pair.</div>
+          <div><b>Prove:</b> the step's test passes.</div>
+          <div><b>Diff:</b> <code>git diff</code> shows only what I meant to change.</div>
+          <div><b>Scope:</b> only <code>src/prep.py</code> changed. Never <code>tests/</code> or <code>data/raw/</code>.</div>
+        </div>
+      </div>
+      <p class="fb">Copilot not working on your laptop? Sit with a buddy whose Copilot works, or use the "Show the code" box in each build step. Tell the trainer your name.</p>
+    </div>
+  </details>
+
+  <!-- 3 -->
+  <details class="sec" id="m3">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">10:10 · 20 min · talk</span><span class="topic">Topic: Data prep</span><h2>Data prep talk: the 6 stages (load, clean, join, add features, validate, save)</h2></summary>
+    <div class="body">
+      <div class="problem"><b>Why this matters</b>
+        <p>Later, the area manager asks your assistant: "What were store 1's average sales on promo days?" The LLM does not work out that number. Your code works it out from your table, and the LLM only puts it into words. If the table is wrong, the assistant gives the wrong number and sounds sure about it. The client's rule is <b>zero unsupported numbers</b>, and that rule is met or broken right here, in the data.</p>
+      </div>
+      <p><b>Data prep</b> means turning raw files into one table you can trust. It always has the same 6 stages, in this order. This morning you build one stage per step (S1 to S6).</p>
+      <div class="pipe" aria-label="Data prep stages"><span class="st"><b>1 LOAD</b> · S1</span><span class="ar">→</span><span class="st"><b>2 CLEAN</b> · S2</span><span class="ar">→</span><span class="st"><b>3 JOIN</b> · S3</span><span class="ar">→</span><span class="st"><b>4 ADD FEATURES</b> · S4</span><span class="ar">→</span><span class="st"><b>5 VALIDATE</b> · S5</span><span class="ar">→</span><span class="st"><b>6 SAVE</b> · S6</span></div>
+      <div class="scroll"><table>
+        <tr><th>Stage</th><th>What it does</th><th>In our data</th><th>If you skip it</th><th>Built in</th></tr>
+        <tr><td><b>1 Load</b></td><td>Read the files with the right types. Count the rows. Know what one row is (the <b>grain</b>).</td><td>Daily file: one row = one store on one day. Store file: one row = one store. <code>Date</code> must be a real date. <code>StateHoliday</code> must stay text.</td><td>Dates stay as text, so you can't take the month. Missing rows go unnoticed.</td><td>Step S1</td></tr>
+        <tr><td><b>2 Clean</b></td><td>Remove rows that must not be there. Decide what each blank means. Never fill a blank without a reason.</td><td>Store 5 on 20 Jul 2015 is in the file twice (lines 135 and 136 of <code>train_sample.csv</code>). Store 4 has a blank <code>CompetitionDistance</code>: it means unknown, not 0.</td><td>Store 5's July total is one day too high. A blank filled with 0 looks like a competitor next door.</td><td>Step S2</td></tr>
+        <tr><td><b>3 Join</b></td><td>Add each store's details to every daily row. Many daily rows match one store row. Count rows before and after.</td><td>336 rows before, 336 rows after. Every row gets its <code>StoreType</code>.</td><td>If the store file had a store twice, that store's days would double, with no error.</td><td>Step S3</td></tr>
+        <tr><td><b>4 Add features</b></td><td>Make new columns that answer the client's questions directly.</td><td><code>is_valid_sales_day</code> (open and sold something), <code>competition_open_months</code>, <code>competition_missing</code> (the flag for blanks from Stage 2).</td><td>Every later tool works these out again, each in its own way.</td><td>Step S4</td></tr>
+        <tr><td><b>5 Validate</b></td><td>Check the rules. <b>Stop</b> the run if a rule must never break. <b>Warn</b> if it is odd but possible.</td><td>Stop: duplicate store-day, negative sales, closed store with sales. Warn: store 7 on 14 Jul 2015 was open with 0 sales.</td><td>Bad numbers reach the client, and the assistant says them with confidence.</td><td>Step S5</td></tr>
+        <tr><td><b>6 Save</b></td><td>Write the clean table once, to one place every tool reads.</td><td>SQLite file <code>data/curated/rossmann.db</code>, table <code>store_day</code>, primary key (Store, Date).</td><td>Every tool cleans the CSV files again, and they disagree.</td><td>Step S6</td></tr>
+      </table></div>
+      <div class="card"><div class="k">Your files</div>
+        <p><code>data/raw/train_sample.csv</code> (337 rows, 12 stores, 29 June to 26 July 2015) and <code>data/raw/store_sample.csv</code> (12 stores), in the Day 3 starter. They are small cuts of the full Kaggle files <code>train.csv</code> and <code>store.csv</code> (Rossmann Store Sales). We do not download those today.</p>
+        <p class="fb">Why counting matters (Stage 1): the full train.csv should have 1,115 stores × 942 days = 1,050,330 rows. It has 1,017,209. 180 stores have no rows for Jul–Dec 2014. Averages for those stores are wrong if nobody counts.</p>
+      </div>
+      <p class="fb">The longer Day 2 version of these ideas has worked examples. Read it at home if you want more depth.</p>
+    </div>
+  </details>
+
+  <!-- 4 -->
+  <details class="sec" id="m4">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">10:30 · 10 min</span><span class="topic">Topic: Copilot: instructions file</span><h2>L1: tell Copilot the facts before it writes code</h2></summary>
+    <div class="body">
+      <div class="problem"><b>Why this matters</b>
+        <p>Copilot cannot see your data. When it doesn't know a column name, it guesses one that sounds right, like <code>df["is_open"]</code>. The real column is <code>Open</code>. The code looks fine and then fails, or quietly works on the wrong column. The instructions file gives Copilot the real names and rules before every answer.</p>
+      </div>
+      <p class="fb">Use Copilot Chat in <b>Ask</b> mode for all of L1. Ask mode answers only from what you give it. Agent mode can open your files by itself and would find the column names.</p>
+      <ol>
+        <li><b>Close every file first.</b> Close all tabs in the editor (Ctrl+K, then W). Copilot reads open files. If <code>train_sample.csv</code> is open, it sees the column names and the test is not fair.</li>
+        <li><b>Without the file.</b> Open Copilot Chat (Ctrl+Alt+I) and pick <b>Ask</b>. Type: <code>Write one pandas line that keeps only rows where the store was open and sold something.</code> Write down the column names it used.</li>
+        <li><b>Fill in the file.</b> Open <code>.github/copilot-instructions-draft.md</code>. Replace each of the 4 lines that start with <code>TODO</code> (lines 5, 10, 15 and 20) with your own text. Use the column names from <code>data/raw/train_sample.csv</code> line 1 and <code>data/raw/store_sample.csv</code> line 1. Save the file.</li>
+        <li><b>Turn the file on.</b> In the Explorer, right-click the file, choose Rename, and rename it to <code>copilot-instructions.md</code>. Copilot reads the file only when it has exactly this name, in the <code>.github</code> folder.</li>
+        <li><b>With the file.</b> Close all tabs again. Open a new Chat (the + button), pick <b>Ask</b>, and ask the same question. Write down the column names it used this time.</li>
+      </ol>
+      <div class="card"><div class="k">Check yourself</div>
+        <p>With the file, the answer should use exactly <code>Open == 1</code> and <code>Sales &gt; 0</code>. If it still uses other names, check that the file is renamed to exactly <code>.github/copilot-instructions.md</code> (the folder name starts with a dot) and that you started a new Chat. Under the answer, Copilot lists the files it used. The instructions file should be in that list.</p>
+      </div>
+      <details class="faq"><summary>Show a filled-in example</summary>
+<pre class="code">L5:  train columns: Store, DayOfWeek, Date, Sales, Customers, Open, Promo, StateHoliday, SchoolHoliday
+L10: store columns: Store, StoreType, Assortment, CompetitionDistance, CompetitionOpenSinceMonth, CompetitionOpenSinceYear, Promo2
+L15: Never invent a column. If a column you need is not listed above, say so and stop.
+L20: Do not edit tests/ or data/raw/. Only edit src/prep.py.</pre>
+      </details>
+    </div>
+  </details>
+
+  <!-- 5 -->
+  <details class="sec" id="m5">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">10:40 + 11:15 · 95 min · code-along</span><span class="topic">Topic: Data prep, built with Copilot</span><h2>Build the data prep pipeline: one stage per step (S1–S6)</h2></summary>
+    <div class="body">
+      <p>You build the 6 stages from the data prep talk (refer Data prep talk), one per step.</p>
+      <div class="pipe" aria-label="Data prep stages"><span class="st"><b>1 LOAD</b> · S1</span><span class="ar">→</span><span class="st"><b>2 CLEAN</b> · S2</span><span class="ar">→</span><span class="st"><b>3 JOIN</b> · S3</span><span class="ar">→</span><span class="st"><b>4 ADD FEATURES</b> · S4</span><span class="ar">→</span><span class="st"><b>5 VALIDATE</b> · S5</span><span class="ar">→</span><span class="st"><b>6 SAVE</b> · S6</span></div>
+      <div class="card" style="border-color:var(--ok)"><div class="k">The outcome of this lab</div>
+        <p>A working data prep program, written by you with Copilot. When you run it, it turns the 2 raw CSV files into <b>one clean table</b> in a database file, <code>data/curated/rossmann.db</code>. Every later day reads this table: the dashboard, the API and the AI assistant.</p>
+        <p>At the end you run it and use the table to answer a real client question with a number you can prove (refer "Run it end to end" at the bottom of this section).</p>
+      </div>
+      <div class="problem"><b>What you do in this lab</b>
+        <p>Open <code>src/prep.py</code>. It has 6 <b>empty</b> functions, one for each stage. Each one has only a description (the text in triple quotes, called a docstring) and one line: <code>raise NotImplementedError</code>. That line means "not written yet". Your job: replace that line with real code, one function per step, using Copilot.</p>
+        <p>Proof it works: run the step's tests. Before you start, nothing passes: pytest shows <code>1 failed, 18 errors</code>. After S6 it shows <code>19 passed</code>.</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>Stage</th><th>Function you write</th><th>Lines in src/prep.py</th></tr>
+        <tr><td>S1</td><td>1 Load</td><td><code>load_raw</code></td><td>24–32</td></tr>
+        <tr><td>S2</td><td>2 Clean</td><td><code>remove_duplicate_days</code></td><td>36–42</td></tr>
+        <tr><td>S3</td><td>3 Join</td><td><code>join_store</code></td><td>46–53</td></tr>
+        <tr><td>S4</td><td>4 Add features</td><td><code>add_features</code></td><td>57–65</td></tr>
+        <tr><td>S5</td><td>5 Validate</td><td><code>check_quality</code></td><td>69–76</td></tr>
+        <tr><td>S6</td><td>6 Save</td><td><code>save_to_sqlite</code></td><td>80–89</td></tr>
+      </table></div>
+      <p class="fb">The <code>run()</code> function at the bottom is already written. It calls your 6 functions in order. Don't change it.</p>
+      <p><b>How it runs (Guided lab):</b> for each step, the trainer does it on the projector first (3 min). Then you do the same step on your laptop (7 min). Then one pair reads out their check answer (2 min).</p>
+      <div class="card"><div class="k">How to do one step: the same 5 actions for S1, S2, … S6</div>
+        <ol>
+          <li>In <code>src/prep.py</code>, select the whole function named in the step (from <code>def</code> down to its <code>raise NotImplementedError</code> line).</li>
+          <li>Open Copilot Chat. Paste the prompt from the step. Read the code it suggests out loud with your pair.</li>
+          <li>Replace the <code>raise NotImplementedError</code> line with Copilot's code. Do not change any other function.</li>
+          <li>In the terminal, run the step's test command. Compare with the expected result.</li>
+          <li>Answer the step's check question in one line. If you can't, select the code and ask Copilot <code>Explain the selected code line by line.</code></li>
+        </ol>
+        <p class="fb">If a test fails, paste the error into Chat and type <code>Fix this error. Change only the selected code.</code> Then check that the fix only touched your function.</p>
+      </div>
+      <div class="meter" aria-label="Steps done"><div id="buildBar" style="width:0%"></div></div>
+      <p class="stats" id="buildCount">0 of 6 steps done</p>
+      <div id="steps"></div>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Run it end to end · after S6 · 10 min</div>
+        <p><b>1. Run all the tests.</b> In the terminal:</p>
+<pre class="code">python -m pytest -q</pre>
+        <p>Expected: <code>19 passed</code>.</p>
+        <p><b>2. Run the whole program.</b> This calls your 6 functions in order, through <code>run()</code>:</p>
+<pre class="code">python -m src.prep</pre>
+        <p>Expected output, 4 lines. Each line comes from one of your stages:</p>
+<pre class="code">INFO loaded 337 train rows, 12 store rows        <span class="cm">← Stage 1 Load</span>
+WARNING removed 1 duplicate store-day rows      <span class="cm">← Stage 2 Clean (store 5, 20 Jul)</span>
+WARNING 1 open days with zero sales              <span class="cm">← Stage 5 Validate (store 7, 14 Jul)</span>
+INFO wrote 336 rows to data/curated/rossmann.db  <span class="cm">← Stage 6 Save</span></pre>
+        <p class="fb">On Windows the path shows with backslashes. A new file now exists: <code>data/curated/rossmann.db</code>.</p>
+        <p><b>3. Answer the client from the table.</b> The client asks: "What are store 1's average sales on promo days when it was really trading?" Run this one line (it is all on one line):</p>
+<pre class="code">python -c "import sqlite3; c=sqlite3.connect('data/curated/rossmann.db'); print(c.execute('SELECT COUNT(*) FROM store_day').fetchone(), c.execute('SELECT ROUND(AVG(Sales)) FROM store_day WHERE Store=1 AND Promo=1 AND is_valid_sales_day=1').fetchone())"</pre>
+        <p>Expected: <code>(336,) (7365.0,)</code>. So the table has 336 rows, and the answer is <b>7,365 euros</b>. This is the number the AI assistant will quote later. Now you can show exactly where it came from.</p>
+        <p><b>4. Check style and commit.</b></p>
+<pre class="code">ruff check src             → All checks passed!
+git diff --stat            → only src/prep.py and the instructions file
+git add src .github
+git commit -m "Day 3: store-day table S1-S6"</pre>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6 -->
+  <details class="sec" id="m6">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">For the 4:30 show &amp; tell</span><span class="topic">Topic: Data prep</span><h2>Decision log: write down every choice, with a count</h2></summary>
+    <div class="body">
+      <div class="problem"><b>Why this matters</b>
+        <p>In the Sprint 1 defense the mentor asks: "Your assistant says store 1 averages 7,365 on promo days. Your teammate says 7,100. Which is right?" If your cleaning choices are only in someone's memory, you can't answer. The log answers it before it is asked.</p>
+      </div>
+      <p>Fill this in from your build. The first row is done for you. Every row needs a count. "Some rows had issues" is not evidence.</p>
+      <div class="scroll"><table>
+        <tr><th>ID</th><th>What we found</th><th>Count</th><th>Decision</th><th>Impact</th></tr>
+        <tr><td>DQ-01</td><td>Store 5 has 20 Jul 2015 twice</td><td class="num">1 row</td><td>Keep the first copy</td><td>337 → 336 rows</td></tr>
+        <tr><td>DQ-02</td><td>Open = 1 but Sales = 0 (which store, which day?)</td><td>?</td><td>?</td><td>?</td></tr>
+        <tr><td>DQ-03</td><td>CompetitionDistance blank (which store?)</td><td>?</td><td>?</td><td>?</td></tr>
+        <tr><td>DQ-04</td><td>Competition opening date blank (which store?)</td><td>?</td><td>?</td><td>?</td></tr>
+        <tr><td>DQ-05</td><td>Closed days, Open = 0</td><td>?</td><td>?</td><td>?</td></tr>
+      </table></div>
+      <details class="faq"><summary>Copy the template (Markdown)</summary>
+<pre class="code">| ID | What we found | Count | Options considered | Decision | Impact |
+|----|---------------|-------|--------------------|----------|--------|
+| DQ-01 | Store 5 has 20 Jul 2015 twice | 1 row | keep first / keep both / ask client | Keep first | 337 -> 336 rows |
+| DQ-02 | | | | | |</pre>
+      </details>
+    </div>
+  </details>
+
+  <!-- 7 -->
+  <details class="sec" id="m7">
+    <summary><span class="eyebrow">Reference</span><h2>Words from this morning</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><td><b>Grain</b></td><td>What one row of a table stands for. train.csv: one store on one day.</td></tr>
+        <tr><td><b>DataFrame</b></td><td>A pandas table. One column of it is a Series.</td></tr>
+        <tr><td><b>NaN</b></td><td>How pandas marks a blank number. Any sum with NaN gives NaN.</td></tr>
+        <tr><td><b>Join (merge)</b></td><td>Adding columns from one table to another using a shared column, here <code>Store</code>.</td></tr>
+        <tr><td><b>Many-to-one</b></td><td>Many rows on the left match exactly one row on the right.</td></tr>
+        <tr><td><b>Feature</b></td><td>A new column made from raw columns, so a question or model can use it directly.</td></tr>
+        <tr><td><b>Primary key</b></td><td>The columns that must be unique in a table. Here (Store, Date).</td></tr>
+        <tr><td><b>UAT-locked</b></td><td>Files nobody may change without the client's OK, here <code>tests/</code> and <code>data/raw/</code>.</td></tr>
+        <tr><td><b>copilot-instructions.md</b></td><td>A file Copilot reads before every Chat answer in this repo. It holds your facts and rules.</td></tr>
+        <tr><td><b>Chat prompts</b></td><td>Plain-English requests in Copilot Chat: explain the selected code, fix an error, write tests. No slash commands needed.</td></tr>
+      </table></div>
+    </div>
+  </details>
+</div>
+
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('details.sec')];
+  secs.forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) secs.forEach(o=>{ if(o!==d) o.open=false; }); }));
+  function go(id){ const t=document.getElementById(id); if(t&&t.classList.contains('sec')){ t.open=true; t.scrollIntoView({block:'start'}); } }
+  document.querySelectorAll('nav.toc a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); go(a.getAttribute('href').slice(1)); }));
+  window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  if(location.hash) go(location.hash.slice(1));
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+  /* recap quiz */
+  const R=[
+    ['Typing','def avg_sales(rows):\n    return sum(r.sales for r in rows) / len(rows)','No type hints. A reader cannot tell what goes in or comes out, and ruff (rule ANN) flags it.','def avg_sales(rows: list[StoreDay]) -> float:'],
+    ['OOP (dataclass)','row = {"store": 1, "sales": 7796}\nprint(row["Sale"])','A plain dict lets a typo like "Sale" through until the code runs, then it crashes with KeyError.','Use the frozen dataclass StoreDay, so row.sale is caught by the editor and by ruff.'],
+    ['Logging','print("loaded", len(rows), "rows")','print() output is lost in production and has no level or time. ruff (rule T20) flags it.','logger.info("loaded %d rows", len(rows))'],
+    ['Exceptions','try:\n    sales = int(value)\nexcept:\n    sales = 0','A bare except hides bad data: "abc" quietly becomes 0 sales.','except ValueError as exc: raise DataQualityError(f"line {n}: bad sales {value!r}") from exc'],
+    ['Code quality','import os\nimport pandas as pd\ndf=pd.read_csv("train.csv");df=df[df.Open==1]','os is never used, two statements share one line, and there are no spaces around =.','Run ruff check --fix and black . (or let pre-commit run them on commit).'],
+    ['Testing (pytest)','def test_avg_sales():\n    avg_sales(ROWS)','The test has no assert, so it passes even when the answer is wrong.','assert avg_sales(ROWS) == 6500.0']
+  ];
+  const rs=store.get('d3m_recap');
+  const recap=document.getElementById('recap');
+  R.forEach((q,i)=>{
+    const d=document.createElement('div'); d.className='q';
+    d.innerHTML=`<h3>Snippet ${i+1}</h3><pre class="code">${esc(q[1])}</pre>
+      <div class="row"><button data-a>Show answer</button></div>
+      <div hidden data-ans class="card"><div class="k">Rule broken · ${esc(q[0])}</div><p>${esc(q[2])}</p><p><b>Fix:</b> <code>${esc(q[3])}</code></p>
+      <div class="row"><span class="fb">Did your pair get both the rule and the fix?</span><button data-y>Yes</button><button data-n>Not yet</button></div></div>`;
+    const ans=d.querySelector('[data-ans]');
+    d.querySelector('[data-a]').onclick=()=>{ans.hidden=!ans.hidden};
+    const y=d.querySelector('[data-y]'),n=d.querySelector('[data-n]');
+    const paint=()=>{y.classList.toggle('on',rs[i]===1);n.classList.toggle('on',rs[i]===0);document.getElementById('recapScore').textContent=`Score: ${Object.values(rs).filter(v=>v===1).length} of 6 marked right`;};
+    y.onclick=()=>{rs[i]=1;store.set('d3m_recap',rs);paint()}; n.onclick=()=>{rs[i]=0;store.set('d3m_recap',rs);paint()};
+    paint(); recap.appendChild(d);
+  });
+
+  /* build steps */
+  const B=[{"id": "S1", "time": "10:40 · 10 min", "title": "Load both files", "fn": "load_raw", "lines": "24–32", "why": "Dates must be real dates, so we can take the month and year later. StateHoliday must stay text, because the real file mixes 0, \"0\" and \"a\".", "prompt": "Fill in load_raw in src/prep.py. Follow its docstring exactly. Use pd.read_csv with parse_dates for Date and dtype str for StateHoliday. Log the row counts with logger.info. Change no other function.", "expect": "3 passed, 16 deselected", "q": "How many rows does train_sample.csv have, and how many stores?", "a": "337 rows and 12 stores (test_s1_row_counts, tests/test_prep.py line 42).", "code": "def load_raw(train_path: Path, store_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:\n    \"\"\"Read both CSVs. Date becomes a real date. StateHoliday stays text.\"\"\"\n    train = pd.read_csv(train_path, dtype={\"StateHoliday\": str}, parse_dates=[\"Date\"])\n    store = pd.read_csv(store_path)\n    logger.info(\"loaded %d train rows, %d store rows\", len(train), len(store))\n    return train, store", "stage": "Stage 1 · LOAD"}, {"id": "S2", "time": "10:50 · 10 min", "title": "Remove duplicate store-days", "fn": "remove_duplicate_days", "lines": "36–42", "why": "One store-day counted twice makes every total for that store too high.", "prompt": "Fill in remove_duplicate_days in src/prep.py. Follow its docstring. Use drop_duplicates on Store and Date, keep the first copy, do not change the input DataFrame, and log a warning with the count removed.", "expect": "2 passed, 17 deselected", "q": "Which store and date was duplicated, and how many rows are left?", "a": "Store 5 on 2015-07-20. 336 rows are left.", "code": "def remove_duplicate_days(train: pd.DataFrame) -> tuple[pd.DataFrame, int]:\n    \"\"\"Keep one row per (Store, Date). Return the table and how many rows were removed.\"\"\"\n    before = len(train)\n    deduped = train.drop_duplicates(subset=[\"Store\", \"Date\"], keep=\"first\").reset_index(drop=True)\n    removed = before - len(deduped)\n    if removed:\n        logger.warning(\"removed %d duplicate store-day rows\", removed)\n    return deduped, removed", "stage": "Stage 2 · CLEAN"}, {"id": "S3", "time": "11:15 · 10 min", "title": "Join the store details", "fn": "join_store", "lines": "46–53", "why": "Each daily row needs its StoreType and competition details. The row count must not change.", "prompt": "Fill in join_store in src/prep.py. Left-merge store onto train on Store with validate=\"many_to_one\". Raise DataQualityError if the row count changes or if any StoreType is blank after the merge. Name the missing stores in the error message.", "expect": "2 passed, 17 deselected", "q": "test_s3_unknown_store_is_an_error (tests/test_prep.py line 82) removes one store from store.csv. Which store, and what must happen?", "a": "Store 12 is removed. join_store must raise DataQualityError, because store 12's daily rows now have a blank StoreType.", "code": "def join_store(train: pd.DataFrame, store: pd.DataFrame) -> pd.DataFrame:\n    \"\"\"Add store columns to every daily row. Many daily rows match one store row.\"\"\"\n    joined = train.merge(store, on=\"Store\", how=\"left\", validate=\"many_to_one\")\n    if len(joined) != len(train):\n        raise DataQualityError(f\"join changed row count: {len(train)} -> {len(joined)}\")\n    if joined[\"StoreType\"].isna().any():\n        missing = sorted(joined.loc[joined[\"StoreType\"].isna(), \"Store\"].unique())\n        raise DataQualityError(f\"stores missing from store file: {missing}\")\n    return joined", "stage": "Stage 3 · JOIN"}, {"id": "S4", "time": "11:25 · 20 min", "title": "Add three feature columns", "fn": "add_features", "lines": "57–65", "why": "The client asks about \"real trading days\" and \"how long the competitor has been open\". These columns answer that directly.", "prompt": "Fill in add_features in src/prep.py. Follow its docstring exactly. Work on a copy. competition_open_months = (Date year - CompetitionOpenSinceYear) * 12 + (Date month - CompetitionOpenSinceMonth), with negative values set to 0 and blanks left as NaN. Use only the column names in .github/copilot-instructions.md.", "expect": "5 passed, 14 deselected", "q": "What is competition_open_months for store 1 on 2015-07-01, and how is it worked out?", "a": "82. Store 1's competitor opened in September 2008: (2015 − 2008) × 12 + (7 − 9) = 84 − 2 = 82.", "code": "def add_features(df: pd.DataFrame) -> pd.DataFrame:\n    \"\"\"Add is_valid_sales_day, competition_open_months and competition_missing.\"\"\"\n    out = df.copy()\n    out[\"is_valid_sales_day\"] = ((out[\"Open\"] == 1) & (out[\"Sales\"] > 0)).astype(int)\n    months = (out[\"Date\"].dt.year - out[\"CompetitionOpenSinceYear\"]) * 12 + (\n        out[\"Date\"].dt.month - out[\"CompetitionOpenSinceMonth\"]\n    )\n    out[\"competition_open_months\"] = months.clip(lower=0)\n    out[\"competition_missing\"] = out[\"CompetitionDistance\"].isna().astype(int)\n    return out", "stage": "Stage 4 · ADD FEATURES"}, {"id": "S5", "time": "11:45 · 20 min", "title": "Check the rules: stop or warn", "fn": "check_quality", "lines": "69–76", "why": "Some problems must stop the run before bad numbers reach the client. Others only need a warning in the log.", "prompt": "Fill in check_quality in src/prep.py. Follow its docstring exactly. Raise DataQualityError for the three stop rules. For the warn rule, return the text \"<count> open days with zero sales\" in a list and log it with logger.warning.", "expect": "3 passed, 16 deselected", "q": "Which row causes the warning? Give the store and the date.", "a": "Store 7 on 2015-07-14: Open = 1 but Sales = 0. Warning text: \"1 open days with zero sales\".", "code": "def check_quality(df: pd.DataFrame) -> list[str]:\n    \"\"\"Return warnings. Raise DataQualityError for rules that must never break.\"\"\"\n    if df.duplicated(subset=[\"Store\", \"Date\"]).any():\n        raise DataQualityError(\"duplicate (Store, Date) rows\")\n    if (df[\"Sales\"] < 0).any():\n        raise DataQualityError(\"negative sales\")\n    closed_with_sales = int(((df[\"Open\"] == 0) & (df[\"Sales\"] > 0)).sum())\n    if closed_with_sales:\n        raise DataQualityError(f\"{closed_with_sales} closed days have sales\")\n    warnings: list[str] = []\n    open_zero = int(((df[\"Open\"] == 1) & (df[\"Sales\"] == 0)).sum())\n    if open_zero:\n        warnings.append(f\"{open_zero} open days with zero sales\")\n    for warning in warnings:\n        logger.warning(\"%s\", warning)\n    return warnings", "stage": "Stage 5 · VALIDATE"}, {"id": "S6", "time": "12:05 · 20 min", "title": "Save to SQLite and answer the client", "fn": "save_to_sqlite", "lines": "80–89", "why": "One file that every later tool reads. The primary key blocks duplicates for good.", "prompt": "Fill in save_to_sqlite in src/prep.py. Follow its docstring exactly. Use sqlite3. Drop table store_day if it exists, create it with PRIMARY KEY (Store, Date), store Date as text YYYY-MM-DD, write blanks as NULL, and return the number of rows written.", "expect": "3 passed, 16 deselected", "q": "What is store 1's average sales on promo days that were real trading days? (test_s6_client_question, line 142)", "a": "7,365 euros. SQL: SELECT ROUND(AVG(Sales)) FROM store_day WHERE Store = 1 AND Promo = 1 AND is_valid_sales_day = 1.", "code": "def save_to_sqlite(df: pd.DataFrame, db_path: Path) -> int:\n    \"\"\"Write the table to SQLite with primary key (Store, Date). Return rows written.\"\"\"\n    rows = df.copy()\n    rows[\"Date\"] = rows[\"Date\"].dt.strftime(\"%Y-%m-%d\")\n    with sqlite3.connect(db_path) as con:\n        con.execute(\"DROP TABLE IF EXISTS store_day\")\n        con.execute(\n            \"CREATE TABLE store_day (Store INTEGER, Date TEXT, Sales INTEGER, Open INTEGER, \"\n            \"Promo INTEGER, StoreType TEXT, is_valid_sales_day INTEGER, \"\n            \"competition_open_months REAL, competition_missing INTEGER, \"\n            \"PRIMARY KEY (Store, Date))\"\n        )\n        cols = [\n            \"Store\", \"Date\", \"Sales\", \"Open\", \"Promo\", \"StoreType\",\n            \"is_valid_sales_day\", \"competition_open_months\", \"competition_missing\",\n        ]\n        con.executemany(\n            f\"INSERT INTO store_day VALUES ({','.join('?' * len(cols))})\",\n            rows[cols].astype(object).where(rows[cols].notna(), None).values.tolist(),\n        )\n    logger.info(\"wrote %d rows to %s\", len(rows), db_path)\n    return len(rows)", "stage": "Stage 6 · SAVE"}];
+  const bs=store.get('d3m_build'); const steps=document.getElementById('steps');
+  function count(){const n=Object.values(bs).filter(Boolean).length;document.getElementById('buildBar').style.width=(n/6*100)+'%';document.getElementById('buildCount').textContent=`${n} of 6 steps done`;}
+  B.forEach((s,i)=>{
+    const d=document.createElement('div'); d.className='card';
+    d.innerHTML=`<div class="k">${s.id} · ${esc(s.time)}</div><span class="topic" style="align-self:flex-start">Data prep ${s.stage}</span><h3>${esc(s.title)}</h3>
+      <p><b>Function:</b> <code>${s.fn}</code>, <code>src/prep.py</code> lines ${s.lines}.</p>
+      <p><b>Why:</b> ${s.why}</p>
+      <p><b>Prompt for Copilot Chat:</b></p><pre class="code">${esc(s.prompt)}</pre>
+      <p><b>Run:</b> <code>python -m pytest -q -k ${s.id.toLowerCase()}</code> → expected <code>${s.expect}</code></p>
+      <p><b>Check question:</b> ${s.q}</p>
+      <details class="faq"><summary>Show the code (Plan D, or if you are stuck)</summary><pre class="code">${esc(s.code)}</pre></details>
+      <label class="chk"><input type="checkbox" ${bs[i]?'checked':''}><span>Tests pass and we wrote our answer to the check question</span></label>`;
+    d.querySelector('input[type=checkbox]').onchange=e=>{bs[i]=e.target.checked;store.set('d3m_build',bs);count()};
+    steps.appendChild(d);
+  });
+  count();
+})();
+</script>

@@ -1,0 +1,571 @@
+<title>Day 3 Transformers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: same lab-notebook column as the Day 3–5 lessons; one section open at a time */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.3rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.tag.p{border-color:var(--cl);color:var(--cl)} .tag.t{border-color:var(--am);color:var(--am)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+nav.toc a{color:var(--cl)}
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:0}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 22px;display:flex;gap:12px;align-items:baseline}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"+";font-family:var(--mono);color:var(--cl);width:1ch}
+details.sec[open]>summary::before{content:"–"}
+details.sec>summary .eyebrow{white-space:nowrap}
+.body{padding:0 22px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.fb{font-size:.92rem;color:var(--muted)}
+.mono{font-family:var(--mono)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+pre.code{margin:0;padding:12px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-size:.8rem;line-height:1.55;overflow-x:auto;white-space:pre}
+pre.code .cm{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid2>*{min-width:0}
+.card{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--bg);display:flex;flex-direction:column;gap:6px;min-width:0}
+.card .k{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem;width:100%}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.92rem}
+.chk input{margin-top:5px;accent-color:var(--cl)}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.risk{border-radius:4px;padding:8px 12px;font-size:.9rem}
+.risk.badr{background:var(--bads)} .risk.okr{background:var(--oks)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+@media (prefers-reduced-motion:reduce){.meter div{transition:none}}
+.out{font-family:var(--mono);font-size:.8rem;border:1px dashed var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+.out .x{background:var(--bads);color:var(--bad);border-radius:2px;padding:0 2px}
+.out .y{background:var(--oks);color:var(--ok);border-radius:2px;padding:0 2px}
+.q{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.opt{text-align:left}
+.opt.right{border-color:var(--ok);background:var(--oks)} .opt.wrong{border-color:var(--bad);background:var(--bads)}
+.stats{display:flex;gap:14px;font-size:.9rem;color:var(--muted)}
+details.faq{border-top:1px solid var(--line);padding-top:10px} details.faq summary{cursor:pointer;font-weight:600}
+details.faq>*+*{margin-top:8px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.grid3>*{min-width:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kbd{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:var(--bg);white-space:nowrap}
+ol li+li,ul li+li{margin-top:4px}
+.chk label{cursor:pointer}
+details.sec>summary{flex-wrap:wrap;row-gap:2px} details.sec>summary h2{min-width:0}
+.body>div{min-width:0}
+code{overflow-wrap:anywhere}
+.kind{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.k-talk{color:var(--op);background:var(--ops)} .k-guided{color:var(--cl);background:var(--cls)} .k-chal{color:var(--am);background:var(--ams)} .k-quiz{color:var(--ok);background:var(--oks)} .k-sim{color:var(--bad);background:var(--bads)} .k-demo{color:var(--muted);background:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.88rem;color:var(--muted)}
+.topic{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.04em;padding:2px 9px;border-radius:99px;border:1px dashed var(--muted);color:var(--ink);white-space:nowrap}
+</style>
+
+<style>
+.ws input{width:5.2em;font:inherit;font-family:var(--mono);font-size:.85rem;padding:2px 4px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink)}
+.ws input.ok{border-color:var(--ok);background:var(--oks)} .ws input.bad{border-color:var(--bad);background:var(--bads)}
+.topic{white-space:normal!important}
+.part{font-family:var(--display);font-size:1.1rem;margin-top:10px;padding:8px 12px;border-left:4px solid var(--cl);background:var(--surface)}
+</style>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">FDE Forge · Day 3 · Transformer Architecture · Part 1 Mon 30 Nov afternoon · Part 2 Tue 1 Dec morning</div>
+    <h1>Transformers: how an LLM reads our store notes</h1>
+    <p>You will work out one attention step by hand, build and train a 2-layer mini Transformer in PyTorch, look at its attention weights, and explain it all to a store manager in plain words.</p>
+    <p>Open one section at a time. Every lab says what you end with, what to run and what you should see.</p>
+    <div class="legend"><span class="kind k-talk">Talk</span><span>trainer explains</span><span class="kind k-guided">Guided lab</span><span>trainer shows each step, then you repeat it</span><span class="kind k-chal">Challenge</span><span>you work on your own in pairs; the trainer gives hints only</span><span class="kind k-quiz">Quiz</span><span>read and answer; do not run anything</span></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#t0">Plan</a><a href="#t1">Talk 1</a><a href="#t2">Guided lab 1</a><a href="#t3">Talk 2</a><a href="#t4">Guided lab 2</a><a href="#t5">Data prep show &amp; tell</a><a href="#t6">Part 1 checkpoint</a><a href="#t7">Guided lab 3</a><a href="#t8">Talk 3</a><a href="#t9">Challenge 1</a><a href="#t10">Challenge 2</a><a href="#t11">Team presentations</a><a href="#t12">Checkpoint</a><a href="#t13">Quiz</a><a href="#t14">Words</a>
+    </nav>
+  </header>
+
+  <!-- 0 -->
+  <details class="sec" id="t0" open>
+    <summary><span class="eyebrow">Overview</span><h2>The plan: what the Day 3 TOC asks for, and when we do it</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Day 3 TOC item</th><th>Where on this page</th></tr>
+        <tr><td><b>Topics:</b> positional encoding, self-attention</td><td>Talk 1, Guided lab 1</td></tr>
+        <tr><td><b>Topics:</b> multi-head attention, encoder vs decoder</td><td>Talk 2, Guided lab 2</td></tr>
+        <tr><td><b>Topic:</b> why LLMs hallucinate</td><td>Talk 3, Challenge 1</td></tr>
+        <tr><td><b>Guided lab:</b> build a 2-layer mini Transformer in PyTorch; visualise attention weights</td><td>Guided labs 2 and 3</td></tr>
+        <tr><td><b>Challenge:</b> explain token-to-token attention on a Rossmann store narrative; write a 1-page explainer for a store manager</td><td>Challenges 1 and 2</td></tr>
+        <tr><td><b>Capstone increment:</b> teams present "how an LLM reads our store data and policy notes"</td><td>Team presentations</td></tr>
+        <tr><td><b>Checkpoint:</b> lab commit, explainer peer-reviewed</td><td>Checkpoint</td></tr>
+      </table></div>
+      <div class="part">Part 1 · Monday 30 November, afternoon</div>
+      <div class="scroll"><table>
+        <tr><th>Time</th><th>Block</th><th>You finish with</th></tr>
+        <tr><td class="num">1:30–1:50</td><td><b>Talk 1</b>: next token, word order, attention</td><td>The 5 attention steps</td></tr>
+        <tr><td class="num">1:50–2:30</td><td><b>Guided lab 1</b>: one attention step by hand, then in Python</td><td>Your hand numbers match the code</td></tr>
+        <tr><td class="num">2:30–2:50</td><td><b>Talk 2</b>: many heads, the block, the mask, encoder vs decoder</td><td></td></tr>
+        <tr><td class="num">2:50–3:00</td><td><b>Guided lab 2</b>, setup: open the notebook in Colab</td><td>Step 0 runs</td></tr>
+        <tr><td class="num">3:00–3:15</td><td>Break</td><td></td></tr>
+        <tr><td class="num">3:15–4:30</td><td><b>Guided lab 2</b>: build the 2-layer model in PyTorch (Steps 1–5)</td><td>A built, untrained model</td></tr>
+        <tr><td class="num">4:30–5:20</td><td><b>Data prep show &amp; tell</b> (from this morning)</td><td>Decision log presented</td></tr>
+        <tr><td class="num">5:20–5:45</td><td><b>Part 1 checkpoint</b>: commit</td><td>Morning code and notebook committed</td></tr>
+        <tr><td class="num">5:45–6:00</td><td>Wrap-up</td><td></td></tr>
+      </table></div>
+      <div class="part">Part 2 · Tuesday 1 December, morning</div>
+      <div class="scroll"><table>
+        <tr><th>Time</th><th>Block</th><th>You finish with</th></tr>
+        <tr><td class="num">9:30–10:15</td><td><b>Guided lab 3</b>: train it, make it write, draw the attention weights (Steps 6–9)</td><td>A trained model and its heatmaps</td></tr>
+        <tr><td class="num">10:15–10:35</td><td><b>Talk 3</b>: why LLMs hallucinate</td><td></td></tr>
+        <tr><td class="num">10:35–11:00</td><td><b>Challenge 1</b>: token-to-token attention on a store narrative</td><td>3 explained links, 2 experiments</td></tr>
+        <tr><td class="num">11:00–11:15</td><td>Break</td><td></td></tr>
+        <tr><td class="num">11:15–11:45</td><td><b>Challenge 2</b>: 1-page explainer for a store manager</td><td><code>explainer.md</code></td></tr>
+        <tr><td class="num">11:45–12:20</td><td><b>Team presentations</b>: how an LLM reads our store data and policy notes</td><td>5 minutes per team</td></tr>
+        <tr><td class="num">12:20–12:30</td><td><b>Checkpoint</b>: lab commit, explainer peer review</td><td>Commit done, review given</td></tr>
+      </table></div>
+      <div class="problem"><b>Before 1:30</b>
+        <ol>
+          <li>VS Code open with your <code>day3-starter</code> folder from this morning. You need <code>extras/attention_by_hand.py</code> in Guided lab 1.</li>
+          <li>The file <code>day3-transformer-lab.ipynb</code> (from the trainer) saved on your laptop. You open it in Colab in Guided lab 2.</li>
+          <li>A Google account you can sign in with, for Colab.</li>
+          <li>A calculator (the phone one is fine), and a pen and paper.</li>
+        </ol>
+      </div>
+      <p class="not"><b>Pairs:</b> keep your morning pair. Non-CS learners sit with a buddy who has coded before.</p>
+    </div>
+  </details>
+
+  <!-- 1 -->
+  <details class="sec" id="t1">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">Part 1 · 1:30 · 20 min</span><span class="topic">Topic: Positional encoding + self-attention</span><h2>Talk 1: what happens between text in and next word out</h2></summary>
+    <div class="body">
+      <div class="card"><div class="k">Idea 1 · The model only guesses the next token</div>
+        <p>Give a trained model <code>Store 262 sales fell after the promo</code>. It does not return a sentence. It returns a score for every token it knows, turned into chances that add up to 1:</p>
+        <div id="nextBars"></div>
+        <p>The app picks one, adds it to the end, and runs the whole model again. A 200-word answer is about 260 of these steps. That loop is all "writing" is.</p>
+        <p class="fb">Why it matters: the model has no table of facts inside it. It only knows which words usually come next. Keep this in mind for Talk 3.</p>
+      </div>
+      <div class="card"><div class="k">Idea 2 · Word order has to be added on purpose (positional encoding)</div>
+        <p><code>Store 85 outsold 262</code> and <code>Store 262 outsold 85</code> have the same tokens and opposite meanings. Attention (refer Idea 3) looks at all tokens at once, so on its own it can't tell the two apart.</p>
+        <p>The fix: each token gets a <b>position vector</b> added to its numbers, one for slot 1, one for slot 2, and so on. In our lab model these are learned during training (you will see <code>pos_emb</code> in Guided lab 2, Step 4b).</p>
+        <p class="fb">If you skip it: "sales fell after the promo" and "the promo fell after sales" look the same to the model.</p>
+      </div>
+      <div class="card"><div class="k">Idea 3 · Attention: each token picks which earlier tokens matter to it</div>
+        <p>In <code>Store sales fell</code>, the token <code>fell</code> alone only means "went down". It needs to know <i>what</i> fell. Each token makes three short lists of numbers:</p>
+        <ul>
+          <li><b>Query (Q)</b>: what am I looking for?</li>
+          <li><b>Key (K)</b>: what do I contain? Others match their Query against it.</li>
+          <li><b>Value (V)</b>: what I pass on if I am picked.</li>
+        </ul>
+        <p><b>Q, K and V in plain words</b>, for the sentence <code>Store sales fell</code>, when <code>fell</code> is the word asking:</p>
+        <div class="scroll"><table>
+          <tr><th>Word</th><th>Query (Q): what it looks for</th><th>Key (K): what it offers to be found</th><th>Value (V): what it passes on if picked</th></tr>
+          <tr><td><code>fell</code> (asking)</td><td>"I mean <i>went down</i>. What went down? I need a thing that can be measured and can change."</td><td>"I am a change word."</td><td>"down, a drop"</td></tr>
+          <tr><td><code>sales</code></td><td></td><td>"I am a measurable amount, and amounts go up and down." <b>Strong match</b> for fell's query.</td><td>"the money taken in a day"</td></tr>
+          <tr><td><code>Store</code></td><td></td><td>"I am a thing, a place." <b>Weak match</b>: a store is a thing, but a store doesn't go down.</td><td>"which shop this is about"</td></tr>
+        </table></div>
+        <p>So after attention, <code>fell</code> means "<b>sales</b> went down", not just "went down". Each word also makes its own Query and asks its own question at the same time. The table shows only <code>fell</code>'s.</p>
+        <p>The numbers below follow this reading. Think of the first number in Q and K as "is a measurable thing" and the second as "is about change". <code>fell</code>'s Q = [1, 1] asks for both. <code>sales</code>' K = [2, 1] has both, so it scores highest.</p>
+        <p class="fb">Where this breaks: in a real model, nobody names the numbers. Q, K and V have 64 or more numbers each, set by training, and no single number means "measurable" or "change". The words above are a way to read what the numbers do, not what is stored.</p>
+        <p><b>Where Q, K and V come from.</b> In a real model, each token's vector is multiplied by three learned tables (weight matrices), one each for Q, K and V. Training sets those tables. Here we skip that and simply <b>pick small numbers by hand</b>, 2 numbers per list, so you can do the sums on paper. <code>Q = [1, 1]</code> is one such pick for <code>fell</code>.</p>
+        <p><b>Length</b> means how many numbers are in each list. Here every Q and K has 2 numbers, so the length is 2 and we divide by √2 ≈ 1.414. Real models use 64 or 128 numbers per list. Purpose: without it, long lists give huge scores, and step 4 then gives almost all the weight to one word.</p>
+        <p><b>The 5 steps:</b> (1) multiply Q with each K and add up, (2) divide by √(length) = √2, (3) take e to the power of each, (4) divide each by the total so they add up to 1, (5) mix the Values using those weights.</p>
+        <p><b>Try it.</b> Change the Query and watch which word <code>fell</code> listens to.</p>
+        <div class="row"><label>Q = [ <input id="q0" type="number" step="0.5" value="1" style="width:4.5em"> , <input id="q1" type="number" step="0.5" value="1" style="width:4.5em"> ]</label></div>
+        <div class="scroll"><table id="attTbl"></table></div>
+        <p class="out" id="attOut"></p>
+        <p class="fb">If you skip attention: every word keeps only its own meaning, and the last word can't predict a sensible next word.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 2 -->
+  <details class="sec" id="t2">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">Part 1 · 1:50 · 40 min</span><span class="topic">Topic: Self-attention</span><h2>Guided lab 1: one attention step by hand, then in Python</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>You work out what <code>fell</code> pays attention to, on paper. Then a 5-line Python program gives the same numbers. You can now explain every number in an attention step.</p>
+      </div>
+      <p><b>How it runs:</b> the trainer does each step on the projector first. Then you do it with your pair.</p>
+
+      <h3>Step A · By hand · 20 min</h3>
+      <p>Use the numbers below. Fill in each box with a calculator, to 3 decimal places. Then press <b>Check</b>. Green = right, red = try again.</p>
+<pre class="code">Q for "fell" = [1, 1]
+K:  Store = [1, 0]    sales = [2, 1]    fell = [0, 1]
+V:  Store = [0, 1]    sales = [4, 0]    fell = [1, 2]</pre>
+      <div class="scroll ws"><table>
+        <tr><th>Step</th><th>Store</th><th>sales</th><th>fell</th></tr>
+        <tr><td>1 · Q·K</td><td><input data-a="1"></td><td><input data-a="3"></td><td><input data-a="1"></td></tr>
+        <tr><td>2 · ÷√2</td><td><input data-a="0.707"></td><td><input data-a="2.121"></td><td><input data-a="0.707"></td></tr>
+        <tr><td>3 · e<sup>x</sup></td><td><input data-a="2.028"></td><td><input data-a="8.342"></td><td><input data-a="2.028"></td></tr>
+        <tr><td>4 · ÷ total</td><td><input data-a="0.164"></td><td><input data-a="0.673"></td><td><input data-a="0.164"></td></tr>
+      </table></div>
+      <p>Step 5, the new vector for <code>fell</code> = weight × V, added up number by number: [ <span class="ws"><input data-a="2.855"></span> , <span class="ws"><input data-a="0.491"></span> ]</p>
+      <div class="row"><button id="wsCheck">Check</button><span class="stats" id="wsScore"></span></div>
+      <p class="fb">Hint for step 3: on a phone calculator, use the <code>eˣ</code> key. Hint for step 5: 0.164×[0,1] + 0.673×[4,0] + 0.164×[1,2].</p>
+      <p><b>Check question A:</b> Which word does <code>fell</code> listen to most, and with what weight? What does the new vector now mostly carry?</p>
+
+      <h3>Step B · Same step in Python · 10 min</h3>
+      <p>In VS Code, open the <code>day3-starter</code> folder. In the terminal, run:</p>
+<pre class="code">python extras/attention_by_hand.py</pre>
+      <p>Expected output:</p>
+<pre class="code">Store  scaled score 0.707  weight 0.164
+sales  scaled score 2.121  weight 0.673
+fell   scaled score 0.707  weight 0.164
+new vector for 'fell': [2.855 0.491]</pre>
+      <p>Open <code>extras/attention_by_hand.py</code>. Lines 13 to 17 are the 5 steps, one line each. Select lines 13 to 17 and type in Copilot Chat: <code>Explain the selected code line by line.</code></p>
+      <p><b>Check question B:</b> Which line of the file is step 4? What does <code>@</code> do on line 13?</p>
+
+      <h3>Step C · Predict, then run · 10 min</h3>
+      <p>On line 9, change the query to <code>[0.0, 2.0]</code>. <b>Before you run it</b>, write your guess: which word will <code>fell</code> listen to most now? Then run it again.</p>
+      <p>Expected output:</p>
+<pre class="code">Store  scaled score 0.000  weight 0.108
+sales  scaled score 1.414  weight 0.446
+fell   scaled score 1.414  weight 0.446
+new vector for 'fell': [2.229 1.   ]</pre>
+      <p><b>Check question C:</b> Why do <code>sales</code> and <code>fell</code> now get the same weight? (Hint: look at the second number of each K.)</p>
+      <p>Change line 9 back to <code>[1.0, 1.0]</code> when you are done.</p>
+    </div>
+  </details>
+
+  <!-- 3 -->
+  <details class="sec" id="t3">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">Part 1 · 2:30 · 20 min</span><span class="topic">Topic: Multi-head attention + encoder vs decoder</span><h2>Talk 2: many heads, the block, the mask</h2></summary>
+    <div class="body">
+      <div class="card"><div class="k">Idea 4 · Many heads ask different questions (multi-head attention)</div>
+        <p>For <code>fell</code> the model needs <i>what</i> fell (sales), <i>which</i> store, and <i>when</i> (after the promo). One attention step gives one weighted mix, so these would blur together. So the model runs several smaller attention steps side by side, called <b>heads</b>. Our lab model has 4 heads in each of its 2 layers.</p>
+        <p>Nobody tells a head what to look for. Each head's Q, K and V tables are learned in training, so each head ends up with its own pattern. You will see this in the heatmaps (refer Guided lab 3, Step 8).</p>
+      </div>
+      <div class="card"><div class="k">Idea 5 · A block = attention, then think. Stack 2 blocks = a 2-layer Transformer</div>
+<pre class="code">x = x + attention(norm(x))   <span class="cm"># tokens share information</span>
+x = x + mlp(norm(x))         <span class="cm"># each token works on what it gathered</span></pre>
+        <p>The <code>x +</code> part is called a <b>residual</b>. It adds the new result to what was there, so nothing is lost. Purpose: it keeps training stable when blocks are stacked. Our model has 2 blocks. Big models have dozens, with the same parts, just more and wider.</p>
+      </div>
+      <div class="card"><div class="k">Idea 6 · The mask, and encoder vs decoder</div>
+        <p>When the model writes, word 5 must not look at word 6, because word 6 doesn't exist yet. The <b>mask</b> hides every later word. In a heatmap, that is why the top-right half is dark.</p>
+        <div class="scroll"><table>
+          <tr><th>Type</th><th>Mask?</th><th>Can see</th><th>Good at</th><th>Examples</th></tr>
+          <tr><td><b>Decoder</b></td><td>Yes</td><td>Only earlier words</td><td>Writing text, one token at a time</td><td>GPT, Claude, Gemini, Llama, our lab model</td></tr>
+          <tr><td><b>Encoder</b></td><td>No</td><td>All words, both sides</td><td>Understanding: labels, search (Day 5)</td><td>BERT, embedding models</td></tr>
+          <tr><td>Encoder-decoder</td><td>Encoder no, decoder yes</td><td>Reads all of the input, writes one token at a time</td><td>Translation</td><td>T5, the original 2017 Transformer</td></tr>
+        </table></div>
+        <p class="fb">You will switch the mask off in Challenge 1 and see what breaks.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 4 -->
+  <details class="sec" id="t4">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">Part 1 · 2:50 + 3:15 · 85 min</span><span class="topic">Topic: Build a 2-layer mini Transformer in PyTorch</span><h2>Guided lab 2: build the model in PyTorch (Steps 0–5)</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>A 2-layer, 4-head mini Transformer, written in PyTorch, that reads Rossmann store notes one word at a time. Today it is built but not trained, so it writes nonsense. Tomorrow you train it.</p>
+      </div>
+      <div class="problem"><b>Where to run it: Google Colab</b>
+        <ol>
+          <li>Go to <code>colab.research.google.com</code> and sign in with a Google account.</li>
+          <li><b>File → Upload notebook</b> → choose <code>day3-transformer-lab.ipynb</code>.</li>
+          <li>Run <b>one cell at a time</b>: click inside a cell and press <span class="kbd">Shift+Enter</span>. Do not use "Run all".</li>
+          <li>Write each check answer in the text cell under the step.</li>
+        </ol>
+        <p>Why Colab: PyTorch is already installed there. Installing it on your laptop is about 2 GB. No API key is needed.</p>
+        <p class="fb">If Colab or Google sign-in does not work: pair with a buddy whose Colab works. Tell the trainer.</p>
+      </div>
+      <p><b>How it runs:</b> for each step, the trainer runs the cell on the projector and explains it (about 5 min). Then you run it (about 5 min). Then one pair reads out their check answer.</p>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>What it does</th><th>Expected output</th></tr>
+        <tr><td>0 · Setup</td><td>Loads PyTorch</td><td><code>PyTorch 2.x … | running on cpu</code></td></tr>
+        <tr><td>1 · Data</td><td>Makes 4,000 short store notes</td><td><code>4000 notes</code>, then 5 notes</td></tr>
+        <tr><td>2 · Tokens</td><td>Splits text into words, digits and punctuation, and numbers them</td><td><code>vocabulary size : 57</code>, and <code>Store 262 sales fell.</code> as 7 tokens</td></tr>
+        <tr><td>3 · Input and target</td><td>Cuts 32-token windows. The target is moved one token right</td><td>6 lines of <code>given: … -&gt; answer: …</code></td></tr>
+        <tr><td>4a · One head</td><td>The 5 attention steps from Guided lab 1, plus the mask</td><td>No output</td></tr>
+        <tr><td>4b · The model</td><td>4 heads, MLP, residuals, 2 blocks, position embedding</td><td><code>parameters (learned numbers): 109,113</code><br><code>in attention: 32,896   in MLPs: 66,176</code></td></tr>
+        <tr><td>5 · Write (untrained)</td><td>The next-token loop from Idea 1</td><td>A jumble of words, for example <code>Store 12 sales Sunday opened Wednesday dropped …</code></td></tr>
+      </table></div>
+      <p class="fb">The words in Steps 1, 3 and 5 may differ slightly from the trainer's screen. The vocabulary size and parameter counts should match exactly.</p>
+      <div class="card"><div class="k">Check questions (write them in the notebook)</div>
+        <ol>
+          <li>Step 1: which store numbers appear in the data? Is store 999 one of them?</li>
+          <li>Step 2: what is the vocabulary size? How many tokens is <code>Store 262 sales fell.</code>?</li>
+          <li>Step 3: why is the target always one step to the right?</li>
+          <li>Step 4: how many parameters does the model have? Are more of them in attention or in the MLPs?</li>
+          <li>Step 5: is the output a sensible note? Why not?</li>
+        </ol>
+      </div>
+      <p><b>Find the Talk 2 ideas in the code (Step 4):</b> the mask is the <code>if CAUSAL:</code> line; the heads are <code>MultiHead</code>; the residuals are the two <code>x = x + …</code> lines in <code>Block</code>; the position embedding is <code>pos_emb</code> in <code>MiniGPT</code>.</p>
+    </div>
+  </details>
+
+  <!-- 5 -->
+  <details class="sec" id="t5">
+    <summary><span class="kind k-demo">Show &amp; tell</span><span class="eyebrow">Part 1 · 4:30 · 50 min</span><span class="topic">Topic: Data prep (from this morning)</span><h2>Data prep show &amp; tell: your decision log</h2></summary>
+    <div class="body">
+      <p>6 teams, 8 minutes each. The trainer plays the client: an area manager who is not technical. Use the decision log you wrote this morning (refer morning page, Decision log).</p>
+      <div class="scroll"><table>
+        <tr><th>Minutes</th><th>Who</th><th>What</th></tr>
+        <tr><td class="num">0–4</td><td>Builder</td><td>Your 3 most important decisions, each with its count. Start with DQ-01: store 5 duplicate, 337 → 336 rows.</td></tr>
+        <tr><td class="num">4–6</td><td>Client-comms lead</td><td>Answer the client question from the table: store 1's average sales on promo trading days (7,365 euros), and where that number comes from.</td></tr>
+        <tr><td class="num">6–8</td><td>Whole team</td><td>The client asks 1 or 2 questions. Plain English only.</td></tr>
+      </table></div>
+      <p class="not"><b>What the client listens for:</b> a number with its source, an honest "we don't know yet, here's how we'll find out", and no unexplained jargon.</p>
+    </div>
+  </details>
+
+  <!-- 6 -->
+  <details class="sec" id="t6">
+    <summary><span class="kind k-demo">Checkpoint</span><span class="eyebrow">Part 1 · 5:20 · 25 min</span><span class="topic">Topic: Data prep + Transformers</span><h2>Part 1 checkpoint: commit your work</h2></summary>
+    <div class="body">
+      <ol>
+        <li>In Colab: <b>File → Download → Download .ipynb</b>. Save it into <code>day3-starter/notebooks/</code> (make the folder if it is not there).</li>
+        <li>In the VS Code terminal, run <code>python -m pytest -q</code>. Expected: <code>19 passed</code>.</li>
+        <li>Run <code>git status</code>. Expected: your notebook under "Untracked files", and nothing in <code>tests/</code> or <code>data/raw/</code>.</li>
+        <li>Run <code>git add notebooks</code> and <code>git commit -m "Day 3: mini Transformer built (Steps 0-5)"</code>.</li>
+        <li>Run <code>git log --oneline</code>. Expected: your new commit at the top.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="part">Part 2 · Tuesday 1 December, morning</div>
+
+  <!-- 7 -->
+  <details class="sec" id="t7">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">Part 2 · 9:30 · 45 min</span><span class="topic">Topic: Train the model + visualise attention weights</span><h2>Guided lab 3: train it, make it write, look inside (Steps 6–9)</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>A trained mini Transformer that writes sensible store notes, and 8 attention heatmaps (2 layers × 4 heads) for a store narrative. You can point at a head and say what it looks at.</p>
+      </div>
+      <div class="problem"><b>First:</b> open your notebook in Colab again. Click inside the Step 6 cell, then <b>Runtime → Run before</b>. This re-runs Steps 0 to 5 (Colab forgets them overnight).</div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>What it does</th><th>Expected output</th></tr>
+        <tr><td>6 · Train</td><td>1,500 rounds of: predict, measure the loss, nudge every parameter</td><td><code>expected starting loss = ln(57) = 4.04</code><br><code>step 0 | train loss 4.3…</code><br><code>step 250 | train loss 0.6…</code><br><code>step 1500 | train loss 0.57…</code><br>A chart with both lines falling fast, then flat. About 30 to 60 seconds.</td></tr>
+        <tr><td>7 · Write (trained)</td><td>Same loop as Step 5, at temperature 0.3, 1.0 and 2.0</td><td>Real notes, for example <code>Store 12 sales fell on Wednesday after the promo ended.</code> At 2.0, some odd ones, like <code>sales at store 512 closed.</code></td></tr>
+        <tr><td>8 · Heatmaps</td><td>Draws all 8 heads for <code>Store 85 sales fell on Friday after the promo ended.</code></td><td>8 squares, each dark in the top-right half</td></tr>
+        <tr><td>9 · Numbers for one word</td><td>Prints the 3 words <code>fell</code> looks at most, in layer 2, head 1</td><td><code>'sales' weight 0.59</code><br><code>'Store' weight 0.41</code></td></tr>
+      </table></div>
+      <p class="fb">Your numbers may differ a little from these. The pattern should be the same: the loss falls from about 4.3 to below 0.6, and <code>fell</code> looks mostly at <code>sales</code>.</p>
+      <div class="card"><div class="k">Check questions (write them in the notebook)</div>
+        <ol start="6">
+          <li>Step 6: what was the loss at step 0, and at step 1500? Was step 0 close to ln(57) = 4.04? Why does it start there?</li>
+          <li>Step 7: which temperature would you use for a factual answer to a store manager? Why?</li>
+          <li>Step 8: why is the top-right half of every heatmap dark? Find one head where most rows are bright just left of the diagonal. What is that head looking at?</li>
+          <li>Step 9: try heads 1 to 4 in layer 2. Which head links <code>fell</code> to <code>sales</code> most strongly, and with what weight?</li>
+        </ol>
+      </div>
+      <p class="fb">Limit: a bright square shows where a head looked, not why the model gave an answer. For "why this number?", the proof is your SQL query from Day 3 morning, not a heatmap.</p>
+    </div>
+  </details>
+
+  <!-- 8 -->
+  <details class="sec" id="t8">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">Part 2 · 10:15 · 20 min</span><span class="topic">Topic: Why LLMs hallucinate</span><h2>Talk 3: why LLMs make things up</h2></summary>
+    <div class="body">
+      <div class="card"><div class="k">Idea 7 · Hallucination is the next-token machine working normally</div>
+        <p>Ask: "What were store 999's sales on 31 July 2015?" The model never saw that number. But after "sales were €", the likely next tokens are digits, so it writes digits. The chances always add up to 1, and there is no "I don't know" token, so something always gets picked.</p>
+        <div class="row"><button id="halBtn">Let the model answer</button><span class="out" id="halOut" style="flex:1">Sales on 31 July 2015 were €…</span></div>
+        <p>Press it 3 times. Three confident, different numbers. None is true.</p>
+      </div>
+      <div class="card"><div class="k">Causes, and what we build against each</div>
+        <div class="scroll"><table>
+          <tr><th>Cause</th><th>What we do about it</th><th>Day</th></tr>
+          <tr><td>Trained to sound likely, not to be true</td><td>Numbers come only from your SQLite table</td><td>3 (morning)</td></tr>
+          <tr><td>No lookup, only patterns</td><td>Find the real document and put it in the prompt</td><td>5</td></tr>
+          <tr><td>No built-in "I don't know"</td><td>A refusal rule and a source for every answer</td><td>6</td></tr>
+          <tr><td>Random sampling</td><td>Low temperature for facts; test on a fixed question set</td><td>6</td></tr>
+        </table></div>
+        <p class="fb">You will make our own model hallucinate in Challenge 1, part C.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 9 -->
+  <details class="sec" id="t9">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">Part 2 · 10:35 · 25 min · in pairs</span><span class="topic">Topic: Self-attention + hallucination</span><h2>Challenge 1: token-to-token attention on a store narrative</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>3 attention links in the client's narrative, each explained in one plain sentence with its number. Plus 2 short experiments that show what the mask does and how the model makes things up.</p>
+      </div>
+      <h3>Part A · Explain 3 links · 15 min</h3>
+      <p>The client's narrative: <code>On Saturday, store 262 sales jumped because more customers came in.</code></p>
+      <ol>
+        <li>In Step 8, change <code>narrative</code> to that sentence. Run Step 8 again.</li>
+        <li>In Step 9, run <code>top_attention(narrative, 'jumped', layer=2, head=1)</code>. Then try <code>'because'</code> and <code>'came'</code>, in all 4 heads of layer 2.</li>
+        <li>Pick your 3 strongest links. For each, write one line: <b>word → word it looks at, layer, head, weight, and what that link means for a store manager</b>.</li>
+      </ol>
+      <p class="fb">Example format: "<code>jumped</code> → <code>sales</code> (layer 2, head 1, weight 0.97): the model knows it is the sales that jumped, not the store."</p>
+
+      <h3>Part B · Mask off · 5 min (one pair per team; others watch)</h3>
+      <p>In Step 4a set <code>CAUSAL = False</code>. Run Steps 4a to 7 again. Write down the final loss and one generated line. The loss drops far lower than before, but the writing is worse. <b>Why?</b></p>
+
+      <h3>Part C · A store that does not exist · 5 min</h3>
+      <p>Set <code>CAUSAL = True</code> and run Steps 4a to 6 again. Then run the last cell, <b>C1c</b>. It asks 3 times about <code>Store 999</code>, which is not in the data. What does the model write? Why doesn't it say "I don't know"? (refer Talk 3)</p>
+    </div>
+  </details>
+
+  <!-- 10 -->
+  <details class="sec" id="t10">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">Part 2 · 11:15 · 30 min · in pairs</span><span class="topic">Topic: Explaining Transformers to a client</span><h2>Challenge 2: a 1-page explainer for a store manager</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>A file <code>day3-starter/explainer.md</code>: <b>"How an AI assistant reads our store notes, and when not to trust it."</b> 250 to 400 words. A store manager with no technical background can read it.</p>
+      </div>
+      <p>It must cover these 4 points:</p>
+      <ol>
+        <li>It writes one word at a time, choosing a likely next word (refer Idea 1).</li>
+        <li>It links words together. Use one of your links from Challenge 1, Part A, with its weight.</li>
+        <li>Why it sometimes makes things up. Use your store 999 result (refer Challenge 1, Part C).</li>
+        <li>What our team does so the manager can trust the numbers: every number comes from the cleaned table built on Day 3 morning.</li>
+      </ol>
+      <p><b>Rule:</b> every technical word (token, attention, model, weight) gets a plain explanation next to it, or it goes.</p>
+      <p class="fb">You may ask Copilot Chat to check it: <code>Read the selected text as a store manager with no technical background. List every word you would not understand.</code> Fix what it lists.</p>
+    </div>
+  </details>
+
+  <!-- 11 -->
+  <details class="sec" id="t11">
+    <summary><span class="kind k-demo">Show &amp; tell</span><span class="eyebrow">Part 2 · 11:45 · 35 min</span><span class="topic">Topic: Capstone increment</span><h2>Team presentations: how an LLM reads our store data and policy notes</h2></summary>
+    <div class="body">
+      <p>6 teams, 5 minutes each. The trainer plays the client. Plain business language only. No slides needed.</p>
+      <div class="scroll"><table>
+        <tr><th>Minutes</th><th>What</th></tr>
+        <tr><td class="num">0–1</td><td>The client's question in one sentence: "Can I trust what the assistant tells me about my store?"</td></tr>
+        <tr><td class="num">1–3</td><td>How it reads text: one word at a time, and one attention link from your heatmap, with its weight.</td></tr>
+        <tr><td class="num">3–4</td><td>When not to trust it: your store 999 result. What our team does about it (numbers from the cleaned table; Days 5 and 6 add sources and refusal rules).</td></tr>
+        <tr><td class="num">4–5</td><td>One client question. Expect pushback.</td></tr>
+      </table></div>
+      <p class="not"><b>Policy notes:</b> store policies (opening hours, refund rules) are text too. The model reads them the same way: tokens, attention, next word. It can still make up a policy that isn't written anywhere. Say what you would do about that.</p>
+    </div>
+  </details>
+
+  <!-- 12 -->
+  <details class="sec" id="t12">
+    <summary><span class="kind k-demo">Checkpoint</span><span class="eyebrow">Part 2 · 12:20 · 10 min</span><span class="topic">Topic: Transformers</span><h2>Checkpoint: lab commit and explainer peer review</h2></summary>
+    <div class="body">
+      <h3>1 · Lab commit</h3>
+      <ol>
+        <li>In Colab, download the notebook again (File → Download → Download .ipynb). Replace the copy in <code>day3-starter/notebooks/</code>.</li>
+        <li>Run <code>git add notebooks explainer.md</code> and <code>git commit -m "Day 3: mini Transformer trained, explainer"</code>.</li>
+        <li>Expected: <code>git log --oneline</code> shows this commit at the top.</li>
+      </ol>
+      <h3>2 · Peer review</h3>
+      <p>Swap explainers with another pair. Tick only what is true. Write one suggestion at the bottom of their file.</p>
+      <div id="rubric"></div>
+    </div>
+  </details>
+
+  <!-- 13 -->
+  <details class="sec" id="t13">
+    <summary><span class="kind k-quiz">Quiz</span><span class="eyebrow">Optional · 5 min</span><span class="topic">Topic: Transformers</span><h2>Check yourself: 6 questions</h2></summary>
+    <div class="body"><div id="quiz"></div><p class="stats" id="quizScore"></p></div>
+  </details>
+
+  <!-- 14 -->
+  <details class="sec" id="t14">
+    <summary><span class="eyebrow">Reference</span><h2>Words used on this page</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><td><b>Token</b></td><td>One piece of text the model reads. In our lab, a word, a digit or a punctuation mark.</td></tr>
+        <tr><td><b>Vector</b></td><td>A short list of numbers that stands for a token.</td></tr>
+        <tr><td><b>Position embedding</b></td><td>Numbers added to a token to say which slot it is in (positional encoding).</td></tr>
+        <tr><td><b>Query, Key, Value</b></td><td>Three lists each token makes: what I look for, what I contain, what I pass on.</td></tr>
+        <tr><td><b>Softmax</b></td><td>Steps 3 and 4: turns any scores into positive weights that add up to 1.</td></tr>
+        <tr><td><b>Head</b></td><td>One attention step. A layer runs several side by side.</td></tr>
+        <tr><td><b>Residual</b></td><td>The <code>x = x + …</code> line: add the new result to what was there.</td></tr>
+        <tr><td><b>Block / layer</b></td><td>Attention, then MLP. Our model stacks 2.</td></tr>
+        <tr><td><b>Mask</b></td><td>Hides later tokens. A model with a mask is a decoder.</td></tr>
+        <tr><td><b>Parameter</b></td><td>One learned number inside the model. Ours has 109,113.</td></tr>
+        <tr><td><b>Loss</b></td><td>How wrong the model's guesses are. Lower is better.</td></tr>
+        <tr><td><b>Temperature</b></td><td>Low = safe, repeatable picks. High = more varied, more mistakes.</td></tr>
+        <tr><td><b>Hallucination</b></td><td>Fluent text that is not true, made by normal next-token guessing.</td></tr>
+        <tr><td><b>Colab</b></td><td>Google's free website for running Python notebooks, with PyTorch already installed.</td></tr>
+      </table></div>
+    </div>
+  </details>
+</div>
+
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('details.sec')];
+  secs.forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) secs.forEach(o=>{ if(o!==d) o.open=false; }); }));
+  function go(id){ const t=document.getElementById(id); if(t&&t.classList.contains('sec')){ t.open=true; t.scrollIntoView({block:'start'}); } }
+  document.querySelectorAll('nav.toc a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); go(a.getAttribute('href').slice(1)); }));
+  window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  if(location.hash) go(location.hash.slice(1));
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+  /* next-token bars */
+  const nb=[['ended',.41],['started',.18],['.',.12],['was',.09],['in',.06],['all others',.14]];
+  document.getElementById('nextBars').innerHTML=nb.map(([w,p])=>`<div class="row" style="flex-wrap:nowrap"><span class="mono" style="width:7.5em;flex:none">${esc(w)}</span><div class="meter" style="flex:1"><div style="width:${p*100/0.41*0.9}%"></div></div><span class="num" style="width:3em;text-align:right">${Math.round(p*100)}%</span></div>`).join('');
+
+  /* attention calculator */
+  const K=[[1,0],[2,1],[0,1]],V=[[0,1],[4,0],[1,2]],N=['Store','sales','fell'];
+  function att(){
+    const q=[+document.getElementById('q0').value||0,+document.getElementById('q1').value||0];
+    const s=K.map(k=>k[0]*q[0]+k[1]*q[1]); const sc=s.map(x=>x/Math.SQRT2); const e=sc.map(Math.exp); const t=e.reduce((a,b)=>a+b,0); const w=e.map(x=>x/t);
+    const o=[0,1].map(j=>w.reduce((a,wi,i)=>a+wi*V[i][j],0));
+    document.getElementById('attTbl').innerHTML='<tr><th>Word</th><th>K</th><th>V</th><th>1 · Q·K</th><th>2 · ÷√2 (length 2)</th><th>3 · e^x</th><th>4 · weight</th></tr>'+
+      N.map((n,i)=>`<tr><td>${n}</td><td class="num">[${K[i]}]</td><td class="num">[${V[i]}]</td><td class="num">${s[i].toFixed(2)}</td><td class="num">${sc[i].toFixed(3)}</td><td class="num">${e[i].toFixed(3)}</td><td class="num"><b>${w[i].toFixed(3)}</b></td></tr>`).join('');
+    const top=N[w.indexOf(Math.max(...w))];
+    document.getElementById('attOut').textContent=`5 · new vector for "fell" = [${o.map(x=>x.toFixed(3)).join(', ')}]\n"fell" listens most to "${top}".`;
+  }
+  ['q0','q1'].forEach(id=>document.getElementById(id).addEventListener('input',att)); att();
+
+  /* hand worksheet */
+  const ins=[...document.querySelectorAll('.ws input')];
+  const saved=store.get('d3t_ws'); ins.forEach((el,i)=>{ if(saved[i]!==undefined) el.value=saved[i]; el.addEventListener('input',()=>{saved[i]=el.value;store.set('d3t_ws',saved);el.classList.remove('ok','bad');}); });
+  document.getElementById('wsCheck').onclick=()=>{let ok=0;ins.forEach(el=>{const a=+el.dataset.a,v=parseFloat(el.value);const good=!isNaN(v)&&Math.abs(v-a)<=0.006;el.classList.toggle('ok',good);el.classList.toggle('bad',!good&&el.value!=='');if(good)ok++;});document.getElementById('wsScore').textContent=`${ok} of ${ins.length} right`;};
+
+  /* hallucination demo */
+  const digits=[[1,.08],[2,.1],[3,.12],[4,.14],[5,.15],[6,.15],[7,.12],[8,.08],[9,.06]];
+  function pick(){let r=Math.random(),c=0;for(const [d,p] of digits){c+=p;if(r<c)return d}return 9}
+  document.getElementById('halBtn').onclick=()=>{const n=String(pick())+','+[0,0,0].map(()=>Math.floor(Math.random()*10)).join('');document.getElementById('halOut').textContent=`Sales on 31 July 2015 were €${n}.  (Store 999 was never in the training text.)`;};
+
+  /* peer review rubric */
+  const R=['250 to 400 words.','Covers all 4 points from Challenge 2.','Uses one real attention link from the lab, with its weight.','Uses the store 999 result to show when not to trust the assistant.','Every technical word is explained in plain words, or left out.','Says that numbers come from the cleaned table, not from the model.'];
+  const rs=store.get('d3t_r'); const rb=document.getElementById('rubric');
+  R.forEach((t,i)=>{const l=document.createElement('label');l.className='chk';l.innerHTML=`<input type="checkbox" ${rs[i]?'checked':''}><span>${t}</span>`;l.querySelector('input').onchange=e=>{rs[i]=e.target.checked;store.set('d3t_r',rs)};rb.appendChild(l)});
+
+  /* quiz */
+  const Q=[
+    ['What does an LLM produce in one step?',['A full sentence','A score for every token, then one token is picked','A row from a database'],1,'One step gives chances for every token. One is picked and added, then the model runs again.'],
+    ['Why add position embeddings?',['To make the model faster','So "85 outsold 262" and "262 outsold 85" look different','To remove the mask'],1,'Attention sees all tokens at once. Without positions, order is lost.'],
+    ['In Guided lab 1, "fell" listens most to which word?',['Store','sales','fell'],1,'sales, weight 0.673.'],
+    ['With the mask off, training loss drops a lot but the writing is worse. Why?',['Each position can see the next token and copies it','The model has too few heads','The temperature is too high'],0,'It copies the answer instead of learning to predict.'],
+    ['A bright square in a heatmap proves…',['why the model gave its answer','where one head looked','that the answer is true'],1,'It shows where a head looked. The proof of a number is its SQL query and source rows.'],
+    ['Best fix for made-up sales numbers?',['A bigger model','Higher temperature','Numbers only from the cleaned table, and the model only puts them into words'],2,'The model has no "I don\'t know". So we feed it the real number.']
+  ];
+  const qs=store.get('d3t_q'); const qz=document.getElementById('quiz');
+  function sc(){document.getElementById('quizScore').textContent=`${Q.filter((q,i)=>qs[i]===q[2]).length} of 6 right`;}
+  Q.forEach((q,i)=>{const d=document.createElement('div');d.className='q';
+    d.innerHTML=`<b>${i+1}. ${esc(q[0])}</b><div class="row">${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="fb" hidden></p>`;
+    const fb=d.querySelector('p');
+    function paint(){d.querySelectorAll('.opt').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('right',qs[i]!==undefined&&j===q[2]);b.classList.toggle('wrong',qs[i]===j&&j!==q[2])});if(qs[i]!==undefined){fb.hidden=false;fb.textContent=q[3]}}
+    d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{qs[i]=+b.dataset.j;store.set('d3t_q',qs);paint();sc()});
+    paint(); qz.appendChild(d);});
+  sc();
+})();
+</script>
+</body></html>

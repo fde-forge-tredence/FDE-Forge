@@ -139,6 +139,9 @@ nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
 @media (max-width:520px){.timeline>div{grid-template-columns:1fr;gap:2px}}
 .lb input{width:64px;font:inherit;font-family:var(--mono);padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
 .lb td{vertical-align:middle}
+.kind{align-self:flex-start;font-family:var(--mono);font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid currentColor}
+.k-talk{color:var(--op);background:var(--ops)} .k-guided{color:var(--cl);background:var(--cls)} .k-chal{color:var(--am);background:var(--ams)} .k-quiz{color:var(--ok);background:var(--oks)} .k-sim{color:var(--bad);background:var(--bads)} .k-demo{color:var(--muted);background:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.88rem;color:var(--muted)}
 textarea{font:inherit;font-size:.9rem;width:100%;min-height:80px;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
 
 </style>
@@ -155,12 +158,14 @@ textarea{font:inherit;font-size:.9rem;width:100%;min-height:80px;padding:8px;bor
       <div class="d3"><span class="h">4:00 · 50 min</span><b>Data challenge</b><span class="fb">3 client questions</span></div>
       <div class="d4"><span class="h">4:50 · 25 min</span><b>Demos + close</b><span class="fb">Monday preview</span></div>
     </div>
-    <nav class="toc"><a href="#d">D Copilot basics</a><a href="#l1">L1 Instructions file</a><a href="#l2">L2 Safe or unsafe?</a><a href="#e1">E1 Copilot's tests</a><a href="#e2">E2 The /fix trap</a><a href="#e3">E3 Agent with a scope</a><a href="#f">F Client sim</a><a href="#g">G Data challenge</a><a href="#h">H Demos</a></nav>
+    <nav class="toc"><a href="#d">D Copilot basics (talk)</a><a href="#l1">L1 Instructions file (guided lab)</a><a href="#l2">L2 Safe or unsafe? (quiz + guided lab)</a><a href="#e1">E1 Copilot's tests (challenge)</a><a href="#e2">E2 The fix trap (challenge)</a><a href="#e3">E3 Agent with a scope (challenge)</a><a href="#f">F Client sim (client simulation)</a><a href="#g">G Data challenge (challenge)</a><a href="#h">H Demos</a></nav>
+    <div class="legend"><span class="kind k-talk">Talk</span><span>trainer explains</span><span class="kind k-guided">Guided lab</span><span>trainer shows each step, then you repeat it</span><span class="kind k-chal">Challenge</span><span>you work on your own in pairs; the trainer gives hints only</span><span class="kind k-quiz">Quiz</span><span>read and answer; do not run anything</span></div>
   </header>
 
   <!-- ============ D ============ -->
   <section class="bench" id="d">
     <span class="part">D · 1:30 · 25 min · talk</span>
+    <span class="kind k-talk">Talk</span>
     <h2>Copilot basics: 5 ideas, 5 minutes each</h2>
     <div class="problem">
       <b>Why this matters</b>
@@ -179,7 +184,7 @@ textarea{font:inherit;font-size:.9rem;width:100%;min-height:80px;padding:8px;bor
       <tr><td>Design</td><td><b>2 · Context</b></td><td>Give Copilot the facts: files, columns, rules.</td><td>Reads only what you give it.</td></tr>
       <tr><td>Coding</td><td><b>3 · Generate</b></td><td>Draft the code.</td><td><b>Strong here.</b> You steer.</td></tr>
       <tr><td>Code review</td><td><b>4 · Review</b></td><td>Read every line. Read the diff.</td><td>Can explain code. You judge it.</td></tr>
-      <tr><td>Testing</td><td><b>5 · Verify</b></td><td>Prove it works with tests.</td><td>Can draft tests. You check they can fail (E1).</td></tr>
+      <tr><td>Testing</td><td><b>5 · Verify</b></td><td>Prove it works with tests.</td><td>Can draft tests. You check they can fail (refer E1).</td></tr>
       <tr><td>Release, maintain</td><td><b>6 · Integrate &amp; learn</b></td><td>Commit. Merge. Add new rules to the instructions file.</td><td>None. Your name is on the commit.</td></tr>
     </table></div>
     <p class="real"><b>One line to remember:</b> Copilot is strong in phase 3. Phases 1, 4 and 5 are yours.</p>
@@ -187,7 +192,7 @@ textarea{font:inherit;font-size:.9rem;width:100%;min-height:80px;padding:8px;bor
     <h3>D2 · Three risks</h3>
     <div class="grid3">
       <div class="card"><span class="k">Hallucination</span><b>It makes something up</b><span class="fb">Example: it uses a column <code>StoreSales</code>. No such column exists. Or it calls a pandas function that doesn't exist.</span><span class="fb"><b>Catch it:</b> run the code. Check names against the real data.</span></div>
-      <div class="card"><span class="k">Regression</span><b>It fixes one thing and breaks another</b><span class="fb">Example: <code>/fix</code> stops the crash, but the answer is now wrong (you'll see this in E2).</span><span class="fb"><b>Catch it:</b> run all the tests after every change.</span></div>
+      <div class="card"><span class="k">Regression</span><b>It fixes one thing and breaks another</b><span class="fb">Example: Copilot's fix stops the crash, but the answer is now wrong (refer E2).</span><span class="fb"><b>Catch it:</b> run all the tests after every change.</span></div>
       <div class="card"><span class="k">UAT impact</span><b>It changes what the client approved</b><span class="fb">UAT = User Acceptance Testing. The client tested and signed off. Example: Agent edits a test so it passes. Now the sign-off means nothing.</span><span class="fb"><b>Catch it:</b> lock those files. Read <code>git diff</code>.</span></div>
     </div>
     <h3>Try it: name the risk</h3>
@@ -219,6 +224,15 @@ textarea{font:inherit;font-size:.9rem;width:100%;min-height:80px;padding:8px;bor
       <div class="card"><span class="k">CLI</span><b>Copilot in the terminal</b><span class="fb">Ask it to explain or suggest a command. The newer Copilot CLI can also edit files, like Agent.</span><span class="fb">Sees: your folder and what you type.</span><span class="pill a">check: the command</span></div>
     </div>
     <p class="fb">Names change between versions. Older VS Code has an "Edit" mode and uses <code>@workspace</code> instead of <code>#codebase</code>. Look for the mode list at the bottom of the Chat panel.</p>
+    <h3>When to use which</h3>
+    <div class="scroll"><table>
+      <tr><th>Use</th><th>Best for</th><th>Why it helps</th><th>Don't use it for</th></tr>
+      <tr><td><b>Inline</b></td><td>Small code you're already writing: finishing a line, a short function, a loop.</td><td>Fastest. You stay in your file. You check each line as it appears.</td><td>Big changes, or code you don't understand. Tab is too easy to press.</td></tr>
+      <tr><td><b>Chat · Ask</b></td><td>Understanding: explain code or an error, compare options, draft tests, "where is X in our code?"</td><td>Safe. It changes nothing. You decide what to copy.</td><td>Changes across many files. You'd copy and paste a lot by hand.</td></tr>
+      <tr><td><b>Chat · Agent</b></td><td>A clear task that touches several files: add a feature, update the README, run tests until green.</td><td>Does the boring steps for you: edits files, runs commands, fixes and retries.</td><td>Vague tasks, or UAT-locked files. Always give it a scope, and commit first.</td></tr>
+      <tr><td><b>CLI</b></td><td>Terminal work: a git or shell command you forgot, or explaining a command you found.</td><td>No need to search the web. The answer is in the terminal, where you need it.</td><td>Running a command you don't understand. A wrong command can delete files.</td></tr>
+    </table></div>
+    <p class="real"><b>Rule of thumb:</b> start small. Inline to write. Ask to understand. Agent only for a clear, scoped task. CLI for the terminal.</p>
     <details open><summary><b>Show it live (8 min): one small demo for each</b></summary>
     <p class="fb">Use the starter-pack folder. Have <code>store_days.py</code> (or any .py file) open. Copilot must be signed in (Copilot icon at the bottom right of VS Code).</p>
     <div class="scroll"><table>
@@ -235,7 +249,7 @@ textarea{font:inherit;font-size:.9rem;width:100%;min-height:80px;padding:8px;bor
         <ol>
           <li>Open Chat: <b>Ctrl+Alt+I</b> (or the chat icon at the top).</li>
           <li>At the bottom of the chat box, set the mode to <b>Ask</b>.</li>
-          <li>Select the <code>from_row</code> code in <code>store_days.py</code>. Type <code>/explain</code> and send.</li>
+          <li>Select the <code>from_row</code> code in <code>store_days.py</code>. Type <code>Explain the selected code line by line.</code> and send.</li>
           <li>Then type: <code>#codebase Which files read sample_train.csv?</code></li>
         </ol></td><td>Ask mode changes nothing. It only answers. It knows only what you select or attach.</td></tr>
       <tr><td><b>3 · Chat, Agent mode</b><br><span class="fb">3 min</span></td><td>
@@ -267,7 +281,7 @@ textarea{font:inherit;font-size:.9rem;width:100%;min-height:80px;padding:8px;bor
       <tr><th>Level</th><th>What Copilot sees</th><th>How you give it</th></tr>
       <tr><td><b>File</b></td><td>The file you're in. Your selection.</td><td>Automatic. Or select code first.</td></tr>
       <tr><td><b>Workspace</b></td><td>Open tabs. Files you name. A search of the folder.</td><td>Open the tab. Type <code>#file</code> or <code>#codebase</code>.</td></tr>
-      <tr><td><b>Repository</b></td><td>Your standing rules, sent with every Chat request.</td><td><code>.github/copilot-instructions.md</code> (L1)</td></tr>
+      <tr><td><b>Repository</b></td><td>Your standing rules, sent with every Chat request.</td><td><code>.github/copilot-instructions.md</code> (refer L1)</td></tr>
     </table></div>
     <p><b>What Copilot can't reliably guess:</b></p>
     <ul>
@@ -284,6 +298,7 @@ textarea{font:inherit;font-size:.9rem;width:100%;min-height:80px;padding:8px;bor
   <!-- ============ L1 ============ -->
   <section class="bench" id="l1">
     <span class="part">L1 · 1:55 · 15 min · pairs</span>
+    <span class="kind k-guided">Guided lab</span>
     <h2>Same question, with and without the instructions file</h2>
     <div class="problem"><b>Why</b><span>Copilot guesses what it isn't told. Let's see how much one rules file changes its answer.</span></div>
     <h3>1 · Without rules (5 min)</h3>
@@ -342,6 +357,7 @@ average sales per customer for each store type.</pre>
   <!-- ============ L2 ============ -->
   <section class="bench" id="l2">
     <span class="part">L2 · 2:10 · 10 min · pairs</span>
+    <span class="kind k-quiz">Quiz + guided lab</span>
     <h2>Safe or unsafe? Check the request before you send it</h2>
     <div class="problem"><b>Why</b><span>A vague request gives Copilot room to change things you didn't mean. An <b>AI Scope Statement</b> is 5 short lines you add to a request. It says what Copilot may change, and what it must not touch.</span></div>
 <pre class="code" id="techScope">Task:          &lt;one sentence&gt;
@@ -350,9 +366,12 @@ Out of scope:  &lt;files or areas it must leave alone&gt;
 UAT-locked:    &lt;files the client signed off: never touch&gt;
 Proof:         &lt;command + result that shows it worked&gt;</pre>
     <div class="copyrow"><button data-copy="techScope">Copy template</button></div>
-    <h3>Two real-looking requests. Tick every problem you see.</h3>
+    <p class="real"><b>Where it goes:</b> paste these 5 lines into the Copilot Chat message itself, under your task, and send them together. It is not a separate file. Copilot only follows the scope when it is inside the request. Refer E3 step 2 for a full example.</p>
+    <h3>Quiz: two real-looking requests. Tick every problem you see.</h3>
+    <p class="not"><b>Read and tick only. Do not run these requests.</b> Both are unsafe on purpose. You try Agent mode for real in E3 (refer E3), with a safe scope.</p>
+    <p class="fb"><b>snake_case</b> (used in request 2) is a naming style: lowercase words joined by underscores, like <code>store_type</code>. It is the normal style for Python variable names. The client's columns are named <code>StoreType</code> and <code>Sales</code>.</p>
     <div id="unsafe"></div>
-    <h3>Now fix request 1</h3>
+    <h3>Guided: now fix request 1</h3>
     <p>Rewrite request 1 using the 5-line template. Then open the answer.</p>
     <details><summary>One good answer</summary>
 <pre class="code">Task:          Find why test_avg_ticket fails, and fix store_days.py.
@@ -367,11 +386,12 @@ Proof:         python -m pytest -q shows 14 passed.
   <!-- ============ E1 ============ -->
   <section class="bench" id="e1">
     <span class="part">E1 · 2:20 · 20 min · pairs</span>
+    <span class="kind k-chal">Challenge</span>
     <h2>Do Copilot's tests really test?</h2>
-    <div class="problem"><b>Why</b><span><code>/tests</code> writes 10 green tests in 10 seconds. Green means they pass. It doesn't mean they catch bugs. Let's measure it.</span></div>
+    <div class="problem"><b>Why</b><span>Copilot writes 10 green tests in 10 seconds. Green means they pass. It doesn't mean they catch bugs. Let's measure it.</span></div>
     <ol>
       <li>Close <code>tests/test_store_days.py</code>, so Copilot can't copy it.</li>
-      <li>Open <code>store_days.py</code>. In Chat (Ask), type <code>/tests</code> and send. Save the result as <code>tests/test_copilot.py</code>.</li>
+      <li>Open <code>store_days.py</code>. In Chat (Ask), select the code and type <code>Write pytest tests for the selected function.</code> (no slash command needed). Save the result as <code>tests/test_copilot.py</code>.</li>
       <li>Run <code>python -m pytest tests/test_copilot.py -q</code>. A test fails on your correct code? Copilot was wrong. Note it.</li>
       <li><b>Plant a bug.</b> Make one change from the table below. Run Copilot's tests. Did anything go red? Write <b>caught</b> or <b>missed</b>. Undo with <code>git checkout store_days.py</code>. Do all 5.</li>
       <li>Do the same 5 with this morning's tests. They catch all 5. Compare.</li>
@@ -400,8 +420,9 @@ Copilot's tests caught __ / 5. After asking for more: __ / 5.</pre>
   <!-- ============ E2 ============ -->
   <section class="bench" id="e2">
     <span class="part">E2 · 2:40 · 10 min · pairs</span>
-    <h2>The <code>/fix</code> trap: one error, two fixes</h2>
-    <p>Save and run this. It crashes. Select the error. Ask Chat <code>/fix</code>. Apply the fix. Run again.</p>
+    <span class="kind k-chal">Challenge</span>
+    <h2>The fix trap: one error, two fixes</h2>
+    <p>Save and run this. It crashes. Paste the error into Chat and type <code>Fix this error. Change only the selected code.</code> Apply the fix. Run again.</p>
     <pre class="code" id="merge">import io
 
 import pandas as pd
@@ -418,17 +439,19 @@ print(len(merged), "rows,", merged["StoreType"].isna().sum(), "missing StoreType
       <li>What does the last line print? The only right answer is <code>3 rows, 0 missing StoreType</code>.</li>
       <li>Got <code>3 missing</code>? The crash is gone, but the answer is wrong. Why? (Hint: is <code>"1"</code> equal to <code>"001"</code>?)</li>
     </ol>
-    <p class="real"><b>Takeaway:</b> <code>/fix</code> fixes the <i>error</i>. It doesn't know the <i>right answer</i>. A crash is easy to see. A wrong number is not. That's a regression.</p>
+    <p class="real"><b>Takeaway:</b> Copilot's fix fixes the <i>error</i>. It doesn't know the <i>right answer</i>. A crash is easy to see. A wrong number is not. That's a regression.</p>
   </section>
 
   <!-- ============ E3 ============ -->
   <section class="bench" id="e3">
     <span class="part">E3 · 2:50 · 20 min · pairs</span>
+    <span class="kind k-chal">Challenge</span>
     <h2>Agent mode with an AI Scope Statement</h2>
     <p>Give Agent a task that touches 2 files. Add a scope it must follow. Then judge the diff, not the chat.</p>
     <h3>1 · Check your rules file (1 min)</h3>
-    <p>Your <code>.github/copilot-instructions.md</code> from L1 should still be there.</p>
+    <p>Your <code>.github/copilot-instructions.md</code> from L1 (refer L1) should still be there.</p>
     <h3>2 · The request (paste into Chat, Agent mode)</h3>
+    <p class="fb">The task and its 5 scope lines go in one Chat message, exactly as below.</p>
 <pre class="code" id="agentTask">Task: add a command line to store_days.py using argparse.
 - First argument: path to a CSV (default data/sample_train.csv).
 - Optional --store N: log the average ticket for that store only.
@@ -449,6 +472,7 @@ Proof:         python -m pytest -q still passes.
   <!-- ============ F ============ -->
   <section class="bench" id="f">
     <span class="part">F · 3:15 · 45 min · teams of 5</span>
+    <span class="kind k-sim">Client simulation</span>
     <h2>Client sim: "Sales dropped in 50 stores. Can AI help?"</h2>
     <div class="problem">
       <b>The call</b>
@@ -466,7 +490,7 @@ Proof:         python -m pytest -q still passes.
 WON'T:  It will not &lt;boundary&gt;. &lt;Which human&gt; decides &lt;what&gt;.
 PROOF:  We'll know it works when &lt;measurable result&gt; by &lt;when&gt;.</pre>
     <div class="copyrow"><button data-copy="scope">Copy template</button></div>
-    <p>In L2 you wrote a scope for <i>files</i>: what Copilot may change. This one is for the <i>client</i>: what decisions AI may help with. The client signs this one first. Then your team writes the file scope.</p>
+    <p>In L2 (refer L2) you wrote a scope for <i>files</i>: what Copilot may change. This one is for the <i>client</i>: what decisions AI may help with. The client signs this one first. Then your team writes the file scope.</p>
     <details><summary>Good discovery questions start like this</summary>
       <ul>
         <li>"When you say sales dropped, compared with what?" (last month, last year, the plan?)</li>
@@ -491,6 +515,7 @@ PROOF:  We'll know it works when &lt;measurable result&gt; by &lt;when&gt;.</pre
   <!-- ============ G ============ -->
   <section class="bench" id="g">
     <span class="part">G · 4:00 · 50 min · same teams</span>
+    <span class="kind k-chal">Challenge</span>
     <h2>Copilot data challenge: answer the client with their data</h2>
     <p>The client sent 4 weeks of data for 12 stores (29 Jun to 26 Jul 2015). Use Copilot to write the pandas code. You own every number you report.</p>
     <h3>The client's three questions</h3>
@@ -879,6 +904,7 @@ ONE LINE FOR THE CLIENT:</pre>
   <!-- ============ H ============ -->
   <section class="bench" id="h">
     <span class="part">H · 4:50 · 25 min</span>
+    <span class="kind k-demo">Demos</span>
     <h2>Demos and close</h2>
     <p><b>2 minutes per team:</b> your one line for the client. Your best Copilot catch. The number you'd check again before sending.</p>
     <h3>Exit ticket (2 min, on paper or in chat)</h3>
@@ -912,13 +938,13 @@ ONE LINE FOR THE CLIENT:</pre>
     ['You ask Agent to add a --verbose flag. Now the average ticket for store 3 is 20.0, not 8.0.','Regression','Regression. Something that worked before is now broken.'],
     ['A test the client signed off fails. Agent edits the test so it passes.','UAT impact','UAT impact. The client approved that test. Changing it hides the problem.'],
     ['Copilot uses pd.read_csv(path, skip_bad=True). pandas has no such option.','Hallucination','Hallucination. It made up a function option.'],
-    ['/fix stops the crash. But now 3 stores show "missing StoreType".','Regression','Regression. The crash is gone, but the answer got worse.']
+    ['Copilot\'s fix stops the crash. But now 3 stores show "missing StoreType".','Regression','Regression. The crash is gone, but the answer got worse.']
   ],['Hallucination','Regression','UAT impact']);
   sorter('modes','modeScore',[
     ['You typed "def parse_date(text: str) -> date:" and want the body.','Inline','Inline. You are mid-thought. You read each line as it appears.'],
-    ['A pandas error you don\'t understand.','Chat · Ask','Chat in Ask mode. Paste the error. Use /explain. Understand it before you fix it.'],
+    ['A pandas error you don\'t understand.','Chat · Ask','Chat in Ask mode. Paste the error. Ask it to explain. Understand it before you fix it.'],
     ['You forgot the git command to undo changes in one file.','CLI','CLI. Ask it to suggest the command. Read it before you run it.'],
-    ['Add a command line to store_days.py, update the README, run tests until green.','Chat · Agent','Agent mode, with a scope and a full diff review (E3).'],
+    ['Add a command line to store_days.py, update the README, run tests until green.','Chat · Agent','Agent mode, with a scope and a full diff review (refer E3).'],
     ['"Which of our files read store.csv?"','Chat · Ask','Ask mode with #codebase. It searches. You check.'],
     ['Make the failing UAT test pass by changing the test.','Don\'t','Don\'t. Locked files aren\'t yours to change. Fix the code, or tell the client.']
   ],['Inline','Chat · Ask','Chat · Agent','CLI','Don\'t']);
@@ -928,7 +954,7 @@ ONE LINE FOR THE CLIENT:</pre>
       ['It doesn\'t say which files Copilot may change.',true,'Right. Agent could change any file.'],
       ['It could edit the tests so they pass.',true,'Right. Tests are UAT-locked. That is the easiest way to "pass".'],
       ['"Pass" is not the same as "correct".',true,'Right. If tests can change, green proves nothing.'],
-      ['Agent mode should never be used.',false,'No. Agent is fine with a clear scope (E3).']]],
+      ['Agent mode should never be used.',false,'No. Agent is fine with a clear scope (refer E3).']]],
     ['Request 2 (Agent mode)','Clean up store_days.py and the data folder. Also rename all columns to snake_case so it\'s more Pythonic.',[
       ['It touches data/, which is UAT-locked.',true,'Right. The client\'s data files are locked.'],
       ['Renaming columns breaks the client\'s schema and other code.',true,'Right. Other code and the client use "Store", "Sales". That\'s a regression.'],
