@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 2 Production Python</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+
+/* Layout: lab-notebook column on graph paper, same family as the Day 3–5 lessons, so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+/* Day 2 additions */
+.copyrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pts{font-family:var(--mono);font-size:.78rem;padding:2px 9px;border-radius:99px;background:var(--ops);color:var(--op);white-space:nowrap}
+.chal{border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.chal h3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spec{border-left:3px solid var(--op);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.done{font-size:.92rem} .done b{color:var(--ok)}
+.trainer{border:2px dashed var(--am);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--ams)}
+.trainer>b:first-child{font-family:var(--display);color:var(--am)}
+.say{font-family:var(--display);font-size:1.02rem;border-left:3px solid var(--op);padding-left:12px}
+.timeline{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.timeline>div{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:8px 12px;border-top:1px solid var(--line)}
+.timeline>div:first-child{border-top:0}
+.timeline .t{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+@media (max-width:520px){.timeline>div{grid-template-columns:1fr;gap:2px}}
+.lb input{width:64px;font:inherit;font-family:var(--mono);padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+.lb td{vertical-align:middle}
+textarea{font:inherit;font-size:.9rem;width:100%;min-height:80px;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <span class="eyebrow">FDE Forge · Day 2 · Fri 27 Nov · morning</span>
+    <h1>Production Python: code that works when you're not there</h1>
+    <p>The client will run your code every night, without you. Today you learn five topics that make that safe: typing, OOP, exceptions, logging and code quality. Then you use them on real code.</p>
+    <div class="day">
+      <div class="d1"><span class="h">9:30 · 30 min</span><b>Talk</b><span class="fb">the 5 topics</span></div>
+      <div class="d2"><span class="h">10:00 · 40 min</span><b>Pattern hunt</b><span class="fb">read real code</span></div>
+      <div class="d3"><span class="h">10:40 · 110 min</span><b>Fix the pilot</b><span class="fb">then bonus builds</span></div>
+      <div class="d4"><span class="h">12:30</span><b>Lunch</b><span class="fb">then Copilot</span></div>
+    </div>
+    <nav class="toc"><a href="#a1">A1 Typing &amp; OOP</a><a href="#a2">A2 Exceptions &amp; logging</a><a href="#a3">A3 Code quality</a><a href="#hunt">B1 Pattern hunt</a><a href="#lab">B2 Fix the pilot</a><a href="#ch">C Bonus builds</a></nav>
+  </header>
+
+  <!-- ============ A1 ============ -->
+  <section class="bench" id="a1">
+    <span class="part">A1 · 9:30 · 10 min</span>
+    <h2>Typing and OOP</h2>
+    <div class="problem">
+      <b>A true-to-life story</b>
+      <span>A script worked fine on your laptop. Now it runs every night on new data. One night a row has <code>Sales = "abc"</code>. The script prints "error" and returns -1. The manager's report is wrong. Nobody notices for a week.</span>
+    </div>
+    <p>Five things were missing. They are the five topics for today:</p>
+    <div class="grid3">
+      <div class="card"><span class="k">1 · Typing</span><b>Say what goes in and out</b></div>
+      <div class="card"><span class="k">2 · OOP</span><b>Give your data a fixed shape</b></div>
+      <div class="card"><span class="k">3 · Exceptions</span><b>Fail loudly and clearly</b></div>
+      <div class="card"><span class="k">4 · Logging</span><b>Write down what happened</b></div>
+      <div class="card"><span class="k">5 · Code quality</span><b>Let tools check your code</b></div>
+    </div>
+
+    <h3>1 · Typing</h3>
+    <p>A type hint says what a function takes and what it returns.</p>
+    <div class="grid2">
+      <pre class="code"><span class="c"># without hints</span>
+def ticket(df):
+    return (df.Sales / df.Customers).mean()</pre>
+      <pre class="code"><span class="c"># with hints</span>
+def avg_ticket(days: list[StoreDay]) -&gt; dict[int, float]:
+    <span class="c">"""Sales per customer, per store.
+    Only open days with at least 1 customer."""</span>
+    ...</pre>
+    </div>
+    <ul>
+      <li>The left one doesn't say what <code>df</code> is. A day with 0 customers gives <code>inf</code>, with no warning.</li>
+      <li>The right one says: it takes a list of StoreDay, and returns store number → ticket.</li>
+      <li><b>Important:</b> Python does not check hints when it runs. Tools do: your editor, mypy, and Copilot reads them too.</li>
+    </ul>
+    <div class="analogy">
+      <b>Purpose: everyone knows what goes in and what comes out.</b>
+      <span>Your teammates and Copilot can see that <code>store</code> is an <code>int</code> and the result is a <code>float</code>. Your editor and mypy flag wrong types before the code runs. ruff only checks that the hints are there.</span>
+      <span class="breaks"><b>If you skip it:</b> someone passes <code>"262"</code> (text) instead of <code>262</code>. Nothing complains. The store lookup quietly finds nothing, and the report shows wrong numbers.</span>
+    </div>
+
+    <h3>2 · OOP (the simple version)</h3>
+    <p>For data work, OOP means three things:</p>
+    <ol>
+      <li>A class with named fields.</li>
+      <li>One safe way to create it.</li>
+      <li>The rules kept next to the data.</li>
+    </ol>
+<pre class="code">@dataclass(frozen=True)          <span class="c"># 1. named fields. frozen = can't be changed later</span>
+class StoreDay:
+    store: int
+    day: date
+    sales: int
+    customers: int
+    is_open: bool
+    promo: bool
+
+    @classmethod                 <span class="c"># 2. safe way to create: StoreDay.from_row(row)</span>
+    def from_row(cls, row: dict[str, str]) -&gt; StoreDay: ...
+
+    @property                    <span class="c"># 3. a rule, read like a field: day.counts_for_ticket</span>
+    def counts_for_ticket(self) -&gt; bool:
+        return self.is_open and self.customers &gt; 0</pre>
+    <ul>
+      <li>The rule "open, with customers" is written <b>once</b>. Everyone uses it.</li>
+      <li><code>from_row</code> checks every row. So every StoreDay you have is valid.</li>
+      <li>Not everything needs a class. <code>avg_ticket</code> is just a function.</li>
+    </ul>
+    <div class="analogy">
+      <b>Purpose: one row has a fixed shape, and bad data is stopped at the door.</b>
+      <span>The dataclass fixes the 6 fields and their types. <code>from_row</code> checks each value once, when the row is read. All later code can trust the data.</span>
+      <span class="breaks"><b>If you skip it:</b> every function gets a loose dict. A typo like <code>row["sales"]</code> crashes deep inside the job. "abc" in Sales slips through, and every function has to re-check the data.</span>
+    </div>
+
+    <h3>Quick check: find the bad lines (click them)</h3>
+    <p class="fb">6 of these 13 lines have a problem. Click the ones you think are bad, then press Reveal.</p>
+    <div class="diff" id="smell"><div class="file">legacy/report.py</div></div>
+    <div class="row"><button id="smellReveal">Reveal</button><span class="fb" id="smellScore"></span></div>
+    <div id="smellWhy" class="fb"></div>
+  </section>
+
+  <!-- ============ A2 ============ -->
+  <section class="bench" id="a2">
+    <span class="part">A2 · 9:40 · 10 min</span>
+    <h2>Exceptions and logging</h2>
+    <div class="problem">
+      <b>Two problems</b>
+      <span>(1) One bad row in a million. (2) The file is missing. Should the code do the same thing for both?</span>
+    </div>
+    <p>No.</p>
+    <ul>
+      <li><b>One bad row:</b> skip it, write down why, carry on.</li>
+      <li><b>Missing file:</b> stop, with a clear message. There's nothing useful to do.</li>
+    </ul>
+
+    <h3>3 · Exceptions: ask "can I fix it here?"</h3>
+    <div class="grid2">
+      <div class="card"><span class="k">Yes, I can fix it</span><b>Catch it, log it, carry on</b><pre class="code">try:
+    result.good.append(StoreDay.from_row(row))
+except DataQualityError as exc:
+    logger.warning("line %d rejected: %s", n, exc)
+    result.rejects.append((n, str(exc)))</pre></div>
+      <div class="card"><span class="k">No, I can't fix it</span><b>Let the error go up, with a clear message</b><pre class="code">try:
+    sales = int(row["Sales"])
+except ValueError as exc:
+    raise DataQualityError(
+        f"bad value: {exc}") from exc</pre></div>
+    </div>
+    <ul>
+      <li><code>DataQualityError</code> is our own error type. One line: <code>class DataQualityError(ValueError)</code>.</li>
+      <li><code>from exc</code> keeps the original error. The report then shows both errors.</li>
+      <li>Never write a bare <code>except:</code>. It hides every error, even your own typos.</li>
+    </ul>
+
+    <h3>4 · Logging: write down what happened</h3>
+<pre class="code">import logging
+logger = logging.getLogger(__name__)          <span class="c"># once at the top of each file</span>
+logger.info("loaded %s: %d rows", name, n)    <span class="c"># a message with a level</span>
+logging.basicConfig(level=logging.INFO)       <span class="c"># once, only in the main program</span></pre>
+    <ul>
+      <li><code>print</code> goes to a screen nobody watches. A log can be saved and searched.</li>
+      <li>Every message has a level: <b>DEBUG</b> (bug hunting), <b>INFO</b> (normal), <b>WARNING</b> (odd, but handled), <b>ERROR</b> (failed).</li>
+    </ul>
+    <div class="analogy">
+      <b>Purpose: exceptions stop bad work. Logs tell you later what happened.</b>
+      <span>A specific exception stops the job with a clear reason, like "line 42: bad value in Sales". The log keeps a record with a time and a level, even when nobody is watching.</span>
+      <span class="breaks"><b>If you skip them:</b> a bare <code>except: pass</code> hides the bad row. The job "succeeds" with wrong numbers. When the client asks why, there is no record to check.</span>
+    </div>
+    <h3>Quick check: pick the level</h3>
+    <div class="sort" id="levels"></div>
+    <p class="stats" id="levelScore"></p>
+  </section>
+
+  <!-- ============ A3 ============ -->
+  <section class="bench" id="a3">
+    <span class="part">A3 · 9:50 · 10 min</span>
+    <h2>Code quality</h2>
+    <div class="problem">
+      <b>Friday, 6 p.m.</b>
+      <span>A teammate "tidies up" your code. Did they break something? Without tests, the client tells you. With tests, you know in 2 seconds.</span>
+    </div>
+    <h3>5 · Three tools check every commit</h3>
+    <div class="grid3">
+      <div class="card"><span class="k">black</span><b>Fixes the layout</b><span class="fb">Everyone's code looks the same.</span></div>
+      <div class="card"><span class="k">ruff</span><b>Checks the rules</b><span class="fb">Missing hints, bare <code>except</code>, <code>print</code>.</span></div>
+      <div class="card"><span class="k">pytest</span><b>Checks the answers</b><span class="fb">Runs your tests. Only tests know the business rules.</span></div>
+    </div>
+    <p><b>pre-commit</b> runs all three before every <code>git commit</code>. If one fails, the commit stops.</p>
+    <p>ruff finds 6 problems in the bad code from A1. But it misses 3 others. Tools catch simple mistakes. People catch design mistakes.</p>
+    <h3>A test, in three steps</h3>
+<pre class="code"><span class="c"># tests/test_store_days.py   (names must start with test_)</span>
+def test_avg_ticket_skips_zero_customer_days():
+    days = [StoreDay(3, date(2015, 7, 27), 3000, 0, True, True),     <span class="c"># 1. set up the input</span>
+            StoreDay(3, date(2015, 7, 28), 2000, 250, True, False)]
+    result = avg_ticket(days)                                          <span class="c"># 2. call the function</span>
+    assert result == {3: 8.0}                                          <span class="c"># 3. check the answer</span></pre>
+    <ul>
+      <li><code>pytest.raises</code>: checks that the code fails the right way.</li>
+      <li><code>parametrize</code>: runs one test with many inputs.</li>
+      <li><code>tmp_path</code> gives an empty folder. <code>caplog</code> captures log messages.</li>
+    </ul>
+    <p><b>Most important rule:</b> watch every test fail once. Break the code on purpose. If the test stays green, it proves nothing.</p>
+    <div class="analogy">
+      <b>Purpose: machines check the boring things, so people can check the logic.</b>
+      <span>black fixes layout. ruff catches common mistakes, like a bare <code>except</code> or a missing type hint. pytest proves the business rules. pre-commit runs them all before every commit.</span>
+      <span class="breaks"><b>If you skip them:</b> code reviews turn into arguments about spaces. Simple bugs reach the client. A change can break a rule that worked yesterday, and nobody notices until the numbers are wrong.</span>
+    </div>
+    <h3>Quick check: which bugs would this test catch?</h3>
+<pre class="code">def test_avg_ticket():
+    days = [StoreDay(1, date(2015,7,27), 6000, 600, True,  True),
+            StoreDay(1, date(2015,7,28), 4000, 500, True,  False),
+            StoreDay(1, date(2015,7,26),    0,   0, False, False),   <span class="c"># closed Sunday</span>
+            StoreDay(3, date(2015,7,27), 3000,   0, True,  True),    <span class="c"># 0 customers</span>
+            StoreDay(3, date(2015,7,28), 2000, 250, True,  False)]
+    assert avg_ticket(days) == {1: 9.09, 3: 8.0}</pre>
+    <p class="fb">Tick the bugs that would make this test fail. Then press Check.</p>
+    <div id="catch"></div>
+    <div class="row"><button id="catchCheck">Check</button><span class="fb" id="catchScore"></span></div>
+  </section>
+
+  <!-- ============ B1 ============ -->
+  <section class="bench" id="hunt">
+    <span class="part">B1 · 10:00 · 40 min · pairs</span>
+    <h2>Pattern hunt: find the 5 topics in real code</h2>
+    <div class="problem">
+      <b>Why</b>
+      <span>Do real teams code this way? Let's check. <b>httpx</b> is a popular Python library for calling web APIs. Find each of today's 5 topics in its code. Say why it's there.</span>
+    </div>
+    <p><b>How to open it:</b> click the links below. They open GitHub at the right lines. No download needed.</p>
+    <p><b>Stuck on some code?</b> Paste it into Copilot Chat. Ask: "What does this do, and why?" Then check Copilot's answer yourself.</p>
+    <div class="scroll"><table>
+      <tr><th>#</th><th>Topic</th><th>Look here</th><th>Questions</th></tr>
+      <tr><td>1</td><td><b>Typing</b></td><td><a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/httpx/_config.py#L86-L94" target="_blank" rel="noopener">_config.py lines 86–94</a> and <a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/pyproject.toml#L108-L115" target="_blank" rel="noopener">pyproject.toml lines 108–115</a></td><td>Read the hint for <code>connect</code>. Say in plain words what each of its 3 types means. Which tool checks the hints? (Look in pyproject.toml.)</td></tr>
+      <tr><td>2</td><td><b>OOP</b></td><td><a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/httpx/_config.py#L72-L156" target="_blank" rel="noopener">_config.py lines 72–156</a> (class <code>Timeout</code>) and <a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/httpx/_models.py#L731-L736" target="_blank" rel="noopener">_models.py lines 731–736</a></td><td>What does class <code>Timeout</code> hold? What does <code>@property</code> do for <code>is_success</code>?</td></tr>
+      <tr><td>3</td><td><b>Exceptions</b></td><td><a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/httpx/_exceptions.py#L1-L32" target="_blank" rel="noopener">_exceptions.py lines 1–32</a> and <a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/httpx/_models.py#L794-L829" target="_blank" rel="noopener">_models.py lines 794–829</a></td><td>Why so many error types? Why doesn't a 404 raise an error by itself?</td></tr>
+      <tr><td>4</td><td><b>Logging</b></td><td><a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/httpx/_client.py#L117" target="_blank" rel="noopener">_client.py line 117</a> and <a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/httpx/_client.py#L1025-L1032" target="_blank" rel="noopener">_client.py lines 1025–1032</a></td><td>What gets logged, and at what level? Why doesn't httpx set up logging itself?</td></tr>
+      <tr><td>5</td><td><b>Code quality</b></td><td><a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/pyproject.toml#L98-L122" target="_blank" rel="noopener">pyproject.toml lines 98–122</a>, <a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/scripts/check" target="_blank" rel="noopener">scripts/check</a>, <a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/.github/workflows/test-suite.yml#L14-L34" target="_blank" rel="noopener">test-suite.yml lines 14–34</a>, <a href="https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/tests/test_config.py#L141-L143" target="_blank" rel="noopener">tests/test_config.py lines 141–143</a></td><td>What checks run on every change? What does the small test check?</td></tr>
+    </table></div>
+<pre class="code" id="huntSheet">| # | Topic        | File and line | What it does | Why it's there |
+|---|--------------|---------------|--------------|----------------|
+| 1 | Typing       |               |              |                |
+| 2 | OOP          |               |              |                |
+| 3 | Exceptions   |               |              |                |
+| 4 | Logging      |               |              |                |
+| 5 | Code quality |               |              |                |
+One thing httpx does that we didn't cover:</pre>
+    <div class="copyrow"><button data-copy="huntSheet">Copy hunt sheet</button></div>
+    <p class="real"><b>Share (last 10 min):</b> a few pairs read out one row each. Then ask: which line of the bad code from A1 (<code>report.py</code>) would this idea fix?</p>
+  </section>
+
+  <!-- ============ B2 ============ -->
+  <section class="bench" id="lab">
+    <span class="part">B2 · 10:40 · 80 min · pairs</span>
+    <h2>Fix the pilot: from scrappy code to production code</h2>
+    <div class="problem">
+      <b>The situation</b>
+      <span>A teammate wrote <code>pilot.py</code> in a hurry. It runs. But now the client wants it to run every night. Your job: rewrite it using today's 5 topics. The client's tests decide when you're done.</span>
+    </div>
+    <h3>Setup (5 min)</h3>
+    <ol>
+      <li>Your trainer shares <b>day2-starter-pack.zip</b> (by email or chat). Unzip it.</li>
+      <li>In VS Code: <b>File → Open Folder</b>, and pick the <code>day2-starter</code> folder.</li>
+      <li>Open the terminal (<b>Ctrl+`</b>) and run:</li>
+    </ol>
+<pre class="code" id="setup">python -m venv .venv
+.venv\Scripts\activate          <span class="c"># Windows. Mac/Linux: source .venv/bin/activate</span>
+pip install pytest ruff black pre-commit
+git init</pre>
+    <p class="fb">PowerShell error? Run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, or use Command Prompt. You need Python 3.10 or newer.</p>
+    <p>The files you need for B2:</p>
+    <div class="scroll"><table>
+      <tr><th>File</th><th>What it is</th></tr>
+      <tr><td><code>pilot.py</code></td><td>The scrappy script. 20 lines. This is the whole project. <b>Don't edit it.</b></td></tr>
+      <tr><td><code>pilot_explained.py</code></td><td>The same code, with a comment on every line.</td></tr>
+      <tr><td><code>data/sample_train.csv</code></td><td>12 rows of store data. 4 are bad on purpose.</td></tr>
+      <tr><td><code>tests/test_store_days.py</code></td><td>The client's 14 tests. They check your new file. <b>Don't edit them.</b></td></tr>
+      <tr><td><code>pyproject.toml</code></td><td>Settings for black, ruff and pytest.</td></tr>
+    </table></div>
+    <details><summary>No zip? Copy the 3 main files from here</summary>
+    <pre class="code" id="sample">Store,Date,Sales,Customers,Open,Promo
+1,2015-07-27,6000,600,1,1
+1,2015-07-28,4000,500,1,0
+1,2015-07-26,0,0,0,0
+2,2015-07-27,9000,900,1,1
+2,2015-07-28,6000,600,1,0
+2,2015-07-26,150,12,0,0
+3,2015-07-27,3000,0,1,1
+3,2015-07-28,2000,250,1,0
+3,2015-07-29,abc,300,1,0
+4,2015-07-27,5200,,1,1
+4,2015-07-28,4800,480,1,0
+4,2015-07-29,5000,500,yes,0</pre>
+    <div class="copyrow"><button data-copy="sample">Copy sample_train.csv</button></div>
+    <pre class="code" id="pilot"># pilot.py - written the night before the Rossmann demo. "It works on my laptop."
+import csv
+
+data = []
+f = open("data/sample_train.csv")
+for r in csv.DictReader(f):
+    try:
+        data.append([int(r["Store"]), r["Date"], int(r["Sales"]),
+                     int(r["Customers"]), r["Open"] == "1", r["Promo"] == "1"])
+    except:
+        pass
+
+t = {}
+for d in data:
+    if d[4]:
+        if d[0] not in t:
+            t[d[0]] = [0, 0]
+        t[d[0]][0] += d[2]
+        t[d[0]][1] += d[3]
+
+for s in t:
+    print(s, t[s][0] / t[s][1])</pre>
+    <div class="copyrow"><button data-copy="pilot">Copy pilot.py</button></div>
+    <pre class="code" id="pyproj">[tool.black]
+line-length = 100
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/F: errors, I: import order, B: likely bugs, UP: modern syntax,
+# ANN: type hints required, T20: no print(), G: logging style, BLE: no blind except
+select = ["E", "F", "I", "B", "UP", "ANN", "T20", "G", "BLE"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]</pre>
+    <div class="copyrow"><button data-copy="pyproj">Copy pyproject.toml</button></div>
+    </details>
+
+    <h3>What pilot.py does (trainer walks through it, 5 min)</h3>
+    <p><b>The job:</b> for each store, find the <b>average ticket</b> = total sales ÷ total customers. That's how much one customer spends. Only open days with customers should count.</p>
+    <p>It works in 3 parts:</p>
+    <div class="scroll"><table>
+      <tr><th>Part</th><th>What it does</th><th>What goes wrong</th></tr>
+      <tr><td><b>1 · Read</b><br><span class="fb">lines 2–11</span></td><td>Opens the CSV. Turns each row into a list of 6 values: store, date, sales, customers, open, promo.</td><td>A bad row ("abc" in Sales, blank Customers) is thrown away by <code>except: pass</code>. No message. "yes" in Open becomes "closed" with no warning.</td></tr>
+      <tr><td><b>2 · Add up</b><br><span class="fb">lines 13–19</span></td><td>For each store, adds up sales and customers on open days.</td><td>It doesn't skip days with 0 customers. Store 3 has a day with 3000 sales and 0 customers.</td></tr>
+      <tr><td><b>3 · Print</b><br><span class="fb">lines 21–22</span></td><td>Prints total sales ÷ total customers for each store.</td><td>Store 3: (3000 + 2000) ÷ 250 = <b>20.0</b>. Right answer: 2000 ÷ 250 = <b>8.0</b>.</td></tr>
+    </table></div>
+    <details><summary>See pilot_explained.py (every line commented)</summary>
+    <pre class="code" id="pilotX"># pilot_explained.py - the SAME code as pilot.py, with comments.
+# Read this to understand what pilot.py does. Don't edit pilot.py.
+#
+# The job: for each store, work out the "average ticket"
+#   = total sales / total customers  (how much one customer spends)
+# Only open days with customers should count.
+
+import csv                                  # Python's CSV reader. Like a C library you #include.
+
+# ---- Part 1: read the file into a list --------------------------------
+data = []                                   # an empty list. Like a growable array in C.
+f = open("data/sample_train.csv")           # like fopen(). PROBLEM: never closed (no fclose).
+for r in csv.DictReader(f):                 # loop over rows. r is one row, read by column name:
+                                            #   r["Sales"] -&gt; "6000" (always text)
+    try:
+        data.append([                       # add one row to the list, as 6 values:
+            int(r["Store"]),                #   [0] store number   text -&gt; int, like atoi()
+            r["Date"],                      #   [1] date, kept as text
+            int(r["Sales"]),                #   [2] sales          crashes on "abc"
+            int(r["Customers"]),            #   [3] customers      crashes on "" (blank)
+            r["Open"] == "1",               #   [4] open?   True only if "1". "yes" -&gt; False!
+            r["Promo"] == "1",              #   [5] promo?
+        ])
+    except:                                 # PROBLEM: catch EVERY error...
+        pass                                # ...and do nothing. The bad row just vanishes.
+                                            # No message, no count. Nobody ever knows.
+
+# ---- Part 2: add up sales and customers per store ---------------------
+t = {}                                      # a dict: store number -&gt; [total sales, total customers]
+for d in data:                              # d is one row: d[0] store, d[2] sales, d[3] customers
+    if d[4]:                                # only open days (d[4] = open?)
+                                            # PROBLEM: no check for customers &gt; 0.
+                                            # Store 3 has an open day with 3000 sales and 0 customers.
+        if d[0] not in t:                   # first time we see this store?
+            t[d[0]] = [0, 0]                #   start its totals at 0
+        t[d[0]][0] += d[2]                  # add sales
+        t[d[0]][1] += d[3]                  # add customers
+
+# ---- Part 3: print the answer -----------------------------------------
+for s in t:                                 # for each store number
+    print(s, t[s][0] / t[s][1])             # total sales / total customers
+                                            # Store 3: (3000 + 2000) / (0 + 250) = 20.0
+                                            # Right answer: only the day with customers: 2000 / 250 = 8.0
+                                            # PROBLEM: print, not a log. Not rounded. Nothing returned,
+                                            # so no test can check it.</pre>
+    </details>
+
+    <h3>1 · Run it, then find the problems (10 min)</h3>
+    <p><b>a. Run it.</b> Type <code>python pilot.py</code>. You see:</p>
+<pre class="code">1 9.090909090909092
+2 10.0
+3 20.0
+4 10.0</pre>
+    <p><b>b. Check one number by hand.</b> Store 3 should be <b>8.0</b>, not 20.0. Also, 4 rows are bad, and the script never says so.</p>
+    <p><b>c. Run ruff.</b> Type <code>ruff check pilot.py</code>. It finds only 2 problems.</p>
+    <p><b>d. Read the code and find the rest.</b> List every problem. Tag each with one of the 5 topics.</p>
+<pre class="code" id="smellList">| Line | Problem | Topic | What could go wrong |
+|------|---------|-------|---------------------|
+|      |         |       |                     |</pre>
+    <div class="copyrow"><button data-copy="smellList">Copy problem list</button></div>
+    <p class="fb">Aim for 8 or more.</p>
+
+    <h3>2 · Rewrite it as <code>store_days.py</code> (50 min)</h3>
+    <p><b>What to do:</b> create <b>one new file</b>, <code>store_days.py</code>, in the same folder. It does the same job as pilot.py, the right way. Keep pilot.py as it is, so you can compare.</p>
+    <p>Save the client's tests as <code>tests/test_store_days.py</code>. <b>Don't change them.</b> Your code must have these parts:</p>
+    <div class="grid2">
+      <div class="card"><span class="k">OOP + typing</span><span class="fb">A dataclass <code>StoreDay</code> with 6 fields. A classmethod <code>from_row(row)</code>. A property <code>counts_for_ticket</code>.</span></div>
+      <div class="card"><span class="k">Exceptions</span><span class="fb"><code>from_row</code> raises <code>DataQualityError</code> for any bad row, with a reason.</span></div>
+      <div class="card"><span class="k">Logging + OOP</span><span class="fb"><code>load_store_days(path)</code> returns good rows and bad rows. It logs a warning for each bad row, and one summary.</span></div>
+      <div class="card"><span class="k">The business number</span><span class="fb"><code>avg_ticket(days)</code> returns sales per customer for each store. Only open days with customers count.</span></div>
+    </div>
+    <details><summary>The client's tests: tests/test_store_days.py (14 tests)</summary><pre class="code" id="s5">import logging
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from store_days import (
+    DataQualityError,
+    LoadResult,
+    StoreDay,
+    avg_ticket,
+    load_store_days,
+)
+
+
+@pytest.fixture
+def good_row() -&gt; dict[str, str]:
+    return {
+        "Store": "1",
+        "Date": "2015-07-27",
+        "Sales": "6000",
+        "Customers": "600",
+        "Open": "1",
+        "Promo": "1",
+    }
+
+
+def test_from_row_builds_a_store_day(good_row):
+    # Arrange is the fixture. Act:
+    record = StoreDay.from_row(good_row)
+    # Assert:
+    assert record == StoreDay(1, date(2015, 7, 27), 6000, 600, True, True)
+
+
+@pytest.mark.parametrize(
+    "column, value, reason",
+    [
+        ("Sales", "abc", "bad value"),
+        ("Customers", "", "bad value"),
+        ("Open", "yes", "bad value"),
+        ("Date", "27/07/2015", "bad value"),
+        ("Sales", "-5", "negative"),
+    ],
+)
+def test_from_row_rejects_bad_values(good_row, column, value, reason):
+    good_row[column] = value
+    with pytest.raises(DataQualityError, match=reason):
+        StoreDay.from_row(good_row)
+
+
+def test_from_row_rejects_closed_store_with_sales(good_row):
+    good_row.update(Open="0", Sales="150")
+    with pytest.raises(DataQualityError, match="closed store has sales"):
+        StoreDay.from_row(good_row)
+
+
+def test_from_row_names_missing_column(good_row):
+    del good_row["Promo"]
+    with pytest.raises(DataQualityError, match="Promo"):
+        StoreDay.from_row(good_row)
+
+
+def test_counts_for_ticket_property():
+    assert StoreDay(1, date(2015, 7, 27), 100, 10, True, False).counts_for_ticket
+    assert not StoreDay(1, date(2015, 7, 27), 100, 0, True, False).counts_for_ticket
+    assert not StoreDay(1, date(2015, 7, 26), 0, 0, False, False).counts_for_ticket
+
+
+def test_reject_pct_handles_empty_result():
+    assert LoadResult().reject_pct == 0.0
+
+
+def test_load_keeps_good_rows_and_logs_rejects(tmp_path: Path, caplog):
+    csv_file = tmp_path / "train.csv"
+    csv_file.write_text(
+        "Store,Date,Sales,Customers,Open,Promo\n"
+        "1,2015-07-27,6000,600,1,1\n"
+        "1,2015-07-28,abc,500,1,0\n"
+    )
+    with caplog.at_level(logging.WARNING):
+        result = load_store_days(csv_file)
+    assert len(result.good) == 1
+    assert [line for line, _ in result.rejects] == [3]
+    assert result.reject_pct == 50.0
+    assert "line 3 rejected" in caplog.text
+
+
+def test_load_missing_file_raises(tmp_path: Path):
+    with pytest.raises(FileNotFoundError):
+        load_store_days(tmp_path / "nope.csv")
+
+
+def test_avg_ticket_skips_closed_and_zero_customer_days():
+    days = [
+        StoreDay(1, date(2015, 7, 27), 6000, 600, True, True),
+        StoreDay(1, date(2015, 7, 28), 4000, 500, True, False),
+        StoreDay(1, date(2015, 7, 26), 0, 0, False, False),
+        StoreDay(3, date(2015, 7, 27), 3000, 0, True, True),
+        StoreDay(3, date(2015, 7, 28), 2000, 250, True, False),
+    ]
+    assert avg_ticket(days) == {1: 9.09, 3: 8.0}
+
+
+def test_sample_file_end_to_end():
+    result = load_store_days(Path("data/sample_train.csv"))
+    assert len(result.good) == 8
+    assert [line for line, _ in result.rejects] == [7, 10, 11, 13]
+    assert avg_ticket(result.good) == {1: 9.09, 2: 10.0, 3: 8.0, 4: 10.0}</pre></details>
+    <div class="copyrow"><button data-copy="s5">Copy tests</button></div>
+    <p><b>You're done when:</b> <code>python -m pytest -q</code> shows <b>14 passed</b>, and <code>ruff check .</code> shows <b>All checks passed!</b> You can use Copilot. But you must be able to explain every line.</p>
+    <p class="fb">Error <code>ModuleNotFoundError</code>? Use <code>python -m pytest</code>, from the folder with <code>store_days.py</code>.</p>
+    <details><summary>Stuck? Open the step-by-step answer (when your trainer says)</summary>
+      <p><b>Step 1 · The StoreDay class and its fields.</b></p>
+      <pre class="code" id="s1">"""Load Rossmann store-day rows, reject the bad ones, and compute avg ticket."""
+
+from __future__ import annotations
+
+import csv
+import logging
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+
+class DataQualityError(ValueError):
+    """A row breaks a data rule. The message names the rule."""
+
+
+@dataclass(frozen=True)
+class StoreDay:
+    """One store on one day: a validated row of train.csv."""
+
+    store: int
+    day: date
+    sales: int
+    customers: int
+    is_open: bool
+    promo: bool</pre>
+      <div class="copyrow"><button data-copy="s1">Copy step 1</button></div>
+      <p><b>Step 2 · Check each row.</b> Paste this <b>inside</b> the class, under the fields.</p>
+      <pre class="code" id="s2">    @classmethod
+    def from_row(cls, row: dict[str, str]) -&gt; StoreDay:
+        """Build a StoreDay from one CSV row, or raise DataQualityError."""
+        try:
+            record = cls(
+                store=int(row["Store"]),
+                day=date.fromisoformat(row["Date"]),
+                sales=int(row["Sales"]),
+                customers=int(row["Customers"]),
+                is_open=_flag(row["Open"]),
+                promo=_flag(row["Promo"]),
+            )
+        except KeyError as exc:
+            raise DataQualityError(f"missing column {exc}") from exc
+        except ValueError as exc:
+            raise DataQualityError(f"bad value: {exc}") from exc
+
+        if record.sales &lt; 0 or record.customers &lt; 0:
+            raise DataQualityError("negative sales or customers")
+        if not record.is_open and record.sales &gt; 0:
+            raise DataQualityError("closed store has sales")
+        return record
+
+    @property
+    def counts_for_ticket(self) -&gt; bool:
+        """Business rule: only open days with at least 1 customer."""
+        return self.is_open and self.customers &gt; 0
+
+
+def _flag(text: str) -&gt; bool:
+    if text not in ("0", "1"):
+        raise ValueError(f"expected 0 or 1, got {text!r}")
+    return text == "1"</pre>
+      <div class="copyrow"><button data-copy="s2">Copy step 2</button></div>
+      <p><b>Step 3 · Load the file. Skip and log bad rows.</b></p>
+      <pre class="code" id="s3">
+
+@dataclass
+class LoadResult:
+    """What came out of one file: the good rows and the rejected lines."""
+
+    good: list[StoreDay] = field(default_factory=list)
+    rejects: list[tuple[int, str]] = field(default_factory=list)
+
+    @property
+    def reject_pct(self) -&gt; float:
+        total = len(self.good) + len(self.rejects)
+        return 100 * len(self.rejects) / total if total else 0.0
+
+
+def load_store_days(path: Path) -&gt; LoadResult:
+    """Read a train.csv-shaped file; bad rows go to result.rejects with a reason.
+
+    A missing file is not caught here: the caller can't fix it, so it should stop.
+    """
+    result = LoadResult()
+    with path.open(newline="") as f:
+        for line_no, row in enumerate(csv.DictReader(f), start=2):
+            try:
+                result.good.append(StoreDay.from_row(row))
+            except DataQualityError as exc:
+                logger.warning("line %d rejected: %s", line_no, exc)
+                result.rejects.append((line_no, str(exc)))
+    logger.info(
+        "loaded %s: %d good, %d rejected (%.1f%%)",
+        path.name,
+        len(result.good),
+        len(result.rejects),
+        result.reject_pct,
+    )
+    return result</pre>
+      <div class="copyrow"><button data-copy="s3">Copy step 3</button></div>
+      <p><b>Step 4 · Work out sales per customer.</b></p>
+      <pre class="code" id="s4">
+
+def avg_ticket(days: list[StoreDay]) -&gt; dict[int, float]:
+    """Sales per customer for each store: total sales / total customers."""
+    totals: dict[int, list[int]] = {}
+    for d in days:
+        if d.counts_for_ticket:
+            sales_customers = totals.setdefault(d.store, [0, 0])
+            sales_customers[0] += d.sales
+            sales_customers[1] += d.customers
+    return {store: round(s / c, 2) for store, (s, c) in sorted(totals.items())}
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    loaded = load_store_days(Path("data/sample_train.csv"))
+    logger.info("avg ticket by store: %s", avg_ticket(loaded.good))</pre>
+      <div class="copyrow"><button data-copy="s4">Copy step 4</button></div>
+    </details>
+    <p>Run <code>python store_days.py</code>. Store 3 is now <b>8.0</b>. Every bad row is in the log, with its line and reason.</p>
+<pre class="code">INFO __main__: loaded sample_train.csv: 8 good, 4 rejected (33.3%)
+INFO __main__: avg ticket by store: {1: 9.09, 2: 10.0, 3: 8.0, 4: 10.0}</pre>
+
+    <h3>3 · Add the checks: black, ruff, pre-commit (10 min)</h3>
+    <p>Save as <code>.pre-commit-config.yaml</code>:</p>
+    <pre class="code" id="pcc">repos:
+  - repo: https://github.com/psf/black
+    rev: 24.10.0
+    hooks:
+      - id: black
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+        args: [--fix]
+  - repo: local
+    hooks:
+      - id: pytest
+        name: pytest
+        entry: python -m pytest -q
+        language: system
+        pass_filenames: false
+        always_run: true</pre>
+    <div class="copyrow"><button data-copy="pcc">Copy .pre-commit-config.yaml</button></div>
+<pre class="code">black .                 <span class="c"># formats in place</span>
+ruff check .            <span class="c"># target: All checks passed!</span>
+pre-commit install      <span class="c"># from now on, git commit runs black, ruff and pytest first</span>
+git add . &amp;&amp; git commit -m "pilot rescued: typed, OOP, logged, tested"</pre>
+    <p class="fb">Try it: add <code>print("hi")</code> and commit. ruff stops the commit. (pre-commit needs internet the first time.)</p>
+    <p class="real"><b>Last step:</b> break the rule on purpose. Change <code>self.customers &gt; 0</code> to <code>&gt;= 0</code>. Run the tests. They go red, and store 3 is 20.0 again. That was the pilot's bug.</p>
+  </section>
+
+  <!-- ============ C ============ -->
+  <section class="bench" id="ch">
+    <span class="part">C · 12:00 · pairs who finish B2 · leaderboard</span>
+    <h2>Bonus builds: five challenges, one leaderboard</h2>
+    <p>Each challenge has a task, some starter code, and tests. You get the points when all tests pass and you can explain your code in 60 seconds. Put your file next to <code>store_days.py</code>. Put its tests in <code>tests/</code>.</p>
+    <div class="grid3">
+      <div class="card"><span class="k">Score</span><b>All acceptance tests green</b><span class="fb">Show the trainer <code>python -m pytest tests/test_cN_*.py -q</code>.</span></div>
+      <div class="card"><span class="k">Bonus +5</span><b>Your own extra test</b><span class="fb">One test you wrote that catches a bug the acceptance tests miss.</span></div>
+      <div class="card"><span class="k">Bonus +5</span><b>ruff clean</b><span class="fb"><code>ruff check .</code> shows no problems.</span></div>
+      <div class="card"><span class="k">Penalty</span><b>Don't edit the tests</b><span class="fb">Edit one and that challenge scores 0.</span></div>
+    </div>
+    <p class="fb">For pairs who finish early, or for weekend practice. Any order. C1–C3 are easy. C4 is the client's question this afternoon. C5 is the hardest.</p>
+
+    <div class="chal">
+      <h3>C1 · Fail loudly <span class="pts">10 pts</span></h3>
+      <div class="spec">
+        <span>Replace <code>read_config</code> with <code>load_config(path: Path) -&gt; dict[str, Any]</code> in <code>c1_config.py</code>.</span>
+        <ul>
+          <li>File missing: raise <code>ConfigError</code> with the file name. Bad JSON: raise <code>ConfigError</code> saying "not valid JSON".</li>
+          <li>Keys <code>data_dir</code> and <code>min_rows</code> must be there. If not, raise <code>ConfigError</code> with their names.</li>
+          <li>If it works, log one INFO line with the file name.</li>
+        </ul>
+      </div>
+      <pre class="code" id="c1s"># c1_config.py  (legacy: make it fail loudly)
+import json
+
+def read_config(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except:
+        print("config problem")
+        return {}</pre>
+      <details><summary>Acceptance tests: tests/test_c1_config.py</summary><pre class="code" id="c1t">import json
+import logging
+
+import pytest
+
+from c1_config import ConfigError, load_config
+
+
+def test_good_config_loads_and_logs(tmp_path, caplog):
+    cfg = tmp_path / "settings.json"
+    cfg.write_text(json.dumps({"data_dir": "data", "min_rows": 100}))
+    with caplog.at_level(logging.INFO):
+        assert load_config(cfg) == {"data_dir": "data", "min_rows": 100}
+    assert "settings.json" in caplog.text
+
+
+def test_missing_file_names_the_path(tmp_path):
+    with pytest.raises(ConfigError, match="nope.json"):
+        load_config(tmp_path / "nope.json")
+
+
+def test_broken_json_is_a_config_error(tmp_path):
+    cfg = tmp_path / "settings.json"
+    cfg.write_text('{"data_dir": "data",')
+    with pytest.raises(ConfigError, match="not valid JSON"):
+        load_config(cfg)
+
+
+def test_missing_key_is_named(tmp_path):
+    cfg = tmp_path / "settings.json"
+    cfg.write_text(json.dumps({"data_dir": "data"}))
+    with pytest.raises(ConfigError, match="min_rows"):
+        load_config(cfg)</pre></details>
+      <div class="copyrow"><button data-copy="c1s">Copy legacy code</button><button data-copy="c1t">Copy tests</button></div>
+    </div>
+
+    <div class="chal">
+      <h3>C2 · Dates the client actually sends <span class="pts">15 pts</span></h3>
+      <div class="spec">
+        <span><code>parse_date(text: str) -&gt; date</code> in <code>c2_dates.py</code>.</span>
+        <ul>
+          <li>Accept <code>2015-07-31</code>, <code>31/07/2015</code> and <code>31.07.2015</code>, with or without spaces around. Day comes first, then month.</li>
+          <li>Anything else: raise <code>ValueError</code> with "unrecognised date" and the bad text.</li>
+        </ul>
+      </div>
+      <pre class="code" id="c2s"># c2_dates.py  (legacy: only handles one format, crashes with an unhelpful error)
+from datetime import datetime
+
+def parse_date(text):
+    return datetime.strptime(text, "%Y-%m-%d").date()</pre>
+      <details><summary>Acceptance tests: tests/test_c2_dates.py</summary><pre class="code" id="c2t">from datetime import date
+
+import pytest
+
+from c2_dates import parse_date
+
+
+@pytest.mark.parametrize("text", ["2015-07-31", "31/07/2015", "31.07.2015", "  2015-07-31 "])
+def test_accepted_formats(text):
+    assert parse_date(text) == date(2015, 7, 31)
+
+
+def test_day_comes_before_month():
+    assert parse_date("01/02/2015") == date(2015, 2, 1)
+
+
+@pytest.mark.parametrize("text", ["07/31/2015", "2015/07/31", "31-Jul-2015", "", "yesterday"])
+def test_rejects_with_the_bad_text_in_the_message(text):
+    with pytest.raises(ValueError, match="unrecognised date"):
+        parse_date(text)</pre></details>
+      <div class="copyrow"><button data-copy="c2s">Copy legacy code</button><button data-copy="c2t">Copy tests</button></div>
+    </div>
+
+    <div class="chal">
+      <h3>C3 · How long has the competitor been open? <span class="pts">15 pts</span></h3>
+      <div class="spec">
+        <span><code>competition_open_months(on: date, since_month: str, since_year: str) -&gt; int | None</code> in <code>c3_competition.py</code>. How many months has the nearest competitor been open?</span>
+        <ul>
+          <li>Month or year blank? Return <code>None</code> (unknown). Not 0, because 0 means "just opened".</li>
+          <li>Accept both <code>"9"</code> and <code>"9.0"</code>. pandas writes <code>9.0</code> when a column has blanks.</li>
+          <li>Competitor opens after <code>on</code>? Return 0.</li><li>Month not 1–12, text, or <code>"9.5"</code>? Raise <code>ValueError</code>.</li>
+        </ul>
+      </div>
+      <pre class="code" id="c3s"># c3_competition.py  (legacy: crashes on blanks, goes negative, accepts nonsense)
+def comp_months(d, m, y):
+    return (d.year - int(y)) * 12 + d.month - int(m)</pre>
+      <details><summary>Acceptance tests: tests/test_c3_competition.py</summary><pre class="code" id="c3t">from datetime import date
+
+import pytest
+
+from c3_competition import competition_open_months
+
+ON = date(2015, 7, 31)
+
+
+@pytest.mark.parametrize(
+    "month, year, expected",
+    [
+        ("9", "2008", 82),  # store 1 in the real store.csv
+        ("7", "2015", 0),  # opened this month
+        ("9.0", "2008", 82),  # pandas writes floats when a column has blanks
+        ("12", "2014", 7),
+    ],
+)
+def test_months_open(month, year, expected):
+    assert competition_open_months(ON, month, year) == expected
+
+
+def test_blank_means_unknown_not_zero():
+    assert competition_open_months(ON, "", "") is None
+    assert competition_open_months(ON, " ", "2010") is None
+
+
+def test_competitor_not_open_yet_is_zero():
+    assert competition_open_months(ON, "3", "2016") == 0
+
+
+@pytest.mark.parametrize(
+    "month, year, word",
+    [
+        ("13", "2010", "1-12"),
+        ("Sept", "2010", "not a number"),
+        ("9", "twenty", "not a number"),
+        ("9.5", "2010", "whole number"),
+    ],
+)
+def test_nonsense_is_rejected_with_a_clear_message(month, year, word):
+    with pytest.raises(ValueError, match=word):
+        competition_open_months(ON, month, year)</pre></details>
+      <div class="copyrow"><button data-copy="c3s">Copy legacy code</button><button data-copy="c3t">Copy tests</button></div>
+    </div>
+
+    <div class="chal">
+      <h3>C4 · Find the falling stores <span class="pts">20 pts</span></h3>
+      <div class="spec">
+        <span><code>falling_stores(days: list[StoreDay], threshold_pct: float = -10.0) -&gt; list[tuple[int, float]]</code> in <code>c4_falling.py</code>.</span>
+        <ul>
+          <li>Start from the latest date. "Recent" = last 7 days. "Previous" = the 7 days before that.</li>
+          <li>Compare <b>average sales on open days</b>. Change % = (recent − previous) / previous × 100. Round to 1 decimal.</li>
+          <li>Return stores with change ≤ threshold, worst first.</li><li>Store with no open days in a window? Skip it and log a warning.</li>
+        </ul>
+        <span class="fb">Why open days only? A store shut for 3 days of refurbishment didn't "fall". This afternoon the client will ask exactly this question.</span>
+      </div>
+      <pre class="code" id="c4s"># c4_falling.py  (empty: write it from the spec)
+from store_days import StoreDay
+
+def falling_stores(days: list[StoreDay], threshold_pct: float = -10.0) -&gt; list[tuple[int, float]]:
+    raise NotImplementedError</pre>
+      <details><summary>Acceptance tests: tests/test_c4_falling.py</summary><pre class="code" id="c4t">from datetime import date, timedelta
+
+from c4_falling import falling_stores
+from store_days import StoreDay
+
+START = date(2015, 7, 13)  # Monday; data runs 14 days to Sun 26 Jul
+
+
+def two_weeks(store, week1, week2, closed=()):
+    rows = []
+    for i in range(14):
+        d = START + timedelta(days=i)
+        is_open = d.weekday() != 6 and i not in closed
+        sales = (week1 if i &lt; 7 else week2) if is_open else 0
+        rows.append(StoreDay(store, d, sales, sales // 10, is_open, False))
+    return rows
+
+
+def test_finds_the_store_that_fell_and_ignores_the_steady_one():
+    days = two_weeks(1, 5000, 5000) + two_weeks(2, 5000, 4000)
+    assert falling_stores(days) == [(2, -20.0)]
+
+
+def test_closed_days_are_not_a_fall():
+    # store 3 was shut 3 days for a refit in week 2, same sales when open
+    days = two_weeks(3, 5000, 5000, closed=(8, 9, 10))
+    assert falling_stores(days) == []
+
+
+def test_worst_first_and_threshold_is_inclusive():
+    days = two_weeks(4, 5000, 4500) + two_weeks(5, 5000, 3000)
+    assert falling_stores(days) == [(5, -40.0), (4, -10.0)]
+
+
+def test_custom_threshold():
+    days = two_weeks(6, 5000, 4750)
+    assert falling_stores(days, threshold_pct=-5.0) == [(6, -5.0)]
+    assert falling_stores(days) == []
+
+
+def test_empty_input():
+    assert falling_stores([]) == []</pre></details>
+      <div class="copyrow"><button data-copy="c4s">Copy starter</button><button data-copy="c4t">Copy tests</button></div>
+    </div>
+
+    <div class="chal">
+      <h3>C5 · Boss level: the 2 a.m. pipeline <span class="pts">30 pts</span></h3>
+      <div class="spec">
+        <span><code>run_pipeline(in_path, out_path, rejects_path, max_reject_pct=5.0) -&gt; PipelineResult</code> and <code>main(argv) -&gt; int</code> in <code>c5_pipeline.py</code>. Reuse <code>StoreDay.from_row</code> from <code>store_days.py</code>.</span>
+        <ul>
+          <li>Good rows go to <code>out_path</code>, same header. Bad rows go to <code>rejects_path</code> as <code>line,reason</code>.</li>
+          <li>Log one INFO line: rows in, good, rejected.</li>
+          <li>Too many bad rows (over <code>max_reject_pct</code>)? Write both files first. Then raise <code>PipelineError</code> with the percent.</li><li>Empty file? Also <code>PipelineError</code>.</li>
+          <li><code>main</code> is the command line: <code>python c5_pipeline.py in.csv out.csv rejects.csv --max-reject-pct 5</code>. Return 0 if ok, 1 if too many bad rows, 2 if the input file is missing. Like <code>return</code> from C's <code>main</code>.</li>
+        </ul>
+      </div>
+      <pre class="code" id="c5s"># c5_pipeline.py  (empty: write it from the spec, reuse StoreDay.from_row from store_days.py)
+from dataclasses import dataclass
+from pathlib import Path
+
+
+class PipelineError(RuntimeError):
+    """Too many bad rows: stop the run."""
+
+
+@dataclass(frozen=True)
+class PipelineResult:
+    rows_in: int
+    rows_ok: int
+    rows_rejected: int
+
+
+def run_pipeline(in_path: Path, out_path: Path, rejects_path: Path,
+                 max_reject_pct: float = 5.0) -&gt; PipelineResult:
+    raise NotImplementedError
+
+
+def main(argv: list[str] | None = None) -&gt; int:
+    raise NotImplementedError</pre>
+      <details><summary>Acceptance tests: tests/test_c5_pipeline.py</summary><pre class="code" id="c5t">import csv
+import logging
+
+import pytest
+
+from c5_pipeline import PipelineError, PipelineResult, main, run_pipeline
+
+HEADER = "Store,Date,Sales,Customers,Open,Promo\n"
+GOOD = "1,2015-07-27,6000,600,1,1\n"
+BAD = "1,2015-07-28,abc,500,1,0\n"
+
+
+def write(tmp_path, body):
+    path = tmp_path / "train.csv"
+    path.write_text(HEADER + body)
+    return path
+
+
+def test_clean_file_passes_through(tmp_path):
+    src = write(tmp_path, GOOD * 20)
+    out, rej = tmp_path / "out.csv", tmp_path / "rej.csv"
+    assert run_pipeline(src, out, rej) == PipelineResult(20, 20, 0)
+    assert out.read_text().splitlines()[0] == HEADER.strip()
+    assert len(out.read_text().splitlines()) == 21
+
+
+def test_rejects_file_has_line_and_reason(tmp_path):
+    src = write(tmp_path, GOOD * 19 + BAD)
+    out, rej = tmp_path / "out.csv", tmp_path / "rej.csv"
+    result = run_pipeline(src, out, rej)
+    assert result == PipelineResult(20, 19, 1)
+    rows = list(csv.DictReader(rej.open()))
+    assert rows[0]["line"] == "21"
+    assert "bad value" in rows[0]["reason"]
+
+
+def test_too_many_rejects_stops_but_still_writes_rejects(tmp_path, caplog):
+    src = write(tmp_path, GOOD * 8 + BAD * 2)
+    out, rej = tmp_path / "out.csv", tmp_path / "rej.csv"
+    with caplog.at_level(logging.INFO), pytest.raises(PipelineError, match="20.0%"):
+        run_pipeline(src, out, rej)
+    assert rej.exists() and len(rej.read_text().splitlines()) == 3
+    assert "2 rejected" in caplog.text
+
+
+def test_empty_file_is_an_error(tmp_path):
+    with pytest.raises(PipelineError, match="no data rows"):
+        run_pipeline(write(tmp_path, ""), tmp_path / "o.csv", tmp_path / "r.csv")
+
+
+def test_main_exit_codes(tmp_path):
+    out, rej = str(tmp_path / "o.csv"), str(tmp_path / "r.csv")
+    assert main([str(write(tmp_path, GOOD * 20)), out, rej]) == 0
+    assert main([str(write(tmp_path, GOOD + BAD)), out, rej]) == 1
+    assert main([str(write(tmp_path, GOOD + BAD)), out, rej, "--max-reject-pct", "60"]) == 0
+    assert main([str(tmp_path / "missing.csv"), out, rej]) == 2</pre></details>
+      <div class="copyrow"><button data-copy="c5s">Copy starter</button><button data-copy="c5t">Copy tests</button></div>
+    </div>
+
+    <h3>Track your pair's progress</h3>
+    <div class="todo" id="todo"></div>
+    <p class="stats"><span>Your points: <b id="myPts">0</b> / 105</span></p>
+    <p class="real"><b>Before lunch:</b> commit your work (<code>git commit -m "day2 challenges"</code>). You need <code>store_days.py</code> this afternoon.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  document.querySelectorAll('[data-copy]').forEach(b=>{const lab=b.textContent;b.onclick=()=>{
+    const el=$(b.dataset.copy), t=el.textContent;
+    const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent=lab,1500)};
+    const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C'};
+    try{navigator.clipboard.writeText(t).then(ok,fallback)}catch(e){fallback()}
+  }});
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+  // smells
+  const SM=[
+    ['import pandas as pd',''],
+    ['THRESH = 0.1',''],
+    ['def report(f):','Typing: no types. Is f a file name or a table? What does it return?'],
+    ['    global df','OOP: global variable. Any code can change it. Hard to test.'],
+    ['    try:',''],
+    ['        df = pd.read_csv(f)',''],
+    ['    except:','Exceptions: bare except hides every error, even typos. Catch only the error you expect.'],
+    ['        print("error")','Logging: print is lost on a server. Log the file name and the reason.'],
+    ['        return -1','Exceptions: -1 looks like a real result. Raise an error instead.'],
+    ['    df = df[df.Open == 1]',''],
+    ['    out = df.groupby("Store").Sales.mean()',''],
+    ['    print(out[out < out.mean() * (1 - THRESH)])','Code quality: one function does two jobs. Return the data. Let the caller print it.'],
+    ['    return out','']
+  ];
+  const sm=$('smell'); const picked=new Set();
+  SM.forEach((l,i)=>{const b=document.createElement('button');b.className='dl';b.textContent=String(i+1).padStart(2,' ')+'  '+l[0];
+    b.onclick=()=>{picked.has(i)?picked.delete(i):picked.add(i);b.classList.toggle('flag')};sm.appendChild(b)});
+  $('smellReveal').onclick=()=>{let hit=0,fp=0;const lines=[...sm.querySelectorAll('.dl')];
+    SM.forEach((l,i)=>{const b=lines[i];b.classList.remove('flag','hit','miss');
+      if(l[1]&&picked.has(i)){b.classList.add('hit');hit++} else if(l[1]) b.classList.add('miss'); else if(picked.has(i)) fp++;});
+    $('smellScore').textContent=`You found ${hit} of 6${fp?`, plus ${fp} line(s) that are fine`:''}.`;
+    $('smellWhy').innerHTML='<ul>'+SM.map((l,i)=>l[1]?`<li><b>Line ${i+1}:</b> ${esc(l[1])}</li>`:'').join('')+'</ul><p class="fb" style="margin-top:8px">Line 2 is fine. A named constant is better than 0.1 hidden in line 12.</p>';};
+
+  // levels
+  const LV=[
+    ['Loaded train.csv: 1,017,209 rows','INFO','Normal progress: INFO.'],
+    ['Line 4,512 rejected: closed store has sales','WARNING','Odd, but the job carries on: WARNING.'],
+    ['The value of mask inside the loop for store 262','DEBUG','Only for bug hunting. Off in production: DEBUG.'],
+    ['Could not write the curated table: disk full','ERROR','The job failed: ERROR.'],
+    ['12% of rows rejected; pipeline stopped','ERROR','The job stopped on purpose: ERROR.'],
+    ['min_rows missing from config, using default 100','WARNING','The job carries on with a guess. Someone should know: WARNING.']
+  ];
+  const L=['DEBUG','INFO','WARNING','ERROR']; let lr=0,la=0;
+  LV.forEach(x=>{const d=document.createElement('div');d.className='sq';d.innerHTML=`<span class="mono" style="font-size:.85rem">${esc(x[0])}</span><div class="row">${L.map(l=>`<button>${l}</button>`).join('')}</div><span class="fb"></span>`;
+    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;la++;const ok=b.textContent===x[1];if(ok)lr++;
+      d.classList.add(ok?'right':'wrong');b.classList.add('on');d.querySelector('.fb').textContent=(ok?'Yes. ':'Answer: '+x[1]+'. ')+x[2];
+      $('levelScore').innerHTML=`<span>Score: <b>${lr} / ${la}</b></span>`});
+    $('levels').appendChild(d)});
+
+  // catch
+  const CB=[
+    ['Closed days are included in the totals',false,'Not caught. The closed day has 0 sales and 0 customers, so the total doesn\'t change. The test passes even with the bug.'],
+    ['Open days with 0 customers are included',true,'Caught. Store 3 becomes 5,000 / 250 = 20.0, not 8.0.'],
+    ['The result is rounded to whole numbers',true,'Caught. 9.09 becomes 9.'],
+    ['Store numbers come back as strings ("1")',true,'Caught. {"1": 9.09} is not equal to {1: 9.09}.'],
+    ['Ratio of averages instead of ratio of totals',true,'Caught. Store 1 becomes 9.0, not 9.09. (Ask the client which one they want.)']
+  ];
+  CB.forEach((x,i)=>{const l=document.createElement('label');l.className='chk';l.innerHTML=`<input type="checkbox" id="cb${i}"><span>${x[0]}<br><span class="fb" id="cbw${i}"></span></span>`;$('catch').appendChild(l)});
+  $('catchCheck').onclick=()=>{let r=0;CB.forEach((x,i)=>{const on=$('cb'+i).checked;if(on===x[1])r++;$('cbw'+i).innerHTML=(on===x[1]?'✓ ':'✗ ')+x[2]});$('catchScore').textContent=`${r} of 5 right.`};
+
+  // todo
+  const TD=[['B1 hunt sheet: all 5 rows filled',0],['B2 pilot rescued: 14 tests pass, ruff clean, committed',0],['C1 · Fail loudly',10],['C2 · Dates',15],['C3 · Competition months',15],['C4 · Falling stores',20],['C5 · 2 a.m. pipeline',30],['Bonus: own extra test (any challenge)',5],['Bonus: own extra test (another challenge)',5],['Bonus: ruff clean',5]];
+  let st={};try{st=JSON.parse(localStorage.getItem('d2am')||'{}')}catch(e){}
+  const tot=()=>{let p=0;TD.forEach((t,i)=>{if(st[i])p+=t[1]});$('myPts').textContent=p};
+  TD.forEach((t,i)=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox" ${st[i]?'checked':''}><span>${t[0]} <span class="who">${t[1]?t[1]+' pts':''}</span></span>`;
+    l.querySelector('input').onchange=e=>{st[i]=e.target.checked;try{localStorage.setItem('d2am',JSON.stringify(st))}catch(_){}tot()};$('todo').appendChild(l)});
+  tot();
+})();
+</script>
+<style>
+.acc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;width:100%}
+.acc-head h2{margin:0}
+.acc-head .acc-ic{font-family:var(--mono);font-size:1.2rem;color:var(--cl);flex:none;transition:transform .2s}
+.bench.acc-open .acc-ic{transform:rotate(90deg)}
+.acc-body{display:none;flex-direction:column;gap:14px;min-width:0}
+.bench.acc-open .acc-body{display:flex}
+.bench:not(.acc-open){gap:6px}
+.acc-head:focus-visible{outline:2px solid var(--cl);outline-offset:4px;border-radius:4px}
+@media print{.acc-body{display:flex!important}}
+</style>
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('section.bench')];
+  secs.forEach(sec=>{
+    const h2=sec.querySelector(':scope > h2'); if(!h2) return;
+    const body=document.createElement('div'); body.className='acc-body';
+    let n=h2.nextSibling; while(n){const nx=n.nextSibling; body.appendChild(n); n=nx;}
+    const btn=document.createElement('button'); btn.type='button'; btn.className='acc-head';
+    btn.setAttribute('aria-expanded','false');
+    h2.replaceWith(btn); btn.appendChild(h2);
+    const ic=document.createElement('span'); ic.className='acc-ic'; ic.textContent='▸'; btn.appendChild(ic);
+    sec.appendChild(body);
+    btn.onclick=()=>open(sec, !sec.classList.contains('acc-open'), true);
+  });
+  function open(sec, on, scroll){
+    secs.forEach(s=>{s.classList.remove('acc-open'); const b=s.querySelector('.acc-head'); if(b) b.setAttribute('aria-expanded','false')});
+    if(on){sec.classList.add('acc-open'); sec.querySelector('.acc-head').setAttribute('aria-expanded','true');
+      if(scroll) sec.scrollIntoView({behavior:'smooth',block:'start'});}
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+    const t=document.getElementById(a.getAttribute('href').slice(1)); if(!t) return;
+    const sec=t.closest('section.bench'); if(!sec) return;
+    e.preventDefault(); open(sec,true,false); t.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+  const h=location.hash?document.getElementById(location.hash.slice(1)):null;
+  const first=(h&&h.closest('section.bench'))||secs[0];
+  if(first) open(first,true,false);
+})();
+</script>
+</body>
+</html>

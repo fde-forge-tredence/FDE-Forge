@@ -1,0 +1,851 @@
+<title>FDE Forge Day 2 Data Prep</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lab-notebook column on graph paper, shared with Day 1 and the Day 3–5 lessons so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+/* Day 2 additions */
+tr.keep td{background:var(--oks)} tr.drop td{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+tr.fail td{background:var(--bads)} tr.warn td{background:var(--ams)}
+td.nan{color:var(--bad);font-style:italic}
+td.new{background:var(--ops)}
+.chkrow{display:flex;flex-wrap:wrap;gap:8px 16px}
+.chkrow label{display:flex;gap:6px;align-items:center;font-size:.9rem;font-family:var(--mono)}
+.chkrow input{accent-color:var(--cl)}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.out .card .k{overflow-wrap:anywhere}
+.out .card b{font-family:var(--mono);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.lane{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;font-size:.85rem}
+@media (max-width:520px){.lane{grid-template-columns:1fr}}
+.track{position:relative;height:22px;border:1px solid var(--line);border-radius:3px;background:var(--bg)}
+.track span{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding-left:6px;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:left .3s,width .3s}
+.track span.w{background:var(--op)} .track span.c{background:var(--am)}
+@media (prefers-reduced-motion:reduce){.track span{transition:none}}
+.axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-left:140px}
+@media (max-width:520px){.axis{margin-left:0}}
+.checks{display:flex;flex-direction:column;gap:6px}
+.checks button{text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.checks button .res{font-family:var(--mono);font-size:.75rem}
+.res.pass{color:var(--ok)} .res.failed{color:var(--bad)} .res.warned{color:var(--am)}
+.sev{font-family:var(--mono);font-size:.68rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.sev.stop{background:var(--bads);color:var(--bad)} .sev.warn{background:var(--ams);color:var(--am)}
+select{font:500 .9rem var(--body);padding:7px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+select:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.err{font-family:var(--mono);font-size:.8rem;color:var(--bad);background:var(--bads);border-radius:4px;padding:8px 10px;white-space:pre-wrap}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <div class="eyebrow">FDE Forge GenAI · Sprint 1 Foundation · Day 2 · Fri 27 Nov 2026</div>
+    <h1>Day 2: Python for data, Rossmann data preparation</h1>
+    <p>Yesterday you met the client and set the rules. Today you turn their two raw files into one table you can trust. By the end of the lab your repo has a curated <b>store-day table in SQLite</b>, a set of passing data-quality checks, and a <b>data-quality decision log</b> that explains every choice you made.</p>
+    <div class="day" aria-label="How today runs">
+      <div class="d1"><span class="h">9:30 · 45 min</span><b>Concept</b><span class="fb">this page</span></div>
+      <div class="d2"><span class="h">2 hrs</span><b>Guided lab</b><span class="fb">load, profile, clean, join, validate, SQLite</span></div>
+      <div class="d3"><span class="h">45 min</span><b>Show &amp; Tell</b><span class="fb">canvas + decision log, 5 min per team</span></div>
+      <div class="d4"><span class="h">30 min</span><b>Baseline quiz</b><span class="fb">diagnostic, where you start</span></div>
+    </div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#p1">1 · Why data prep comes first</a><a href="#p2">2 · pandas &amp; NumPy</a><a href="#p3">3 · Missing values</a><a href="#p4">4 · Joins</a><a href="#p5">5 · Features</a><a href="#p6">6 · Async ingestion</a><a href="#p7">7 · Data-quality checks</a><a href="#p8">8 · Decision log &amp; SQLite</a><a href="#labs">Today's lab</a><a href="#quiz">Quiz</a>
+    </nav>
+  </header>
+
+  <!-- ============ PART 1 ============ -->
+  <section class="bench" id="p1">
+    <div class="part">Part 1 · The problem</div>
+    <h2>Why data prep comes before any AI</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>In Sprint 1 the client's area manager will ask your assistant: <i>"What were store 262's average sales on promo days?"</i> The LLM doesn't calculate that number. Your Python code does, from your table, and the LLM only puts it into words. If the table counts closed days as zero-sales days, the assistant says the wrong number, fluently and with confidence. One of the client's success metrics is <b>zero unsupported numbers</b>. That metric is decided today, in the data, long before any prompt.</span>
+    </div>
+    <div class="analogy">
+      <span><b>Analogy:</b> a restaurant kitchen before service. The chef checks each delivery (profile), trims and washes (clean), combines ingredients (join), preps the garnishes (features), and labels every container with what it is and when it was made (decision log). Service only starts when prep is done.</span>
+      <span class="breaks"><b>Where it breaks:</b> a rotten tomato looks rotten. A bad data row looks exactly like a good one. You only find it with checks that count things, which is why today is mostly about counting.</span>
+    </div>
+    <h3>Tiny worked example: count the rows before you trust them</h3>
+    <p>The client gives you two files. First question for any table: <b>what is one row?</b> That's called the table's <b>grain</b>.</p>
+    <div class="grid2">
+      <div class="card"><span class="k">train.csv · grain: one store on one day</span><span><code>Store, DayOfWeek, Date, Sales, Customers, Open, Promo, StateHoliday, SchoolHoliday</code></span><span class="num">1,017,209 rows · 1,115 stores · 2013-01-01 to 2015-07-31</span></div>
+      <div class="card"><span class="k">store.csv · grain: one store</span><span><code>Store, StoreType, Assortment, CompetitionDistance, CompetitionOpenSinceMonth, CompetitionOpenSinceYear, Promo2, Promo2SinceWeek, Promo2SinceYear, PromoInterval</code></span><span class="num">1,115 rows</span></div>
+    </div>
+    <p>Now do the sum a careful engineer does before writing any cleaning code:</p>
+    <div class="scroll"><table>
+      <tbody>
+        <tr><th>Stores</th><td class="num">1,115</td></tr>
+        <tr><th>Days from 1 Jan 2013 to 31 Jul 2015</th><td class="num">942</td></tr>
+        <tr><th>Expected rows if every store has every day</th><td class="num">1,115 × 942 = 1,050,330</td></tr>
+        <tr><th>Rows actually in train.csv</th><td class="num">1,017,209</td></tr>
+        <tr><th>Missing store-days</th><td class="hl num">33,121</td></tr>
+      </tbody>
+    </table></div>
+    <p>Where did 33,121 store-days go? Group by store and count: <b>180 stores have no rows at all from 1 Jul to 31 Dec 2014</b> (180 × 184 days = 33,120), plus one store missing a single day. Nothing in the file tells you this. No error, no blank cells. The rows just aren't there.</p>
+    <p class="real"><b>Why this matters to the client:</b> if your assistant compares "H2 2014 vs H2 2013" for one of those 180 stores, it will report a 100% sales drop. The fix isn't clever code. It's knowing, writing it down in the decision log, and making the analysis skip or flag those stores for that period.</p>
+    <p class="not"><b>What data prep is not:</b> making the data look nicer, or making it fit what you expected. You never change a real value to match an assumption. You fix errors you can prove, and you document everything else.</p>
+  </section>
+
+  <!-- ============ PART 2 ============ -->
+  <section class="bench" id="p2">
+    <div class="part">Part 2 · pandas &amp; NumPy transformations</div>
+    <h2>Think in columns, not loops</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>You need average sales on open days across 1,017,209 rows. A Python <code>for</code> loop over the rows with an <code>if</code> inside works, but it is slow and easy to get subtly wrong. You'll run steps like this dozens of times today.</span>
+    </div>
+    <p>A <b>DataFrame</b> is a table; each column is a <b>Series</b>, and underneath each Series is a NumPy array with one <b>dtype</b> (int64, float64, object, datetime64…). pandas lets you write one expression for the whole column, and NumPy runs it in compiled code. That's <b>vectorization</b>.</p>
+    <div class="analogy">
+      <span><b>Analogy:</b> a loop is a teacher walking to each of 1,000 students to ask "did you finish the homework?". Vectorized is one announcement: "everyone who finished, raise your hand", and the answer comes back at once as a row of yes/no.</span>
+      <span class="breaks"><b>Where it breaks:</b> the computer still checks every row. It isn't skipping work, it's doing the same work in fast compiled code instead of slow Python, often 50 to 100 times quicker.</span>
+    </div>
+    <h3>Try it: build a boolean mask on six rows</h3>
+    <p>A condition like <code>df["Open"] == 1</code> returns a column of True/False called a <b>mask</b>. Combine masks with <code>&amp;</code> (and), <code>|</code> (or), <code>~</code> (not), with brackets around each one. Tick conditions and watch which rows survive and what the average becomes.</p>
+    <div class="chkrow" id="maskBoxes"></div>
+    <pre class="code" id="maskCode"></pre>
+    <div class="scroll"><table id="maskTable"></table></div>
+    <div class="stats" id="maskStats"></div>
+    <p class="fb" id="maskNote"></p>
+    <h3>The handful of operations you'll use all day</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>You want to…</th><th>pandas</th><th>Watch out</th></tr></thead>
+      <tbody>
+        <tr><td>Keep some rows</td><td><code>df[mask]</code> or <code>df.query("Open == 1")</code></td><td>Log how many rows you kept vs had</td></tr>
+        <tr><td>Make a new column</td><td><code>df["AvgTicket"] = df["Sales"] / df["Customers"]</code></td><td>0 / 0 gives NaN and x / 0 gives inf, with no error</td></tr>
+        <tr><td>Choose between two values</td><td><code>np.where(df["Open"] == 1, df["Sales"], np.nan)</code></td><td>Both branches are computed for every row</td></tr>
+        <tr><td>Summarise per group</td><td><code>df.groupby("Store")["Sales"].mean()</code></td><td>Filter closed days first, or the mean includes zeros</td></tr>
+        <tr><td>Fix a column type</td><td><code>pd.read_csv(..., dtype={"StateHoliday": str}, parse_dates=["Date"])</code></td><td>Set types when you load, not later</td></tr>
+      </tbody>
+    </table></div>
+    <p class="real"><b>A real Rossmann trap:</b> <code>StateHoliday</code> holds the number <code>0</code> in some rows and the text <code>"0"</code> in others, plus <code>a</code> (public holiday), <code>b</code> (Easter) and <code>c</code> (Christmas). Load it without <code>dtype=str</code> and pandas warns about mixed types, and <code>df["StateHoliday"] == "0"</code> quietly misses the numeric zeros. Your "non-holiday days" count is then wrong by hundreds of thousands of rows.</p>
+    <p class="not"><b>Copilot check:</b> when Copilot writes a pandas step, it often uses <code>.apply()</code> with a Python function or a loop with <code>iterrows()</code>. That's correct but slow. Ask it for a vectorized version, then check the row count is the same both ways.</p>
+  </section>
+
+  <!-- ============ PART 3 ============ -->
+  <section class="bench" id="p3">
+    <div class="part">Part 3 · Missing values</div>
+    <h2>A blank cell is a question, not an error</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Run <code>store.isna().sum()</code> and you see blanks in six columns. The tempting fix is one line: <code>dropna()</code> or <code>fillna(0)</code>. Do that and you either delete half the stores or tell the client that 354 competitors opened in "year 0".</span>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>store.csv column</th><th>Blank rows (of 1,115)</th><th>Why it's blank</th></tr></thead>
+      <tbody>
+        <tr><td><code>CompetitionDistance</code></td><td class="num">3</td><td>Unknown. Maybe no competitor nearby, maybe nobody recorded it.</td></tr>
+        <tr><td><code>CompetitionOpenSinceMonth / Year</code></td><td class="num">354</td><td>Competitor exists (distance known) but nobody knows when it opened.</td></tr>
+        <tr><td><code>Promo2SinceWeek / Year, PromoInterval</code></td><td class="num">544</td><td>These are exactly the 544 stores with <code>Promo2 = 0</code>. No long-running promo, so no start date. Not missing at all.</td></tr>
+      </tbody>
+    </table></div>
+    <p>So there are different kinds of blank. Before you choose a fix, decide which kind you are looking at.</p>
+    <div class="analogy">
+      <span><b>Analogy:</b> a blank on a job application. "Spouse's name" left blank by a single person means <i>not applicable</i>. "Phone number" left blank means <i>they didn't tell us</i>. A page torn out means <i>lost in transit</i>. Each needs a different response.</span>
+      <span class="breaks"><b>Where it breaks:</b> with a form you can phone the applicant. With data you usually can't recover the truth, so the response is often "keep it unknown and write down the assumption" rather than "find the real value".</span>
+    </div>
+    <h3>Sort it: what would you do with each?</h3>
+    <div class="sort" id="mvSorter"></div>
+    <div class="stats" id="mvScore"></div>
+    <p class="real"><b>Rule of thumb for this engagement:</b> every fill gets a flag column (for example <code>CompetitionDistance_was_missing</code>) and a line in the decision log. Then anyone, including a model in Sprint 2, can tell a real value from an assumed one.</p>
+    <p class="not"><b>Copilot check:</b> "handle missing values" is exactly the vague prompt from Day 1. Copilot's favourite answers are <code>df.dropna()</code> and <code>df.fillna(0)</code>. Name the column, the reason it's blank, and the rule you want.</p>
+  </section>
+
+  <!-- ============ PART 4 ============ -->
+  <section class="bench" id="p4">
+    <div class="part">Part 4 · Joins</div>
+    <h2>Attach the store's ID card to every daily row</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>"Do Type-a stores gain more from promos?" needs <code>StoreType</code> (from store.csv) next to <code>Sales</code> and <code>Promo</code> (from train.csv) on the same row. That's a <b>join</b>, called <code>merge</code> in pandas. A join that goes wrong doesn't crash. It quietly loses rows or doubles them, and every total after it is wrong.</span>
+    </div>
+    <div class="analogy">
+      <span><b>Analogy:</b> every daily receipt gets a photocopy of its store's ID card stapled to it. Many receipts, one card per store: that's a <b>many-to-one</b> join on the key <code>Store</code>.</span>
+      <span class="breaks"><b>Where it breaks:</b> a clerk who found two different ID cards for store 2 would stop and ask. pandas staples both, makes two copies of every store-2 receipt, and says nothing. Store 2's sales then count twice.</span>
+    </div>
+    <h3>Try it: three receipts, three store cards</h3>
+    <div class="row" id="joinHow" role="group" aria-label="Join type">
+      <button data-h="inner">how="inner"</button><button data-h="left">how="left"</button>
+    </div>
+    <div class="chkrow">
+      <label for="jDup"><input type="checkbox" id="jDup"> store.csv has a duplicate row for store 2</label>
+      <label for="jVal"><input type="checkbox" id="jVal"> validate="many_to_one"</label>
+    </div>
+    <div class="grid2">
+      <div><span class="eyebrow">train (daily rows)</span><div class="scroll"><table id="jTrain"></table></div></div>
+      <div><span class="eyebrow">store (one row per store)</span><div class="scroll"><table id="jStore"></table></div></div>
+    </div>
+    <pre class="code" id="jCode"></pre>
+    <div id="jOut" aria-live="polite" style="display:flex;flex-direction:column;gap:8px"></div>
+    <h3>The three checks around every join</h3>
+    <ol>
+      <li><b>Before:</b> is the key unique on the "one" side? <code>store["Store"].is_unique</code> should be <code>True</code>.</li>
+      <li><b>During:</b> pass <code>validate="many_to_one"</code> so pandas raises an error instead of duplicating rows.</li>
+      <li><b>After:</b> the row count is unchanged (1,017,209 in, 1,017,209 out), and no row is missing <code>StoreType</code>. Use <code>indicator=True</code> to see which rows found no match.</li>
+    </ol>
+    <p class="fb">In the real Rossmann files every store in train.csv is in store.csv, so the left join keeps all rows. Your checks prove that; they don't assume it.</p>
+  </section>
+
+  <!-- ============ PART 5 ============ -->
+  <section class="bench" id="p5">
+    <div class="part">Part 5 · Date, store, promo and competition features</div>
+    <h2>Turn raw fields into the questions managers ask</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>A manager asks "do we sell more in the month a competitor opens nearby?" or "is this a Promo2 month?". The raw data has <code>Date = 2015-07-31</code> and <code>CompetitionOpenSinceYear = 2008</code>, which answer neither. A <b>feature</b> is a column you derive so a question can be answered directly: by a SQL query in Sprint 1, by a forecast model in Sprint 2.</span>
+    </div>
+    <div class="analogy">
+      <span><b>Analogy:</b> a raw date is like a GPS coordinate. Accurate, but nobody plans around it. "Monday", "week 31", "July", "competitor open for 6 years" are the street names people actually use.</span>
+      <span class="breaks"><b>Where it breaks:</b> a forecasting model doesn't know that December means Christmas. It only sees <code>Month = 12</code> and learns whatever pattern the numbers show, including accidents of this particular dataset.</span>
+    </div>
+    <h3>Try it: compute the features for one store-day</h3>
+    <div class="row">
+      <label for="fStore" class="fb">Store</label><select id="fStore"></select>
+      <label for="fDate" class="fb">Date</label><select id="fDate"></select>
+    </div>
+    <div class="chkrow"><label for="fBug"><input type="checkbox" id="fBug"> Use the naive month name <code>dt.strftime("%b")</code></label></div>
+    <div class="panel" id="fStoreCard"></div>
+    <div class="out" id="fOut"></div>
+    <div class="fb" id="fWork" style="display:flex;flex-direction:column;gap:4px"></div>
+    <p class="fb">Store rows are illustrative values in the store.csv format.</p>
+    <h3>Categorical columns are labels, not numbers</h3>
+    <p><code>StoreType</code> (a, b, c, d), <code>Assortment</code> (a = basic, b = extra, c = extended) and <code>StateHoliday</code> (0, a, b, c) are <b>categorical</b>. Store them as text or pandas <code>category</code>. Don't replace a/b/c/d with 1/2/3/4: a model would then treat type d as "four times" type a, and type b as halfway between a and c. When a model needs numbers in Sprint 2, you'll one-hot encode them (one 0/1 column per category).</p>
+    <pre class="code"><span class="c"># features.py (vectorized, one expression per column)</span>
+df["Year"] = df["Date"].dt.year
+df["Month"] = df["Date"].dt.month
+df["WeekOfYear"] = df["Date"].dt.isocalendar().week.astype(int)
+<span class="n">df["CompetitionOpenMonths"] = (
+    12 * (df["Year"] - df["CompetitionOpenSinceYear"])
+    + (df["Month"] - df["CompetitionOpenSinceMonth"])
+).clip(lower=0)            # before the opening date: 0, not negative; unknown stays NaN</span>
+MONTHS = {1:"Jan",2:"Feb",3:"Mar",4:"Apr",5:"May",6:"Jun",
+          7:"Jul",8:"Aug",<span class="n">9:"Sept"</span>,10:"Oct",11:"Nov",12:"Dec"}   # store.csv spells it "Sept"
+df["MonthStr"] = df["Month"].map(MONTHS)
+started = (df["Year"] > df["Promo2SinceYear"]) | (
+    (df["Year"] == df["Promo2SinceYear"]) & (df["WeekOfYear"] >= df["Promo2SinceWeek"]))
+in_interval = [m in str(p).split(",") for m, p in zip(df["MonthStr"], df["PromoInterval"])]
+df["IsPromo2Month"] = (df["Promo2"] == 1) & started & in_interval
+for c in ["StoreType", "Assortment", "StateHoliday"]:
+    df[c] = df[c].astype("category")</pre>
+    <p class="not"><b>What features do not do:</b> prove anything. <code>IsPromo2Month = True</code> on high-sales days is an association. Competitor openings, school holidays and the season all move together. Sprint 1's non-negotiable still holds: associations, not causes.</p>
+  </section>
+
+  <!-- ============ PART 6 ============ -->
+  <section class="bench" id="p6">
+    <div class="part">Part 6 · Async data ingestion</div>
+    <h2>Stop waiting in line for each file</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Your pipeline pulls four inputs: train.csv from a shared drive, store.csv, the store SOP documents (for Day 5's semantic search), and a public-holiday calendar from an API. Most of that time the program is doing nothing: it's waiting for the network. Done one after another, the waits add up.</span>
+    </div>
+    <h3>Tiny worked example: 10 seconds or 4?</h3>
+    <div class="row" id="asyncMode" role="group" aria-label="Ingestion mode">
+      <button data-m="seq">One after another</button><button data-m="con">Concurrently with asyncio</button>
+    </div>
+    <div id="lanes" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div class="axis"><span>0 s</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10 s</span></div>
+    <div class="stats" id="asyncStats"></div>
+    <p class="fb">Purple is waiting for the network, amber is your computer working (parsing). Waits can overlap. Work on one CPU core can't.</p>
+    <div class="analogy">
+      <span><b>Analogy:</b> a waiter with four tables. A bad waiter takes table 1's order, stands at the kitchen until it's cooked, serves it, then goes to table 2. A good waiter takes all four orders, and the kitchen cooks while the waiter waits. <code>await</code> is the moment the waiter steps away to do something else.</span>
+      <span class="breaks"><b>Where it breaks:</b> if the waiter also has to cook (CPU work, like pandas parsing a million rows), juggling tables doesn't help. You'd need more cooks: multiple processes, not async.</span>
+    </div>
+    <pre class="code"><span class="c"># ingest.py</span>
+import asyncio, httpx, pandas as pd
+
+async def fetch(client: httpx.AsyncClient, url: str) -> bytes:
+    r = await client.get(url, timeout=30)      <span class="c"># waits here, lets the others run</span>
+    r.raise_for_status()
+    return r.content
+
+async def ingest(urls: dict[str, str]) -> dict[str, bytes]:
+    async with httpx.AsyncClient() as client:
+        <span class="n">results = await asyncio.gather(*(fetch(client, u) for u in urls.values()),
+                                       return_exceptions=True)</span>
+    for name, res in zip(urls, results):
+        if isinstance(res, Exception):
+            raise RuntimeError(f"ingest failed for {name}: {res}") from res
+    return dict(zip(urls, results))
+
+raw = asyncio.run(ingest(SOURCES))
+<span class="c"># parsing is CPU work: do it after the downloads, it gets no faster with async</span>
+train = pd.read_csv(io.BytesIO(raw["train"]), dtype={"StateHoliday": str}, parse_dates=["Date"])</pre>
+    <p class="real"><b>Where you'll meet this again:</b> in Sprint 1 your FastAPI service is async, and in Sprint 2 onward you call LLM APIs that take seconds to answer. The same pattern, <code>gather</code> with a limit (<code>asyncio.Semaphore</code>) so you don't hit the provider's rate limit, keeps a 50-question evaluation run from taking 50 times as long.</p>
+    <p class="not"><b>What async does not do:</b> make your code run in parallel on several cores, or make one slow request faster. With local files on a laptop the gain is small; that's fine. In today's lab, plain <code>pd.read_csv</code> is acceptable for the local files. Use async where you fetch over the network.</p>
+  </section>
+
+  <!-- ============ PART 7 ============ -->
+  <section class="bench" id="p7">
+    <div class="part">Part 7 · Data-quality checks</div>
+    <h2>Write down what must be true, then test it every run</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>You cleaned the data today and it looked fine. Next week the client sends an updated train.csv, or a teammate (or Copilot) changes the join. Nobody re-reads a million rows. You need rules that run automatically and stop the pipeline when they fail.</span>
+    </div>
+    <div class="analogy">
+      <span><b>Analogy:</b> airport security. Every bag goes through the same scanner, every time, and the belt stops when something is flagged. Nobody decides "this bag looks fine, skip it".</span>
+      <span class="breaks"><b>Where it breaks:</b> a scanner only finds what it's programmed to look for. A new kind of problem (a store whose sales are suddenly in cents) passes every check. Checks don't replace looking at the profile; they stop known problems coming back.</span>
+    </div>
+    <h3>Try it: run the checks on eight joined rows</h3>
+    <p>Click a check to see which rows fail it. Each check has a <b>severity</b>: <span class="sev stop">stop</span> means the pipeline refuses to write the table; <span class="sev warn">warn</span> means it continues and logs the count.</p>
+    <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="checks" id="dqChecks"></div>
+      <div class="panel" id="dqPanel" aria-live="polite"></div>
+    </div>
+    <div class="scroll"><table id="dqTable"></table></div>
+    <div class="row"><button id="dqAll">Run all checks</button><span class="fb" id="dqSummary"></span></div>
+    <pre class="code"><span class="c"># checks.py: each check returns the failing rows; the pipeline decides what to do</span>
+def check_unique_key(df):      return df[df.duplicated(["Store", "Date"], keep=False)]
+def check_closed_no_sales(df): return df[(df["Open"] == 0) &amp; (df["Sales"] > 0)]
+def check_sales_non_negative(df): return df[df["Sales"] &lt; 0]
+def check_date_range(df):      return df[~df["Date"].between("2013-01-01", "2015-07-31")]
+def check_joined(df):          return df[df["StoreType"].isna()]
+def check_open_zero_sales(df): return df[(df["Open"] == 1) &amp; (df["Sales"] == 0)]
+
+<span class="n">STOP = [check_unique_key, check_closed_no_sales, check_sales_non_negative,
+        check_date_range, check_joined]
+WARN = [check_open_zero_sales]</span>
+
+def validate(df):
+    for check in STOP:
+        bad = check(df)
+        if len(bad):
+            raise DataQualityError(f"{check.__name__}: {len(bad)} rows")
+    for check in WARN:
+        logger.warning("%s: %d rows", check.__name__, len(check(df)))</pre>
+    <p class="real"><b>Real numbers from the Rossmann file:</b> 54 rows have <code>Open = 1</code> but <code>Sales = 0</code>. That's a warn, not a stop: 54 in a million is likely a recording error, so you exclude them from averages, log the count, and add a decision log entry. Put these checks in <code>pytest</code> as well, so CI goes red if anyone breaks them.</p>
+  </section>
+
+  <!-- ============ PART 8 ============ -->
+  <section class="bench" id="p8">
+    <div class="part">Part 8 · Document decisions, then store the result</div>
+    <h2>The decision log and the curated SQLite table</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Three weeks from now, in the Sprint 1 defense, the mentor asks: <i>"Your assistant says store 262 averages 9,840 a day. Your teammate's notebook says 8,310. Which is right?"</i> If the only record of how the data was cleaned is in someone's memory, you can't answer. Clients ask this kind of question all the time.</span>
+    </div>
+    <div class="analogy">
+      <span><b>Analogy:</b> a lab notebook. A scientist writes what they did, what they saw, and why they chose what they chose, on the day, so anyone can repeat it and spot a mistake.</span>
+      <span class="breaks"><b>Where it breaks:</b> a lab notebook records an experiment that's finished. A decision log is a living rulebook: change a rule in the code and the log entry changes in the same commit, or the two drift apart.</span>
+    </div>
+    <h3>Your data-quality decision log: an example</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>ID</th><th>What we found</th><th>Evidence</th><th>Options</th><th>Decision</th><th>Impact</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">DQ-01</td><td>StateHoliday mixes 0, "0", a, b, c</td><td class="num">DtypeWarning on load</td><td>Leave · cast to str</td><td>Load as str, map to category</td><td>0 rows changed</td></tr>
+        <tr><td class="mono">DQ-02</td><td>180 stores have no rows for Jul–Dec 2014</td><td class="num">33,120 store-days</td><td>Fill · drop stores · keep and flag</td><td>Keep as missing; add <code>has_gap_2014h2</code> to the store table; YoY comparisons for H2 2014 skip these stores</td><td>180 stores flagged</td></tr>
+        <tr><td class="mono">DQ-03</td><td>Open = 1 but Sales = 0</td><td class="num">54 rows</td><td>Keep · drop · treat as closed</td><td>Keep in table, set <code>is_valid_sales_day = 0</code>, exclude from averages</td><td>54 rows excluded</td></tr>
+        <tr><td class="mono">DQ-04</td><td>CompetitionDistance blank</td><td class="num">3 stores</td><td>Drop · fill median · fill large value</td><td>Leave blank and add a was_missing flag; ask client for the real values</td><td>3 stores</td></tr>
+        <tr><td class="mono">DQ-05</td><td>Promo2 dates blank where Promo2 = 0</td><td class="num">544 stores</td><td>Fill · leave</td><td>Leave blank: not applicable</td><td>0 rows changed</td></tr>
+      </tbody>
+    </table></div>
+    <p>Every row answers the mentor's question in advance. Notice each one has a count. "Some rows had issues" is not evidence.</p>
+    <details>
+      <summary>Copy the decision log template (Markdown)</summary>
+      <div class="row"><button data-copy="tplLog">Copy template</button></div>
+      <pre class="code" id="tplLog">| ID | What we found | Evidence (count) | Options considered | Decision | Impact | Owner | Date |
+|----|---------------|------------------|--------------------|----------|--------|-------|------|
+| DQ-01 |  |  |  |  |  |  | 2026-11-27 |
+
+Assumptions we have not been able to confirm with the client:
+- </pre>
+    </details>
+    <h3>Why the result goes into SQLite</h3>
+    <p>SQLite is a full SQL database that lives in one file (<code>data/curated/rossmann.db</code>). No server to install.</p>
+    <ul>
+      <li><b>One source of truth:</b> the dashboard (Day 9), the API and the assistant all read the same curated table instead of each re-cleaning the CSVs.</li>
+      <li><b>Questions become SQL:</b> "average promo-day sales at store 262" is one query. In Sprint 2, text-to-SQL has an LLM write that query, so the schema you design today is the one it learns from.</li>
+      <li><b>Rules the database enforces:</b> a primary key on <code>(store, date)</code> makes duplicate rows impossible to insert.</li>
+    </ul>
+    <div class="analogy">
+      <span><b>Analogy:</b> CSVs are loose sheets on a desk; SQLite is one labelled filing cabinet with a lock that refuses a second folder with the same label.</span>
+      <span class="breaks"><b>Where it breaks:</b> a cabinet can be opened by many people at once. SQLite handles one writer at a time, which is fine for one team's analytics, not for thousands of concurrent users.</span>
+    </div>
+    <h3>The whole guided lab, step by step</h3>
+    <div class="steps" id="pipeSteps"></div>
+    <pre class="code" id="pipeCode"></pre>
+    <div class="fb" id="pipeWhy" style="display:flex;flex-direction:column;gap:4px"></div>
+  </section>
+
+  <!-- ============ LABS ============ -->
+  <section class="bench" id="labs">
+    <div class="eyebrow">Today's lab · tick as you go (saved in this browser only)</div>
+    <h2>Your Day 2 checklist</h2>
+    <div class="todo" id="todo"></div>
+    <div class="stats" id="todoScore"></div>
+    <h3>Show &amp; Tell: 5 minutes per team</h3>
+    <div class="grid3">
+      <div class="card"><span class="k">Minute 0–2 · Client-Comms Lead</span><span>Your problem-framing canvas from Day 1: who the users are, the three questions they ask, the success metric.</span></div>
+      <div class="card"><span class="k">Minute 2–4 · Builder</span><span>Your three most important data-quality decisions, each with its count and why you chose it.</span></div>
+      <div class="card"><span class="k">Minute 4–5 · Any</span><span>One assumption you could not confirm and the question you'd ask the client.</span></div>
+    </div>
+    <p class="real"><b>Checkpoint today:</b> the 30-minute baseline diagnostic quiz. It measures where each of you starts, so answer honestly; guessing makes your starting point look better than it is and you'll get less help. Before you commit: <code>git diff</code>, confirm <code>data/raw/</code> is untouched and every changed file is on your AI Scope Statement's "May modify" list.</p>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="bench" id="quiz">
+    <div class="eyebrow">Check yourself · 12 questions</div>
+    <h2>Day 2 quiz</h2>
+    <div id="quizBox"></div>
+    <div class="stats" id="quizScore"></div>
+  </section>
+
+  <section class="bench">
+    <div class="eyebrow">Words from today</div>
+    <h2>Glossary</h2>
+    <div class="scroll"><table>
+      <tbody>
+        <tr><th>Grain</th><td>What one row of a table represents. train.csv: one store on one day. store.csv: one store.</td></tr>
+        <tr><th>DataFrame / Series</th><td>A pandas table / one column of it.</td></tr>
+        <tr><th>dtype</th><td>The data type of a column: int64, float64, object (text), category, datetime64.</td></tr>
+        <tr><th>Vectorization</th><td>One operation applied to a whole column at once, run in compiled code instead of a Python loop.</td></tr>
+        <tr><th>Mask</th><td>A True/False column used to pick rows.</td></tr>
+        <tr><th>NaN</th><td>"Not a number": how pandas marks a missing numeric value. Any maths with NaN gives NaN.</td></tr>
+        <tr><th>Structural missing</th><td>Blank because the field doesn't apply (no Promo2, so no Promo2 start date).</td></tr>
+        <tr><th>Join / merge</th><td>Combining two tables by a shared key column such as Store.</td></tr>
+        <tr><th>Many-to-one</th><td>Many rows on one side match exactly one row on the other side.</td></tr>
+        <tr><th>Feature</th><td>A column derived from raw data so a question or model can use it directly.</td></tr>
+        <tr><th>Categorical</th><td>A column of labels with no numeric meaning (StoreType a/b/c/d).</td></tr>
+        <tr><th>async / await</th><td>Python's way of letting one program wait on several slow operations (like network calls) at the same time.</td></tr>
+        <tr><th>Data-quality check</th><td>An automated rule the data must satisfy, run on every pipeline run.</td></tr>
+        <tr><th>Decision log</th><td>A record of each data issue, its evidence, the options, the decision and its impact.</td></tr>
+        <tr><th>Curated table</th><td>The cleaned, joined, validated table every later step reads from.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="fb">Next (Mon 30 Nov): Transformer architecture. How an LLM reads text, why it can sound right and still be wrong, and why today's table, not the model, has to be the source of every number.</p>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+
+  // ---- mask builder ----
+  const MR=[
+    {Store:262,Day:'Mon',Open:1,Promo:1,StoreType:'b',Customers:2904,Sales:21054},
+    {Store:262,Day:'Sun',Open:0,Promo:0,StoreType:'b',Customers:0,Sales:0},
+    {Store:5,Day:'Thu',Open:1,Promo:0,StoreType:'a',Customers:0,Sales:0},
+    {Store:1,Day:'Mon',Open:1,Promo:1,StoreType:'c',Customers:555,Sales:5263},
+    {Store:2,Day:'Tue',Open:1,Promo:0,StoreType:'a',Customers:625,Sales:6064},
+    {Store:3,Day:'Wed',Open:0,Promo:0,StoreType:'a',Customers:0,Sales:0}
+  ];
+  const MC=[
+    ['open','(df["Open"] == 1)',r=>r.Open===1,true],
+    ['cust','(df["Customers"] > 0)',r=>r.Customers>0,false],
+    ['promo','(df["Promo"] == 1)',r=>r.Promo===1,false],
+    ['typea','(df["StoreType"] == "a")',r=>r.StoreType==='a',false]
+  ];
+  const mOn={}; MC.forEach(c=>mOn[c[0]]=c[3]);
+  $('maskBoxes').innerHTML=MC.map(c=>`<label for="m_${c[0]}"><input type="checkbox" id="m_${c[0]}" ${c[3]?'checked':''}> ${esc(c[1])}</label>`).join('');
+  MC.forEach(c=>$('m_'+c[0]).onchange=e=>{mOn[c[0]]=e.target.checked;drawMask()});
+  function drawMask(){
+    const act=MC.filter(c=>mOn[c[0]]);
+    const keep=MR.map(r=>act.every(c=>c[2](r)));
+    const expr=act.length?act.map(c=>c[1]).join(' & '):'';
+    $('maskCode').textContent=act.length?`mask = ${expr}\ndf[mask]["Sales"].mean()`:'df["Sales"].mean()   # no filter: every row counts';
+    const cols=['Store','Day','Open','Promo','StoreType','Customers','Sales'];
+    $('maskTable').innerHTML=`<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th>kept?</th></tr></thead><tbody>`+
+      MR.map((r,i)=>`<tr class="${keep[i]?'keep':'drop'}">${cols.map(c=>`<td class="${typeof r[c]==='number'?'num':''}">${typeof r[c]==='number'&&c==='Sales'||c==='Customers'?fmt(r[c]):r[c]}</td>`).join('')}<td>${keep[i]?'True':'False'}</td></tr>`).join('')+'</tbody>';
+    const k=MR.filter((r,i)=>keep[i]);
+    const mean=k.length?k.reduce((a,r)=>a+r.Sales,0)/k.length:NaN;
+    $('maskStats').innerHTML=`<span>rows kept <b>${k.length} / ${MR.length}</b></span><span>mean Sales <b>${k.length?fmt(Math.round(mean*100)/100):'NaN'}</b></span>`;
+    let note='';
+    if(!act.length) note='Every row counts, including two closed days with 0 sales. The mean is dragged down by days the store wasn\'t trading.';
+    else if(mOn.open&&!mOn.cust) note='Closed days are gone, but store 5 on Thursday is "open" with 0 customers and 0 sales. That one row pulls the mean down by about 2,700. Now tick Customers > 0.';
+    else if(mOn.open&&mOn.cust&&!mOn.promo&&!mOn.typea) note='This is the "valid trading day" definition: open and had customers. Average 10,793.67. Write this rule in your decision log, so the dashboard and assistant use the same one.';
+    else if(!k.length) note='No rows match. The mean of nothing is NaN, not 0. Your code should handle an empty result instead of reporting 0 to the client.';
+    else note='Each extra condition narrows the rows. With only a few rows left, one store dominates the average. That\'s why the assistant should say how many days a number is based on.';
+    $('maskNote').textContent=note;
+  }
+  drawMask();
+
+  // ---- generic sorter (same as Day 1) ----
+  function sorter(boxId,scoreId,cats,items){
+    const box=$(boxId); let sc=0,n=0;
+    items.forEach(it=>{
+      const d=document.createElement('div'); d.className='sq';
+      d.innerHTML=`<span>${it[0]}</span>`;
+      const r=document.createElement('div'); r.className='row';
+      const fb=document.createElement('span'); fb.className='fb';
+      cats.forEach((c,ci)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{
+        if(d.dataset.done)return; d.dataset.done=1; n++;
+        if(ci===it[1]){sc++;d.classList.add('right');b.classList.add('on');fb.textContent='Yes. '+it[2]}
+        else{d.classList.add('wrong');fb.textContent=`Better: ${cats[it[1]]}. `+it[2]}
+        if(scoreId)$(scoreId).innerHTML=`<span>sorted <b>${sc} / ${n}</b> correctly</span>`;
+      };r.appendChild(b)});
+      d.appendChild(r); d.appendChild(fb); box.appendChild(d);
+    });
+  }
+  sorter('mvSorter','mvScore',['Leave blank: not applicable','Fill, and add a flag column','Keep as unknown, don\'t invent','Exclude the rows, and log it'],[
+    ['<b>Promo2SinceWeek</b> is blank for the 544 stores that have Promo2 = 0.',0,'There is no Promo2, so there is no start week. Filling it with 0 or a median would invent a promotion that never happened.'],
+    ['<b>CompetitionOpenSinceYear</b> is blank for 354 stores that do have a competitor distance.',2,'The competitor exists; we just don\'t know when it opened. A median year would be a made-up fact. Keep NaN, so CompetitionOpenMonths is NaN too, and analysis says "unknown" for these stores.'],
+    ['<b>CompetitionDistance</b> is blank for 3 stores, and a forecast model in Sprint 2 can\'t accept blanks.',1,'A common choice is a large value (meaning "no competitor nearby") plus CompetitionDistance_was_missing = 1. It\'s an assumption, so it goes in the decision log, and you ask the client.'],
+    ['<b>180 stores</b> have no rows at all from July to December 2014.',2,'Never fill missing sales: an invented number would end up in an answer to the client. Keep the gap, flag those stores, and make period comparisons skip them.'],
+    ['<b>54 rows</b> have Open = 1 but Sales = 0 and Customers = 0.',3,'Almost certainly a recording error or an unplanned closure. Keep the rows in the table with a flag, exclude them from averages, and log the count of 54.']
+  ]);
+
+  // ---- join explorer ----
+  const JT=[[1,'2015-07-31',5263],[2,'2015-07-31',6064],[9,'2015-07-31',8000]];
+  const JS0=[[1,'c',1270],[2,'a',570],[3,'a',14130]];
+  let jHow='left';
+  function drawJoin(){
+    const dup=$('jDup').checked, val=$('jVal').checked;
+    const JS=dup?[JS0[0],JS0[1],[2,'a',570],JS0[2]]:JS0;
+    $('joinHow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.h===jHow));
+    $('jTrain').innerHTML='<thead><tr><th>Store</th><th>Date</th><th>Sales</th></tr></thead><tbody>'+JT.map(r=>`<tr><td class="num">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${fmt(r[2])}</td></tr>`).join('')+'</tbody>';
+    $('jStore').innerHTML='<thead><tr><th>Store</th><th>StoreType</th><th>CompDist</th></tr></thead><tbody>'+JS.map((r,i)=>`<tr${dup&&i===2?' class="fail"':''}><td class="num">${r[0]}</td><td>${r[1]}</td><td class="num">${fmt(r[2])}</td></tr>`).join('')+'</tbody>';
+    $('jCode').textContent=`df = train.merge(store, on="Store", how="${jHow}"${val?', validate="many_to_one"':''})`;
+    if(val&&dup){
+      $('jOut').innerHTML=`<div class="err">MergeError: Merge keys are not unique in right dataset; not a many-to-one merge</div><span class="fb">Good. The pipeline stops before any total is wrong. Fix: find the duplicate (<code>store[store.duplicated("Store", keep=False)]</code>), decide which row is right, log it.</span>`;
+      return;
+    }
+    const out=[];
+    JT.forEach(t=>{const m=JS.filter(s=>s[0]===t[0]);
+      if(m.length)m.forEach(s=>out.push([t[0],t[1],t[2],s[1],s[2],false]));
+      else if(jHow==='left')out.push([t[0],t[1],t[2],null,null,true]);
+    });
+    const tot=out.reduce((a,r)=>a+r[2],0);
+    let note;
+    if(dup) note=`Store 2 matched two store rows, so its 6,064 now appears twice. Rows went from 3 to ${out.length} and total sales from 19,327 to ${fmt(tot)}. No error, no warning. Tick validate to catch it.`;
+    else if(jHow==='inner') note='Store 9 has no store row, so inner join dropped it silently. Rows went from 3 to 2, and 8,000 of sales disappeared from every total after this point.';
+    else note='Left join keeps every daily row. Store 9 has no match, so its store columns are NaN. That\'s visible and checkable: count rows where StoreType is NaN and stop if it\'s more than 0.';
+    $('jOut').innerHTML=`<div class="scroll"><table><thead><tr><th>Store</th><th>Date</th><th>Sales</th><th>StoreType</th><th>CompDist</th></tr></thead><tbody>`+
+      out.map(r=>`<tr${dup&&r[0]===2?' class="warn"':''}><td class="num">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${fmt(r[2])}</td>${r[5]?'<td class="nan">NaN</td><td class="nan">NaN</td>':`<td>${r[3]}</td><td class="num">${fmt(r[4])}</td>`}</tr>`).join('')+
+      `</tbody></table></div><div class="stats"><span>rows in <b>3</b></span><span>rows out <b>${out.length}</b></span><span>total sales <b>${fmt(tot)}</b> (was 19,327)</span></div><span class="fb">${note}</span>`;
+  }
+  $('joinHow').querySelectorAll('button').forEach(b=>b.onclick=()=>{jHow=b.dataset.h;drawJoin()});
+  $('jDup').onchange=drawJoin; $('jVal').onchange=drawJoin;
+  drawJoin();
+
+  // ---- feature calculator ----
+  const ST=[
+    {id:1,type:'c',as:'a',dist:1270,cm:9,cy:2008,p2:0},
+    {id:2,type:'a',as:'a',dist:570,cm:11,cy:2007,p2:1,pw:13,py:2010,pi:'Jan,Apr,Jul,Oct'},
+    {id:35,type:'d',as:'c',dist:7660,cm:3,cy:2000,p2:1,pw:13,py:2012,pi:'Mar,Jun,Sept,Dec'},
+    {id:291,type:'d',as:'a',dist:null,cm:null,cy:null,p2:0},
+    {id:620,type:'a',as:'c',dist:2140,cm:5,cy:2015,p2:1,pw:40,py:2014,pi:'Feb,May,Aug,Nov'}
+  ];
+  const DT=['2015-07-31','2015-06-01','2014-09-15','2013-01-01','2015-03-02'];
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sept','Oct','Nov','Dec'];
+  const MNB=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  $('fStore').innerHTML=ST.map((s,i)=>`<option value="${i}">Store ${s.id}</option>`).join('');
+  $('fDate').innerHTML=DT.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+  $('fStore').value='2'; $('fDate').value='2';
+  function isoWeek(y,m,d){const t=new Date(Date.UTC(y,m-1,d));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/86400000+1)/7)}
+  function drawFeat(){
+    const s=ST[+$('fStore').value], ds=DT[+$('fDate').value], bug=$('fBug').checked;
+    const [Y,M,D]=ds.split('-').map(Number);
+    const dow=(new Date(Date.UTC(Y,M-1,D)).getUTCDay()+6)%7; // 0=Mon
+    const wk=isoWeek(Y,M,D);
+    $('fStoreCard').innerHTML=`<span class="eyebrow">store.csv row</span><span class="mono" style="font-size:.82rem">Store=${s.id} · StoreType=${s.type} · Assortment=${s.as} · CompetitionDistance=${s.dist??'NaN'} · CompetitionOpenSince=${s.cm?s.cm+'/'+s.cy:'NaN'} · Promo2=${s.p2}${s.p2?` · Promo2Since=week ${s.pw} of ${s.py} · PromoInterval="${s.pi}"`:' · Promo2Since=NaN · PromoInterval=NaN'}</span>`;
+    let cmo=null,cwork;
+    if(s.cy==null){cwork='CompetitionOpenMonths: open date unknown, so NaN. Don\'t invent one.'}
+    else{const raw=12*(Y-s.cy)+(M-s.cm);cmo=Math.max(0,raw);
+      cwork=`CompetitionOpenMonths = 12 × (${Y} − ${s.cy}) + (${M} − ${s.cm}) = ${raw}${raw<0?' → clipped to 0 (competitor not open yet on this date)':''}`}
+    const ms=(bug?MNB:MN)[M-1];
+    let p2,pwork;
+    if(!s.p2){p2=false;pwork='IsPromo2Month: store has Promo2 = 0, so False.'}
+    else{
+      const started=Y>s.py||(Y===s.py&&wk>=s.pw);
+      const inInt=s.pi.split(',').includes(ms);
+      p2=started&&inInt;
+      pwork=`IsPromo2Month: started? (${Y}, week ${wk}) ≥ (${s.py}, week ${s.pw}) → ${started?'yes':'no'}. Is "${ms}" in "${s.pi}"? → ${inInt?'yes':'no'}. Result: ${p2?'True':'False'}.`;
+      if(bug&&M===9&&s.pi.includes('Sept')) pwork+=' ⚠ Bug: strftime gives "Sep" but store.csv says "Sept", so every September Promo2 month is missed for this interval group.';
+    }
+    const hol={'2013-01-01':'a (public holiday)'}[ds]||'0';
+    const cells=[['Year',Y],['Month',M],['WeekOfYear',wk],['DayOfWeek',`${dow+1} (${DN[dow]})`],['StateHoliday',hol],['CompetitionOpenMonths',cmo==null?'NaN':cmo],['MonthStr',`"${ms}"`],['IsPromo2Month',p2?'True':'False']];
+    $('fOut').innerHTML=cells.map(([k,v])=>`<div class="card"><span class="k">${k}</span><b>${esc(v)}</b></div>`).join('');
+    $('fWork').innerHTML=`<span>${esc(cwork)}</span><span>${esc(pwork)}</span>`;
+  }
+  ['fStore','fDate','fBug'].forEach(id=>$(id).onchange=drawFeat);
+  drawFeat();
+
+  // ---- async timeline ----
+  const SRC=[['train.csv (shared drive)',3,1.5],['store.csv',1,0.1],['store SOP documents',4,0.3],['holiday calendar API',2,0.1]];
+  function drawAsync(m){
+    $('asyncMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+    let t=0; const total=10;
+    const html=SRC.map(([n,w])=>{const start=m==='seq'?t:0; t+=w;
+      return `<div class="lane"><span>${n}</span><div class="track"><span class="w" style="left:${start/total*100}%;width:${w/total*100}%">wait ${w}s</span></div></div>`}).join('');
+    $('lanes').innerHTML=html;
+    const elapsed=m==='seq'?SRC.reduce((a,s)=>a+s[1],0):Math.max(...SRC.map(s=>s[1]));
+    $('asyncStats').innerHTML=`<span>elapsed <b>${elapsed} s</b></span><span>${m==='seq'?'every wait is added to the next: 3 + 1 + 4 + 2':'waits overlap: total ≈ the slowest one (4 s)'}</span><span>then ≈ 2 s of parsing either way</span>`;
+  }
+  $('asyncMode').querySelectorAll('button').forEach(b=>b.onclick=()=>drawAsync(b.dataset.m));
+  drawAsync('seq');
+
+  // ---- DQ check runner ----
+  const DR=[
+    [1,'2015-07-31',1,5263,555,'c'],[1,'2015-07-31',1,5263,555,'c'],[5,'2015-07-30',1,0,0,'a'],[7,'2015-07-26',0,1200,0,'a'],
+    [8,'2015-07-29',1,-350,40,'a'],[9,'2016-01-04',1,7000,700,'a'],[10,'2015-07-28',1,6100,610,null],[11,'2015-07-27',1,8960,1012,'a']
+  ];
+  const keyCount={}; DR.forEach(r=>{const k=r[0]+'|'+r[1];keyCount[k]=(keyCount[k]||0)+1});
+  const CK=[
+    ['Unique (Store, Date)','stop',r=>keyCount[r[0]+'|'+r[1]]>1,'Two rows for store 1 on 31 Jul: double-counted sales. Usually a bad join or a file loaded twice. Stop and find the cause.'],
+    ['Closed days have zero sales','stop',r=>r[2]===0&&r[3]>0,'Store 7 is closed but sold 1,200. Either Open or Sales is wrong, and you can\'t tell which. Stop and ask.'],
+    ['Sales are not negative','stop',r=>r[3]<0,'Negative sales could be refunds booked as sales, or a sign error in an export. The client must tell you which.'],
+    ['Date inside 2013-01-01 to 2015-07-31','stop',r=>r[1]<'2013-01-01'||r[1]>'2015-07-31','A 2016 date in a file that ends in July 2015 means a parsing problem (day and month swapped?) or the wrong file.'],
+    ['Every row got store attributes','stop',r=>r[5]==null,'StoreType is missing: the join didn\'t find store 10. Every StoreType analysis would silently leave this store out.'],
+    ['Open days have sales','warn',r=>r[2]===1&&r[3]===0,'Plausible but suspicious (54 such rows in the real data). Continue, exclude from averages, log the count.']
+  ];
+  let ck=0;
+  function drawDQ(all){
+    const res=CK.map(c=>DR.filter(c[2]).length);
+    $('dqChecks').innerHTML=CK.map((c,i)=>`<button class="${i===ck&&!all?'on':''}" data-i="${i}"><span>${c[0]}</span><span class="res ${res[i]?(c[1]==='stop'?'failed':'warned'):'pass'}">${res[i]?res[i]+' row'+(res[i]>1?'s':''):'pass'}</span></button>`).join('');
+    $('dqChecks').querySelectorAll('button').forEach(b=>b.onclick=()=>{ck=+b.dataset.i;drawDQ(false)});
+    const c=CK[ck];
+    $('dqPanel').innerHTML=all?`<span class="eyebrow">All checks</span><span>${res.filter((n,i)=>n&&CK[i][1]==='stop').length} stop checks failed, ${res.filter((n,i)=>n&&CK[i][1]==='warn').length} warning.</span><span class="fb">The pipeline raises DataQualityError and does not write the SQLite table. Only row 8 (store 11) is clean.</span>`
+      :`<span class="eyebrow">Check · <span class="sev ${c[1]}">${c[1]}</span></span><b>${c[0]}</b><span class="fb">${c[3]}</span>`;
+    const cols=['Store','Date','Open','Sales','Customers','StoreType'];
+    $('dqTable').innerHTML=`<thead><tr><th>#</th>${cols.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>`+DR.map((r,i)=>{
+      let cls='';
+      if(all){const fs=CK.filter(x=>x[2](r));cls=fs.some(x=>x[1]==='stop')?'fail':fs.length?'warn':''}
+      else if(c[2](r))cls=c[1]==='stop'?'fail':'warn';
+      return `<tr class="${cls}"><td class="num">${i+1}</td>${r.map((v,j)=>v==null?'<td class="nan">NaN</td>':`<td class="${j===3||j===4?'num':''}">${j===3||j===4?fmt(v):v}</td>`).join('')}</tr>`}).join('')+'</tbody>';
+    $('dqSummary').textContent=all?'Red rows break a stop check; amber rows only warn.':'';
+  }
+  $('dqAll').onclick=()=>drawDQ(true);
+  drawDQ(false);
+
+  // copy buttons
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+    const el=$(b.dataset.copy), t=el.textContent;
+    const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy template',1500)};
+    const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C'};
+    try{navigator.clipboard.writeText(t).then(ok,fallback)}catch(e){fallback()}
+  });
+
+  // ---- pipeline stepper ----
+  const PS=[
+    ['1 · Load',
+`<span class="c"># src/prep/load.py</span>
+<span class="n">train = pd.read_csv("data/raw/train.csv",
+                    dtype={"StateHoliday": str}, parse_dates=["Date"])
+store = pd.read_csv("data/raw/store.csv")</span>
+logger.info("loaded train=%d rows, store=%d rows", len(train), len(store))`,
+'Why: set types at load time. Dates become real dates (so .dt works), StateHoliday becomes text (so "0" and 0 are the same).','Doesn\'t check anything yet. data/raw is read-only: you never save over it.'],
+    ['2 · Profile',
+`train.info()                      <span class="c"># dtypes, non-null counts</span>
+train.describe()                  <span class="c"># min/max: any negative Sales?</span>
+<span class="n">store.isna().sum()                <span class="c"># 3, 354, 544 …</span>
+train.groupby("Store")["Date"].count().value_counts()   <span class="c"># 942 days vs 758: the 2014 gap</span>
+train["StateHoliday"].value_counts()</span>`,
+'Why: look before you change anything. Every surprise you find here becomes a decision log entry with a count.','Profiling finds questions; it doesn\'t answer them. Write each one down.'],
+    ['3 · Clean',
+`<span class="n">train["is_valid_sales_day"] = (train["Open"] == 1) & (train["Customers"] > 0)</span>
+store["CompetitionDistance_was_missing"] = store["CompetitionDistance"].isna()
+for c in ["StoreType", "Assortment", "StateHoliday"]:
+    if c in train: train[c] = train[c].astype("category")
+    if c in store: store[c] = store[c].astype("category")`,
+'Why: flag, don\'t delete. The table keeps every real row; the flag says which ones count for averages. Each line here matches a DQ-xx entry.','No dropna(), no fillna(0). Nothing is filled without a flag and a log entry.'],
+    ['4 · Join',
+`<span class="n">assert store["Store"].is_unique
+df = train.merge(store, on="Store", how="left",
+                 validate="many_to_one", indicator=True)
+assert len(df) == len(train)
+assert (df["_merge"] == "both").all()</span>
+df = df.drop(columns="_merge")`,
+'Why: the three join checks from Part 4 in five lines. If any fails, the pipeline stops here, not three steps later.','A join can\'t tell you if store.csv itself is out of date. That\'s a question for the client.'],
+    ['5 · Features',
+`df["Year"] = df["Date"].dt.year
+df["Month"] = df["Date"].dt.month
+df["WeekOfYear"] = df["Date"].dt.isocalendar().week.astype(int)
+<span class="n">df["CompetitionOpenMonths"] = (12 * (df["Year"] - df["CompetitionOpenSinceYear"])
+                               + (df["Month"] - df["CompetitionOpenSinceMonth"])).clip(lower=0)</span>
+df["IsPromo2Month"] = …   <span class="c"># see Part 5, mind "Sept"</span>`,
+'Why: the features the dashboard and Sprint 2 forecast will use, computed once, in one place.','Features describe; they don\'t explain causes.'],
+    ['6 · Validate',
+`<span class="n">validate(df)           <span class="c"># stop checks raise, warn checks log (Part 7)</span></span>
+logger.info("curated rows=%d valid_sales_days=%d",
+            len(df), df["is_valid_sales_day"].sum())`,
+'Why: the gate. Bad data never reaches the database, so it never reaches the assistant.','Passing checks proves only the rules you wrote. Keep adding rules as you find new problems.'],
+    ['7 · Write to SQLite',
+`import sqlite3
+<span class="n">with sqlite3.connect("data/curated/rossmann.db") as con:
+    df.to_sql("store_day", con, if_exists="replace", index=False)
+    con.execute("CREATE UNIQUE INDEX ux_store_date ON store_day(Store, Date)")
+    store.to_sql("store", con, if_exists="replace", index=False)</span>`,
+'Why: one file every later step reads. The unique index makes a duplicate (Store, Date) impossible to insert later.','if_exists="replace" rebuilds the table each run. That\'s intended: the pipeline, not manual edits, is the only way data changes.'],
+    ['8 · Query it',
+`<span class="n">pd.read_sql("""
+    SELECT Promo, ROUND(AVG(Sales), 0) AS avg_sales, COUNT(*) AS days
+    FROM store_day
+    WHERE Store = 262 AND is_valid_sales_day = 1
+    GROUP BY Promo
+""", con)</span>`,
+'Why: this is the shape of every number your assistant will quote in Sprint 1: computed by SQL, with the day count beside it. It\'s also what Sprint 2\'s text-to-SQL will generate.','The query result is an association (promo days vs non-promo days), not proof that promos cause the difference.']
+  ];
+  let pi=0;
+  function drawPipe(){
+    $('pipeSteps').innerHTML=PS.map((p,i)=>`<button class="${i===pi?'on':''}" data-i="${i}">${p[0]}</button>`).join('');
+    $('pipeSteps').querySelectorAll('button').forEach(b=>b.onclick=()=>{pi=+b.dataset.i;drawPipe()});
+    $('pipeCode').innerHTML=PS[pi][1];
+    $('pipeWhy').innerHTML=`<span style="color:var(--ink)">${PS[pi][2]}</span><span><b>What this step does not do:</b> ${PS[pi][3]}</span>`;
+  }
+  drawPipe();
+
+  // ---- todo ----
+  const TD=[
+    ['Guided','Load train.csv and store.csv with explicit dtypes; log row counts (1,017,209 and 1,115)'],
+    ['Guided','Profile both files: info, describe, isna, value_counts, rows per store; note every surprise'],
+    ['Guided','Clean with flags, not deletes: valid sales day, was_missing flags, category types'],
+    ['Guided','Join with validate="many_to_one"; assert row count unchanged and every row matched'],
+    ['Guided','Add date, competition and Promo2 features (check September against "Sept")'],
+    ['Guided','Write the validation checks; run them; add them to pytest so CI runs them'],
+    ['Guided','Write the curated store_day table to data/curated/rossmann.db with a unique (Store, Date) index'],
+    ['Guided','Run one SQL query that answers a question from your problem-framing canvas'],
+    ['Team','Fill the data-quality decision log: at least 5 entries, each with a count'],
+    ['Team','Prepare the 5-minute Show & Tell: canvas + top 3 decisions + one open assumption'],
+    ['Checkpoint','git diff: data/raw untouched, only "May modify" files changed; commit; CI green'],
+    ['Checkpoint','Baseline diagnostic quiz (30 min)']
+  ];
+  let st={}; try{st=JSON.parse(localStorage.getItem('d2todo')||'{}')}catch(e){st={}}
+  function drawTodo(){
+    $('todo').innerHTML=TD.map((t,i)=>`<label for="td${i}"><input type="checkbox" id="td${i}" ${st[i]?'checked':''}><span><span class="who">${t[0]}</span><br>${t[1]}</span></label>`).join('');
+    TD.forEach((t,i)=>$('td'+i).onchange=e=>{st[i]=e.target.checked;try{localStorage.setItem('d2todo',JSON.stringify(st))}catch(err){};score()});
+    score();
+  }
+  function score(){const d=TD.filter((t,i)=>st[i]).length;$('todoScore').innerHTML=`<span>done <b>${d} / ${TD.length}</b></span>`}
+  drawTodo();
+
+  // ---- quiz ----
+  const Q=[
+    {t:'Grain',q:'1,115 stores × 942 days = 1,050,330, but train.csv has 1,017,209 rows. What is the right first move?',o:['Ignore it, it\'s only 3%','Fill the missing days with each store\'s average sales','Find which stores and dates are missing, then log it in the decision log','Drop the stores with gaps'],a:2,e:'Count and locate first (180 stores, Jul–Dec 2014). Then decide, and document the decision. Never fill in sales that didn\'t happen.'},
+    {t:'pandas & NumPy',q:'Why use df["Sales"] / df["Customers"] instead of a for-loop over rows?',o:['The loop gives a different answer','Vectorized code runs the same work in compiled NumPy code, much faster','Vectorized code skips rows with zeros','Loops are not allowed in pandas'],a:1,e:'Same result, same rows, much faster. It still divides by zero silently: 0 / 0 gives NaN.'},
+    {t:'dtypes',q:'StateHoliday has 0 (number), "0" (text), "a", "b", "c". What\'s the best fix?',o:['Convert it to int','Load it with dtype={"StateHoliday": str}','Drop the column','Replace a, b, c with 1, 2, 3'],a:1,e:'As text, "0" and 0 become the same value and the letters keep their meaning. Then make it a category.'},
+    {t:'Missing values',q:'Promo2SinceWeek is blank for all 544 stores with Promo2 = 0. What should you do?',o:['Fill with 0','Fill with the median week','Leave it blank: it is not applicable','Drop those 544 stores'],a:2,e:'Structural missing. There is no Promo2, so there is no start week. Filling invents a promotion.'},
+    {t:'Missing values',q:'Why add a column like CompetitionDistance_was_missing when you fill a blank?',o:['pandas requires it','So a real value and an assumed value can always be told apart later','To make the table bigger','It speeds up the join'],a:1,e:'The flag keeps the assumption visible to the dashboard, the assistant and the Sprint 2 model.'},
+    {t:'Joins',q:'After train.merge(store, on="Store"), the row count goes from 1,017,209 to 1,018,151. What most likely happened?',o:['pandas added the missing 2014 days','store.csv has a duplicated Store key, so some daily rows were copied','The inner join kept extra rows','Nothing, row counts change in joins'],a:1,e:'A many-to-one join must keep the row count. Growth means duplicate keys on the "one" side. validate="many_to_one" would have raised an error.'},
+    {t:'Joins',q:'You use how="inner" and a store is missing from store.csv. What happens to its sales?',o:['They get NaN store columns','pandas raises an error','They silently disappear from the result','They are matched to the nearest store'],a:2,e:'Inner keeps only matches. Use a left join and check for unmatched rows instead.'},
+    {t:'Date features',q:'Competitor opened 9/2008. For a row dated July 2015, CompetitionOpenMonths is…',o:['82','84','86','7'],a:0,e:'12 × (2015 − 2008) + (7 − 9) = 84 − 2 = 82.'},
+    {t:'Promo features',q:'Your IsPromo2Month is never True in September for "Mar,Jun,Sept,Dec" stores. Likely cause?',o:['Those stores have no promos in September','strftime("%b") gives "Sep" but store.csv uses "Sept"','ISO weeks start on Sunday','PromoInterval is categorical'],a:1,e:'A small spelling mismatch silently turns a feature off for a quarter of the year. Check feature values against the raw text.'},
+    {t:'Categorical',q:'Why not encode StoreType a, b, c, d as 1, 2, 3, 4?',o:['SQLite can\'t store numbers','It implies an order and distance (d = 4 × a) that doesn\'t exist','It uses more memory','pandas won\'t allow it'],a:1,e:'Keep it as a category; one-hot encode when a model needs numbers.'},
+    {t:'Async ingestion',q:'Which step gets faster with asyncio.gather?',o:['Parsing a 1 GB CSV with pandas','Downloading four files from four servers','Computing groupby means','Writing to SQLite'],a:1,e:'Async overlaps waiting (network, disk, APIs). CPU work like parsing doesn\'t speed up.'},
+    {t:'Checks & decision log',q:'The check "closed days have zero sales" finds 1 row. Severity is stop. What happens, and what do you do?',o:['Pipeline continues; ignore it','Pipeline stops before writing SQLite; investigate, decide, and log the decision with its count','Delete the row and rerun','Set Sales to 0 so the check passes'],a:1,e:'Stop checks keep bad data out of the database. Changing data just to pass a check hides the problem.'}
+  ];
+  const box=$('quizBox'); let qs=0,qa=0;
+  Q.forEach((it,qx)=>{
+    const d=document.createElement('div'); d.className='q';
+    d.innerHTML=`<span class="tag" style="align-self:flex-start">Day 2 · ${it.t}</span><b>${qx+1}. ${esc(it.q)}</b>`;
+    const fb=document.createElement('div'); fb.className='fb';
+    it.o.forEach((o,oi)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;
+      b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;qa++;
+        if(oi===it.a){b.classList.add('right');qs++;fb.textContent='Correct. '+it.e}
+        else{b.classList.add('wrong');d.querySelectorAll('.opt')[it.a].classList.add('right');fb.textContent='Not quite. '+it.e}
+        $('quizScore').innerHTML=`<span>score <b>${qs} / ${qa}</b></span>${qa===Q.length?'<span>Done. Note any question you missed and ask about it in the lab.</span>':''}`};
+      d.appendChild(b)});
+    d.appendChild(fb); box.appendChild(d);
+  });
+})();
+</script>

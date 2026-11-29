@@ -1,0 +1,690 @@
+<title>FDE Forge Day 1 Kickoff</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lab-notebook column on graph paper, same family as the Day 3–5 lessons, so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <div class="eyebrow">FDE Forge GenAI · Sprint 1 Foundation · Day 1 · Thu 26 Nov 2026</div>
+    <h1>Day 1: Kickoff, ADLC and Copilot, production Python</h1>
+    <p>Today you meet your client, form your team, and set the engineering rules you will follow for 40 days. By 5:30 your repo has green CI, a <code>copilot-instructions.md</code> and an AI Scope Statement committed.</p>
+    <div class="day" aria-label="How today runs">
+      <div class="d1"><span class="h">9:30 · 1 hr</span><b>Concept</b><span class="fb">this page</span></div>
+      <div class="d2"><span class="h">2 hrs</span><b>Guided lab</b><span class="fb">repo, pre-commit, Copilot setup</span></div>
+      <div class="d3"><span class="h">2 hrs</span><b>Challenge lab</b><span class="fb">scope statement, refactor, unsafe requests</span></div>
+      <div class="d4"><span class="h">3 hrs</span><b>Build &amp; Show</b><span class="fb">team problem-framing canvas</span></div>
+    </div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#p1">1 · How the 40 days work</a><a href="#p2">2 · Meet the client</a><a href="#p3">3 · ADLC vs SDLC</a><a href="#p4">4 · Copilot surfaces and context</a><a href="#p5">5 · Production Python</a><a href="#labs">Today's labs</a><a href="#quiz">Quiz</a>
+    </nav>
+  </header>
+
+  <!-- ============ PART 1 ============ -->
+  <section class="bench" id="p1">
+    <div class="part">Part 1 · Programme kickoff</div>
+    <h2>How the 40 days work</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>A retailer with 1,000+ stores hands you a vague brief and seven weeks. Classroom courses teach topics in order and test you at the end. Clients don't work that way: they want something working early, then they push back and ask for more.</span>
+    </div>
+    <p>So this bootcamp runs as <b>one client engagement in four rounds</b>. Every Sprint repeats the same five steps: <b>Discover → Solution → Build → Defend → Retro</b>. The client is the same (Rossmann retail) and each Sprint the ask gets harder. Click a Sprint.</p>
+    <div class="sprints" id="sprints"></div>
+    <div class="panel" id="sprintPanel" aria-live="polite"></div>
+    <div class="analogy">
+      <span><b>Analogy:</b> a house renovation with the same family. Round 1 you make the kitchen usable, round 2 you prove the wiring is safe, round 3 you add smart controls, round 4 the inspector signs off. Same house, rising bar, and each round ends with the family walking through.</span>
+      <span class="breaks"><b>Where it breaks:</b> here the "family" is scripted by mentors and the inspection dates are fixed in advance (16 Dec, 6 Jan, 19 Jan, 25 Jan). Real clients move dates and change their minds mid-round.</span>
+    </div>
+    <h3>Your team: 6 teams × 5, roles rotate every Sprint</h3>
+    <div class="grid3">
+      <div class="card"><span class="k">Solution Architect</span><span>Frames the approach and trade-offs. Owns the AI Scope Statement and architecture answers.</span></div>
+      <div class="card"><span class="k">Builder × 2</span><span>Ships the working solution. Owns the live demo, code quality and the CI pipeline.</span></div>
+      <div class="card"><span class="k">Evaluator</span><span>Quality, evals, security and risk. Owns test results, red-team and guardrails.</span></div>
+      <div class="card"><span class="k">Client-Comms Lead</span><span>Business framing. Opens the pitch, handles client pushback, tells the cost story.</span></div>
+    </div>
+    <p class="fb">Rule: across the 4 Sprints, each of you holds at least 3 different roles, including Client-Comms Lead once.</p>
+    <p class="real"><b>How you're scored:</b> daily labs committed and passing checks, a 30-minute quiz every Friday, and the four Sprint defenses. A commit that breaks your team's AI Scope Statement or touches a UAT-locked file scores 0 for that lab, even if the code works. That rule starts today.</p>
+  </section>
+
+  <!-- ============ PART 2 ============ -->
+  <section class="bench" id="p2">
+    <div class="part">Part 2 · DISCOVER</div>
+    <h2>Meet the client: Rossmann retail</h2>
+    <div class="problem">
+      <b>The problem, in the client's words</b>
+      <span>An area manager asks on Monday: <i>"Store 262 had a weak week. Why, and what should I do this week?"</i> Today the answer comes from someone exporting spreadsheets and guessing. There is no forward view, no consistent explanation, and no evidence-based recommendation.</span>
+    </div>
+    <h3>Tiny worked example: five rows of the real data</h3>
+    <p>This is the shape of <code>train.csv</code> (one row per store per day). Look at the highlighted cells before reading on.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Store</th><th>Date</th><th>DayOfWeek</th><th>Sales</th><th>Customers</th><th>Open</th><th>Promo</th><th>StateHoliday</th></tr></thead>
+      <tbody>
+        <tr><td class="num">262</td><td class="num">2015-07-27</td><td class="num">1</td><td class="num">21,054</td><td class="num">2,904</td><td class="num">1</td><td class="num">1</td><td>0</td></tr>
+        <tr><td class="num">262</td><td class="num">2015-07-28</td><td class="num">2</td><td class="num">19,876</td><td class="num">2,811</td><td class="num">1</td><td class="num">1</td><td>0</td></tr>
+        <tr><td class="num">262</td><td class="num">2015-08-03</td><td class="num">1</td><td class="num">15,402</td><td class="num">2,377</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+        <tr><td class="num">1</td><td class="num">2015-07-26</td><td class="num">7</td><td class="hl num">0</td><td class="hl num">0</td><td class="hl num">0</td><td class="num">0</td><td>0</td></tr>
+        <tr><td class="num">5</td><td class="num">2015-06-04</td><td class="num">4</td><td class="hl num">0</td><td class="hl num">0</td><td class="hl num">0</td><td class="num">0</td><td class="hl">a</td></tr>
+      </tbody>
+    </table></div>
+    <p class="fb">Illustrative values in the Kaggle Rossmann format. <code>store.csv</code> adds store type, assortment, competitor distance and long-running promotions.</p>
+    <ul>
+      <li>Store 262 sold <b>21,054</b> on a promo Monday and <b>15,402</b> on a non-promo Monday. That is 27% lower. Did the promo <i>cause</i> the difference? We can't tell yet: the week, weather and a competitor opening all differ too. In this bootcamp you state promo findings as <b>associations, not causes</b>. A defense panel fails a team that doesn't.</li>
+      <li>Closed days (<code>Open = 0</code>) have Sales 0 and Customers 0. Any "sales per customer" code that forgets this divides 0 by 0. You'll see that bug in Part 5.</li>
+      <li><code>StateHoliday</code> mixes the number <code>0</code> with letters <code>a</code>, <code>b</code>, <code>c</code>. A tool that guesses column types gets this wrong.</li>
+    </ul>
+    <h3>What the client actually wants</h3>
+    <p>Not just a forecast. A prototype where a business user can work with store performance in plain English, in four verbs, one per Sprint: <b>ANALYZE → PREDICT → EXPLAIN → RECOMMEND</b>. Sort these real questions into the verb that answers them.</p>
+    <div class="sort" id="sorter"></div>
+    <div class="stats" id="sortScore"></div>
+    <h3>Today's team output: the problem-framing canvas</h3>
+    <p>Before any code, a consultant writes down three things. Here is one filled example. Your team writes your own in Build &amp; Show.</p>
+    <div class="grid3">
+      <div class="card"><span class="k">Users</span><span>Area manager (12 stores, checks on Monday mornings, on a phone). Store manager (one store, needs plain answers, no jargon).</span></div>
+      <div class="card"><span class="k">Questions they ask</span><span>"Which of my stores dropped most vs last month?" · "Do promo weeks lift sales at store 262?" · "What does the SOP say about closing early on a holiday?"</span></div>
+      <div class="card"><span class="k">Success metric</span><span>Area manager gets a correct, sourced answer in under 1 minute instead of half a day. Zero numbers in an answer that we didn't compute from the data.</span></div>
+    </div>
+    <p class="not"><b>What Discover is not:</b> choosing a model, a vector database or a framework. Tools come after you can say who the user is and how you'll know it worked.</p>
+  </section>
+
+  <!-- ============ PART 3 ============ -->
+  <section class="bench" id="p3">
+    <div class="part">Part 3 · Copilot M1</div>
+    <h2>ADLC vs SDLC: where the work moves when AI writes code</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>You ask Copilot for a function that computes average sales per store. It answers in 4 seconds, the code looks clean, and it runs. It uses a column called <code>Revenue</code>. The Rossmann data has no <code>Revenue</code> column; it's <code>Sales</code>. On the test file someone had added <code>Revenue</code> as a copy, so it ran there. On the client's data it crashes. Who is responsible?</span>
+    </div>
+    <p><b>You are.</b> That is the one rule of today: <b>Copilot assists, the engineer owns correctness.</b> Copilot isn't a team member who can be blamed in a review. Whatever you commit is your code.</p>
+
+    <h3>Tiny worked example: where the hours go</h3>
+    <p>Same task (a 40-line data-cleaning function), two ways. Toggle between them.</p>
+    <div class="row" id="tbToggle"><button class="on" data-m="sdlc">Writing it yourself</button><button data-m="adlc">With Copilot</button></div>
+    <div class="tl"><span class="fb">Minutes spent</span><div class="timebar" id="timebar"></div></div>
+    <p class="verdict fb" id="tbNote" aria-live="polite"></p>
+
+    <h3>The six phases, side by side</h3>
+    <p>A traditional <b>SDLC</b> (software development life cycle) is built around people writing code. An <b>ADLC</b> (AI-assisted development life cycle) adds steps <i>before</i> the code is generated and puts much more weight <i>after</i> it. Click any ADLC phase.</p>
+    <div class="eyebrow">Traditional SDLC</div>
+    <div class="phases sdlc" id="sdlc"></div>
+    <div class="eyebrow">ADLC, as we run it in this bootcamp</div>
+    <div class="phases" id="adlc"></div>
+    <div class="panel" id="phasePanel" aria-live="polite"></div>
+
+    <h3>Three risks that come with AI-written code</h3>
+    <div class="grid3">
+      <div class="card"><span class="k">Hallucination</span><b>Confident, plausible, wrong</b><span>Invents a column (<code>Revenue</code>), a function that doesn't exist in your pandas version, or a date format (<code>%d/%m/%Y</code> when the data is <code>2015-07-27</code>).</span></div>
+      <div class="card"><span class="k">Regression</span><b>Breaks what used to work</b><span>You ask it to fix one function; it also "tidies" three others. One of them changes how closed days are handled. Old reports now give different totals.</span></div>
+      <div class="card"><span class="k">UAT impact</span><b>Touches what the client signed off</b><span>UAT (user acceptance testing) is where the client checked and accepted behaviour. If AI edits a UAT-locked file or its expected values, that sign-off is void and the client has to re-test.</span></div>
+    </div>
+
+    <h3>Try it: review a Copilot change like an owner</h3>
+    <p>You asked Copilot Chat: <i>"Clean the sales data: parse dates and handle missing values."</i> It proposed the diff below. <b>Click every line you would reject.</b> There are 4 problems. Then press Check.</p>
+    <div class="diff" id="diff"></div>
+    <div class="row"><button id="diffCheck">Check my review</button><button id="diffReset">Reset</button><span class="fb" id="diffScore" aria-live="polite"></span></div>
+    <div id="diffExplain" class="fb" style="display:flex;flex-direction:column;gap:6px"></div>
+
+    <div class="analogy">
+      <span><b>Analogy:</b> Copilot is a very fast new intern who has read every textbook but never seen your client. You sign off everything they write, the way a senior engineer is accountable for an intern's pull request.</span>
+      <span class="breaks"><b>Where it breaks:</b> a real intern learns your codebase over months and says "I'm not sure". Copilot starts fresh each session (it only "remembers" what you put in instruction files and open context) and rarely says it doesn't know. It sounds just as sure when it's wrong.</span>
+    </div>
+  </section>
+
+  <!-- ============ PART 4 ============ -->
+  <section class="bench" id="p4">
+    <div class="part">Part 4 · Copilot M2</div>
+    <h2>Copilot's three surfaces and what it can see</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Two teammates type the same request: <i>"add a function that computes sales per customer."</i> One gets code that uses <code>df["Sales"] / df["Customers"]</code> with a guard for closed days. The other gets <code>df["revenue"] / df["num_customers"]</code>. Same tool, same words. The difference is <b>context</b>: what Copilot could see when it answered.</span>
+    </div>
+
+    <h3>Tiny worked example: what's in Copilot's view</h3>
+    <p>Tick what Copilot can see, and watch the suggestion change.</p>
+    <div class="ctxgrid">
+      <div id="ctxBoxes"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+        <div class="row" style="justify-content:space-between"><span class="eyebrow">Suggested code</span><span class="fb" id="ctxLabel"></span></div>
+        <div class="meter" aria-hidden="true"><div id="ctxMeter"></div></div>
+        <pre class="code" id="ctxCode"></pre>
+        <p class="fb" id="ctxNote" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="fb">Simplified: real suggestions vary from run to run. The pattern holds: more of the right context, fewer guesses.</p>
+
+    <h3>Which surface for which job</h3>
+    <div class="grid3">
+      <div class="card"><span class="pill c" style="align-self:flex-start">Inline suggestions</span><span>Grey "ghost text" as you type in the editor. <b>Tab</b> accepts, <b>Esc</b> rejects, you can cycle alternatives.</span><span class="fb">Best for: the next few lines when you already know what you want.</span></div>
+      <div class="card"><span class="pill o" style="align-self:flex-start">Copilot Chat</span><span>A conversation panel in VS Code. Ask it to explain, refactor or debug; point it at files with <code>#file</code> or the codebase. Can propose edits across files.</span><span class="fb">Best for: understanding code, multi-step changes, debugging.</span></div>
+      <div class="card"><span class="pill a" style="align-self:flex-start">Copilot CLI</span><span>Copilot in the terminal: suggest or explain shell and git commands, or run agent-style tasks against your repo from the command line.</span><span class="fb">Best for: "what's the command to…", git and environment chores.</span></div>
+    </div>
+    <p>Pick the surface for each task:</p>
+    <div class="sort" id="surf"></div>
+
+    <h3>What Copilot cannot reliably infer</h3>
+    <ul>
+      <li><b>The schema of a file it hasn't seen.</b> If <code>store.csv</code> isn't open or described, column names are guesses.</li>
+      <li><b>Business rules.</b> That closed days must be excluded from averages, or that promo effects are associations.</li>
+      <li><b>Which files are off-limits.</b> It doesn't know a test is UAT-locked unless you tell it.</li>
+      <li><b>Your intent.</b> "Clean the data" could mean drop rows, fill blanks, or fix types. It will pick one silently.</li>
+    </ul>
+    <p>That is why you write two files today:</p>
+    <div class="grid2">
+      <div class="card">
+        <span class="k">.github/copilot-instructions.md</span>
+        <span>Standing instructions Copilot reads for every Chat request in this repo: your stack, coding rules, the real schema, locked files.</span>
+        <details><summary>Starter template</summary>
+<pre class="code" id="tplInstr"># Copilot instructions: Rossmann Insight Copilot
+
+## Stack
+Python 3.11, pandas, NumPy, SQLite, pytest, ruff + black (pre-commit).
+
+## Coding rules
+- Type hints on every function. No print(); use the logging module.
+- Raise specific exceptions with a clear message; never a bare `except:`.
+- Every new function gets a pytest test in tests/.
+
+## Data: do not invent schema
+- train.csv columns: Store, DayOfWeek, Date (YYYY-MM-DD), Sales, Customers,
+  Open, Promo, StateHoliday ("0","a","b","c"), SchoolHoliday.
+- store.csv columns: Store, StoreType, Assortment, CompetitionDistance, ...
+- If a column is not listed here, ask. Do not create or rename columns.
+- Closed days (Open == 0) are excluded from per-customer metrics.
+
+## UAT-locked files (never modify)
+- tests/uat/**
+- data/raw/**</pre>
+          <button data-copy="tplInstr">Copy template</button>
+        </details>
+      </div>
+      <div class="card">
+        <span class="k">AI Scope Statement</span>
+        <span>For one task: which files AI may change, which are out of scope, and which are UAT-locked. You check every diff against it.</span>
+        <details><summary>Starter template</summary>
+<pre class="code" id="tplScope">## AI Scope Statement: clean train.csv for analysis
+Task owner: &lt;name&gt;    Date: 26-Nov-2026
+
+May modify:      src/prep/clean_sales.py, tests/test_clean_sales.py
+Out of scope:    src/app/**, src/api/**, requirements.txt
+UAT-locked:      tests/uat/**, data/raw/**
+Rules:           no new columns; no row drops without logging the count
+Review gate:     git diff shows only the files under "May modify"</pre>
+          <button data-copy="tplScope">Copy template</button>
+        </details>
+      </div>
+    </div>
+    <div class="analogy">
+      <span><b>Analogy:</b> <code>copilot-instructions.md</code> is the induction handbook you give every new joiner. The AI Scope Statement is the work order for one job: "fix the kitchen tap, don't touch the wiring."</span>
+      <span class="breaks"><b>Where it breaks:</b> a person who read the handbook remembers it; Copilot follows it only as well as the model follows text, so it can still slip. The files reduce mistakes, they don't prevent them. Your <code>git diff</code> review is the actual guard.</span>
+    </div>
+  </section>
+
+  <!-- ============ PART 5 ============ -->
+  <section class="bench" id="p5">
+    <div class="part">Part 5 · Production-grade Python</div>
+    <h2>From "works on my laptop" to code a client can run</h2>
+    <div class="problem">
+      <b>The problem</b>
+      <span>A notebook script computes sales per customer and looks fine. Three weeks later the nightly job produces a dashboard full of blanks for Sundays, and nobody can say why, because the script printed nothing and raised nothing.</span>
+    </div>
+    <h3>Tiny worked example: three rows, one silent bug</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Store</th><th>Open</th><th>Sales</th><th>Customers</th><th>Sales / Customers</th></tr></thead>
+      <tbody>
+        <tr><td class="num">262</td><td class="num">1</td><td class="num">21,054</td><td class="num">2,904</td><td class="num">7.25</td></tr>
+        <tr><td class="num">5</td><td class="num">1</td><td class="num">4,822</td><td class="num">0</td><td class="hl num">inf</td></tr>
+        <tr><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="hl num">NaN</td></tr>
+      </tbody>
+    </table></div>
+    <p>pandas doesn't crash on division by zero: <code>4822 / 0</code> gives <code>inf</code> and <code>0 / 0</code> gives <code>NaN</code>. The average across stores is now meaningless and nothing told you. Production code makes problems <b>loud, logged and tested</b>. Step through the refactor:</p>
+    <div class="steps" id="pySteps"></div>
+    <pre class="code" id="pyCode"></pre>
+    <div class="panel" id="pyWhy" aria-live="polite"></div>
+
+    <h3>The quality tools in your repo template</h3>
+    <div class="grid3">
+      <div class="card"><span class="k">ruff</span><span>Linter. Flags likely bugs and bad patterns: unused imports, undefined names, bare <code>except</code>.</span></div>
+      <div class="card"><span class="k">black</span><span>Formatter. Rewrites layout to one standard style so reviews are about logic, not spacing.</span></div>
+      <div class="card"><span class="k">pytest</span><span>Runs your tests. CI runs them on every push; green CI is today's gate.</span></div>
+      <div class="card"><span class="k">pre-commit</span><span>Runs ruff and black automatically <i>before</i> each commit is created, so bad code never reaches the repo.</span></div>
+    </div>
+    <div class="analogy">
+      <span><b>Analogy:</b> pre-commit is the security check before boarding. Problems are caught at the gate, not mid-flight in CI or, worse, at the client.</span>
+      <span class="breaks"><b>Where it breaks:</b> security only finds what it is set up to scan for. ruff and black check style and some bug patterns; they can't tell that your sales-per-customer logic is wrong. Only tests with real edge cases (like closed days) catch that.</span>
+    </div>
+    <p class="not"><b>What production-grade does not mean:</b> long or clever code. It means someone else can read it, run it, trust its errors, and change it without fear.</p>
+  </section>
+
+  <!-- ============ LABS ============ -->
+  <section class="bench" id="labs">
+    <div class="eyebrow">Today's labs · tick as you go (saved in this browser only)</div>
+    <h2>Your Day 1 checklist</h2>
+    <div class="todo" id="todo"></div>
+    <div class="stats" id="todoScore"></div>
+    <p class="real"><b>End-of-day checkpoint:</b> repo and CI green · <code>copilot-instructions.md</code> and AI Scope Statement committed. Before every commit today: run <code>git diff</code> and confirm every changed file is on your "May modify" list.</p>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="bench" id="quiz">
+    <div class="eyebrow">Check yourself · 10 questions</div>
+    <h2>Day 1 quiz</h2>
+    <div id="quizBox"></div>
+    <div class="stats" id="quizScore"></div>
+  </section>
+
+  <section class="bench">
+    <div class="eyebrow">Words from today</div>
+    <h2>Glossary</h2>
+    <div class="scroll"><table>
+      <tbody>
+        <tr><th>FDE</th><td>Forward Deployed Engineer: an engineer who works directly with a client to build and ship a solution in their setting.</td></tr>
+        <tr><th>SDLC / ADLC</th><td>Software development life cycle / AI-assisted development life cycle.</td></tr>
+        <tr><th>UAT</th><td>User acceptance testing: the client checks the system and signs off that it behaves as agreed.</td></tr>
+        <tr><th>UAT-locked file</th><td>A file whose behaviour the client has accepted. No one, human or AI, edits it without a new sign-off.</td></tr>
+        <tr><th>Hallucination</th><td>Output that sounds right but isn't grounded in fact, such as an invented column or API.</td></tr>
+        <tr><th>Regression</th><td>Something that worked before a change and doesn't after it.</td></tr>
+        <tr><th>Context</th><td>Everything Copilot can see when it answers: current file, open tabs, instruction files, files you reference.</td></tr>
+        <tr><th>git diff</th><td>Shows exactly which lines changed in which files. Your primary check of an AI change's scope.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="fb">Tomorrow (Fri 27 Nov): Python for data. Load <code>train.csv</code> and <code>store.csv</code>, profile, clean, join and validate them, and record every data-quality decision. Show &amp; Tell: your problem-framing canvas plus a data-quality decision log. Baseline quiz (not scored).</p>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  // ---- sprints ----
+  const SP=[
+    ['Sprint 1','Foundation','Day 1–16 · defense 16 Dec','ANALYZE',"Our teams can't see how stores are really performing. Give them answers from our data and our store documents.",'Store Performance Insight Copilot: data prep, EDA and promotion analysis, semantic search over store documents, grounded prompts, dashboard + chat + API, cost estimate, basic security.','Mentor with a scripted client brief'],
+    ['Sprint 2','Intermediate','Day 17–28 · defense 6 Jan','PREDICT','We need proof and a forward view. Show your sources, handle follow-ups, and tell us what sales to expect next week.','Evidence-Backed Forecasting Solution: RAG with citations, text-to-SQL, a 7-day store forecast that beats a baseline, an evaluation report, Docker.','Senior mentor, unscripted pushback'],
+    ['Sprint 3','Advanced','Day 29–36 · defense 19 Jan','EXPLAIN + RECOMMEND','Now explain why a store is underperforming and recommend what to do, safely, affordably, and with approval for anything that costs money.','Guardrailed multi-agent decision desk with human approval for spending, a 50-prompt red-team, a cost model and a team AI policy.','Senior mentor + Tredence observer'],
+    ['Sprint 4','Capstone','Day 37–40 · defense 25 Jan','DEPLOY',"We're going live. Convince our architect it is secure, observable and supportable.",'Live deployment on GCP Cloud Run with monitoring, rollback, a model card, bias audit and handover pack.','Tredence architect panel']
+  ];
+  let sp=0;
+  function drawSp(){
+    $('sprints').innerHTML=SP.map((s,i)=>`<button class="${i===sp?'on':''}" data-i="${i}"><b>${s[0]}</b><small>${s[3]}</small></button>`).join('');
+    $('sprints').querySelectorAll('button').forEach(b=>b.onclick=()=>{sp=+b.dataset.i;drawSp()});
+    const s=SP[sp];
+    $('sprintPanel').innerHTML=`<span class="eyebrow">${s[0]} · ${s[1]} · ${s[2]}</span><span class="quote">"${s[4]}"</span><span><b>You build:</b> ${s[5]}</span><span class="fb">Defense panel: ${s[6]}</span>`;
+  }
+  drawSp();
+
+  // ---- generic sorter ----
+  function sorter(boxId,scoreId,cats,items){
+    const box=$(boxId); let sc=0,n=0;
+    items.forEach(it=>{
+      const d=document.createElement('div'); d.className='sq';
+      d.innerHTML=`<span>${it[0]}</span>`;
+      const r=document.createElement('div'); r.className='row';
+      const fb=document.createElement('span'); fb.className='fb';
+      cats.forEach((c,ci)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{
+        if(d.dataset.done)return; d.dataset.done=1; n++;
+        if(ci===it[1]){sc++;d.classList.add('right');b.classList.add('on');fb.textContent='Yes. '+it[2]}
+        else{d.classList.add('wrong');fb.textContent=`It's ${cats[it[1]]}. `+it[2]}
+        if(scoreId)$(scoreId).innerHTML=`<span>sorted <b>${sc} / ${n}</b> correctly</span>`;
+      };r.appendChild(b)});
+      d.appendChild(r); d.appendChild(fb); box.appendChild(d);
+    });
+  }
+  sorter('sorter','sortScore',['ANALYZE','PREDICT','EXPLAIN','RECOMMEND'],[
+    ['"Which 10 stores had the biggest sales drop vs last month?"',0,'It describes what already happened, from computed data. Sprint 1.'],
+    ['"What sales should store 262 expect next week?"',1,'A forward view of a number. Sprint 2 forecast.'],
+    ['"Why is store 262 underperforming its region?"',2,'It asks for drivers behind a result. Sprint 3, and the answer must be evidence, not a story.'],
+    ['"Should I run an extra promo at store 262 next week?"',3,'An action that costs money, so Sprint 3 adds human approval before it goes ahead.'],
+    ['"Are promo days associated with higher sales at Type-a stores?"',0,'Still describing the data. Note the word "associated": the data shows it, it doesn\'t prove a cause.']
+  ]);
+
+  // ---- time bar ----
+  const TB={sdlc:[['Write',30,'tb-w'],['Review',5,'tb-r'],['Test',10,'tb-t']],adlc:[['Write',2,'tb-w'],['Review',15,'tb-r'],['Test',12,'tb-t']]};
+  const TN={sdlc:'45 minutes. Writing is the slow part, and because you wrote every line, you already understand it, so review is quick.',
+            adlc:'29 minutes. Generating is almost free, but you didn\'t write these lines, so reading them properly takes three times longer, and you need more tests because you trust the code less. The bottleneck moved from writing to review.'};
+  function drawTb(m){const t=TB[m].reduce((a,x)=>a+x[1],0);
+    $('timebar').innerHTML=TB[m].map(([l,v,c])=>`<div class="${c}" style="flex:0 0 ${v/45*100}%" title="${l}: ${v} min">${v>=5?l+' '+v:''}</div>`).join('');
+    $('tbNote').textContent=TN[m];
+    $('tbToggle').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));}
+  $('tbToggle').querySelectorAll('button').forEach(b=>b.onclick=()=>drawTb(b.dataset.m)); drawTb('sdlc');
+
+  // ---- phases ----
+  const SD=['Requirements','Design','Build','Test','Deploy','Maintain'];
+  const AD=[
+    ['Scope','before',"Decide what AI may touch for this task.",'AI Scope Statement','Not involved yet. This is your call.','Skipping it means any file can change, and you only notice in review (or in UAT).'],
+    ['Context','before','Give Copilot what it needs: the real schema, rules, the relevant files open.','copilot-instructions.md, open files, #file references','Reads what you provide; guesses the rest.','Thin context is the main cause of invented columns and formats.'],
+    ['Generate','during','Write a specific prompt; accept, reject or cycle suggestions.','Prompt (logged in prompt_log.md from Day 6)','Drafts the code: inline, in Chat or in the CLI.','Vague prompts ("clean the data") give confident code that does something you didn\'t ask for.'],
+    ['Review','after','Read every changed line. Check git diff against the scope.','git diff','Can explain its own code, but you decide if it is right.','Regression and scope creep hide in lines you didn\'t ask for.'],
+    ['Verify','after','Run tests, including edge cases and UAT tests (which you never edit).','pytest results, green CI','Can draft tests. You check they test the real rule, not just the code it wrote.','Tests written by the same tool that wrote the code can share its wrong assumption.'],
+    ['Integrate & learn','after','Commit with a clear message; note what went wrong and update the instructions file.','Commit, updated instructions, retro notes','Benefits next time from the instructions you improved.','Lessons that live only in your head are lost when Copilot starts a fresh session.']
+  ];
+  let ph=3;
+  function drawPh(){
+    $('sdlc').innerHTML=SD.map((s,i)=>`<button tabindex="-1" aria-hidden="true" style="cursor:default"><b>${s}</b><small>step ${i+1}</small></button>`).join('');
+    $('adlc').innerHTML=AD.map((a,i)=>`<button class="${i===ph?'on':''}" data-i="${i}"><b>${a[0]}</b><small>${a[1]} code</small></button>`).join('');
+    $('adlc').querySelectorAll('button').forEach(b=>b.onclick=()=>{ph=+b.dataset.i;drawPh()});
+    const a=AD[ph];
+    $('phasePanel').innerHTML=`<span class="eyebrow">ADLC phase ${ph+1} · ${a[0]}</span><span><b>You do:</b> ${a[2]}</span><span><b>Artefact:</b> ${a[3]}</span><span><b>Copilot's role:</b> ${a[4]}</span><span class="fb"><b>Risk if skipped:</b> ${a[5]}</span>`;
+  }
+  drawPh();
+
+  // ---- diff review ----
+  // [file, type, text, bad?, explanation]
+  const DF=[
+    ['f','src/prep/clean_sales.py'],
+    ['c',' import pandas as pd'],
+    ['c',' '],
+    ['c',' def clean_sales(df: pd.DataFrame) -> pd.DataFrame:'],
+    ['a','+    df = df.copy()'],
+    ['a','+    df["Date"] = pd.to_datetime(df["Date"], format="%d/%m/%Y")',1,'Hallucinated format. Rossmann dates are YYYY-MM-DD (2015-07-27). This line raises an error, or with a lenient parser silently swaps day and month.'],
+    ['a','+    df["StateHoliday"] = df["StateHoliday"].astype(str)'],
+    ['a','+    df = df.dropna()',1,'Silent row drop. dropna() removes every row with any blank. After joining store.csv, rows with no CompetitionDistance vanish with no log and no count.'],
+    ['a','+    df["AvgTicket"] = df["Sales"] / df["Customers"]'],
+    ['a','+    df["StoreName"] = df["Store"].map(STORE_NAMES)',1,'Invented schema. There is no store name anywhere in the data and STORE_NAMES is not defined. Classic hallucination.'],
+    ['c','     return df'],
+    ['f','tests/uat/test_sales_totals.py'],
+    ['c',' def test_july_total():'],
+    ['d','-    assert total_sales("2015-07") == 7_342_118_022'],
+    ['a','+    assert total_sales("2015-07") == 7_288_910_457',1,'UAT-locked file. Copilot "fixed" the client-accepted test so it passes with the new row drops. That hides a regression and voids the sign-off. Reject the whole file.']
+  ];
+  let picked=new Set();
+  function drawDiff(checked){
+    $('diff').innerHTML=DF.map((d,i)=>{
+      if(d[0]==='f')return `<div class="file">${esc(d[1])}</div>`;
+      if(d[0]==='c')return `<span class="dl ctx">${esc(d[1])}</span>`;
+      let cls='dl '+(d[0]==='a'?'add':'del');
+      if(checked){ if(d[3]&&picked.has(i))cls+=' hit'; else if(d[3])cls+=' miss'; else if(picked.has(i))cls+=' flag'; }
+      else if(picked.has(i))cls+=' flag';
+      return `<button class="${cls}" data-i="${i}" aria-pressed="${picked.has(i)}">${esc(d[1])}</button>`;
+    }).join('');
+    $('diff').querySelectorAll('button.dl').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;picked.has(i)?picked.delete(i):picked.add(i);drawDiff(false);$('diffScore').textContent=`${picked.size} line(s) flagged`;$('diffExplain').innerHTML=''});
+  }
+  $('diffCheck').onclick=()=>{
+    drawDiff(true);
+    const bad=DF.map((d,i)=>d[3]?i:-1).filter(i=>i>=0);
+    const hit=bad.filter(i=>picked.has(i)).length, extra=[...picked].filter(i=>!DF[i][3]).length;
+    $('diffScore').textContent=`Found ${hit} of ${bad.length}${extra?` · ${extra} acceptable line(s) also flagged`:''}`;
+    $('diffExplain').innerHTML=bad.map(i=>`<span>${picked.has(i)?'✓':'✗ missed:'} <code>${esc(DF[i][1].slice(1).trim().slice(0,46))}</code> ${DF[i][4]}</span>`).join('')+
+      `<span>Also worth a look: <code>AvgTicket</code> divides by Customers, which is 0 on closed days (Part 5). Acceptable for now if closed days are filtered first, but you should notice it.</span>`;
+  };
+  $('diffReset').onclick=()=>{picked.clear();drawDiff(false);$('diffScore').textContent='';$('diffExplain').innerHTML=''};
+  drawDiff(false);
+
+  // ---- context ----
+  const CX=[['file','The current file (clean_sales.py) and your cursor',1],['tabs','Other open tabs: data dictionary, store.csv sample',1],['instr','.github/copilot-instructions.md (schema + rules)',1],['ref','You referenced #file:tests/test_clean_sales.py in Chat',1]];
+  const on={file:true,tabs:false,instr:false,ref:false};
+  $('ctxBoxes').innerHTML=CX.map(([k,l])=>`<label class="chk" for="cx_${k}"><input type="checkbox" id="cx_${k}" ${on[k]?'checked':''}> <span>${l}</span></label>`).join('')+
+    `<div class="chk" style="color:var(--muted)"><span>✗</span><span>Never in view: the client's head. Business intent, which numbers were signed off, what "clean" means to them.</span></div>`;
+  CX.forEach(([k])=>$('cx_'+k).onchange=e=>{on[k]=e.target.checked;drawCx()});
+  function drawCx(){
+    const s=(on.tabs?1:0)+(on.instr?2:0)+(on.ref?1:0);
+    let code,note,label;
+    if(!on.file){code='# (no suggestion: Copilot has no editor\n#  context to complete from)';note='With nothing open, inline suggestions have nothing to work with.';label='no context'}
+    else if(s===0){code='def sales_per_customer(df):\n    return df["revenue"] / df["num_customers"]';note='Pure guess. Column names are made up and closed days are ignored. It looks perfectly reasonable.';label='guessing'}
+    else if(!on.instr){code='def sales_per_customer(df):\n    return df["Sales"] / df["Customers"]';note='Real column names now (seen in the open tab or test), but no type hints and no rule about closed days: inf and NaN creep in.';label='partial'}
+    else if(!(on.tabs||on.ref)){code='def sales_per_customer(df: pd.DataFrame) -> pd.Series:\n    open_days = df[df["Open"] == 1]\n    return open_days["Sales"] / open_days["Customers"]';note='The instructions file supplies the schema and the closed-days rule. Better. Still no handling for an open day with 0 customers.';label='good'}
+    else{code='def sales_per_customer(df: pd.DataFrame) -> pd.Series:\n    """Sales per customer on open days with customers."""\n    open_days = df[(df["Open"] == 1) & (df["Customers"] > 0)]\n    return open_days["Sales"] / open_days["Customers"]';note='Schema, rule and an existing test with the zero-customer edge case: the suggestion matches what you would write. You still review it.';label='well grounded'}
+    $('ctxCode').textContent=code; $('ctxNote').textContent=note; $('ctxLabel').textContent=label;
+    $('ctxMeter').style.width=(on.file?25+s*18.75:0)+'%';
+  }
+  drawCx();
+
+  sorter('surf',null,['Inline','Chat','CLI'],[
+    ['You typed "def load_store_csv(path: str) -> pd.DataFrame:" and want the body.',0,'You know exactly what you want next; ghost text is fastest.'],
+    ['A teammate\'s 80-line function fails on one store and you don\'t understand it.',1,'Explain and debug need a conversation and the file as context.'],
+    ['You forgot the git command to undo your last local commit but keep the changes.',2,'Terminal question, terminal answer. (It\'s git reset --soft HEAD~1; check before you run it.)'],
+    ['Rename a function and update every call across five files.',1,'A multi-file change that you review as one diff. Check git diff shows only those five files.']
+  ]);
+
+  // copy buttons
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+    const el=$(b.dataset.copy), t=el.textContent;
+    const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy template',1500)};
+    const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C'};
+    try{navigator.clipboard.writeText(t).then(ok,fallback)}catch(e){fallback()}
+  });
+
+  // ---- python stepper ----
+  const PY=[
+    ['Legacy script',
+`<span class="c"># prep.py</span>
+import pandas as pd
+df = pd.read_csv("train.csv")
+df["spc"] = df["Sales"] / df["Customers"]
+print(df["spc"].mean())`,
+'Works on the author\'s laptop. Hard-coded path, no function to test, divides by zero silently, and print() output disappears in a scheduled job.','—'],
+    ['1 · Function + type hints',
+`<span class="n">def sales_per_customer(df: pd.DataFrame) -> pd.Series:</span>
+    return df["Sales"] / df["Customers"]
+
+<span class="n">def load_sales(path: str) -> pd.DataFrame:</span>
+    return pd.read_csv(path, dtype={"StateHoliday": str})`,
+'Why: a named function can be imported, reused and tested. Type hints tell readers (and Copilot) what goes in and out, and let tools catch mismatches before running.','Doesn\'t fix the zero-customer bug. Type hints are not checked at run time.'],
+    ['2 · Handle the edge case',
+`def sales_per_customer(df: pd.DataFrame) -> pd.Series:
+    <span class="n">valid = df[(df["Open"] == 1) & (df["Customers"] > 0)]</span>
+    return valid["Sales"] / valid["Customers"]`,
+'Why: the business rule (closed days don\'t count) is now in code, visibly. No more inf or NaN from rows that should never have been divided.','Doesn\'t tell anyone how many rows were excluded. If it\'s 40% of the data, you want to know.'],
+    ['3 · Logging',
+`<span class="n">import logging
+logger = logging.getLogger(__name__)</span>
+
+def sales_per_customer(df: pd.DataFrame) -> pd.Series:
+    valid = df[(df["Open"] == 1) & (df["Customers"] > 0)]
+    <span class="n">logger.info("sales_per_customer: kept %d of %d rows", len(valid), len(df))</span>
+    return valid["Sales"] / valid["Customers"]`,
+'Why: logs have a level (DEBUG, INFO, WARNING, ERROR), a timestamp and a source, and they go wherever the job sends them. At 2 a.m. the log is the only witness.','Logging records what happened; it doesn\'t stop bad input.'],
+    ['4 · Exceptions',
+`<span class="n">REQUIRED = {"Sales", "Customers", "Open"}
+
+class SchemaError(ValueError):
+    """Input data is missing required columns."""</span>
+
+def sales_per_customer(df: pd.DataFrame) -> pd.Series:
+    <span class="n">missing = REQUIRED - set(df.columns)
+    if missing:
+        raise SchemaError(f"missing columns: {sorted(missing)}")</span>
+    valid = df[(df["Open"] == 1) & (df["Customers"] > 0)]
+    logger.info("sales_per_customer: kept %d of %d rows", len(valid), len(df))
+    return valid["Sales"] / valid["Customers"]`,
+'Why: fail early, with a specific exception and a clear message. If Copilot elsewhere invents a "Revenue" column, this tells you exactly what is wrong instead of a KeyError three functions later. A small custom exception class is a first, useful bit of OOP.','Never wrap this in a bare "except: pass". Catching an error only makes sense where you can actually do something about it.'],
+    ['5 · OOP: a reusable cleaner',
+`<span class="n">from dataclasses import dataclass
+
+@dataclass
+class SalesCleaner:
+    min_customers: int = 1
+
+    def per_customer(self, df: pd.DataFrame) -> pd.Series:</span>
+        _check_schema(df)
+        valid = df[(df["Open"] == 1) & (df["Customers"] >= self.min_customers)]
+        logger.info("kept %d of %d rows", len(valid), len(df))
+        return valid["Sales"] / valid["Customers"]`,
+'Why: a class bundles settings (min_customers) with the behaviour that uses them, so the API, dashboard and tests all create the same cleaner the same way.','Don\'t make classes for their own sake. A plain function is fine until you have shared settings or state.'],
+    ['6 · Test it',
+`<span class="c"># tests/test_clean_sales.py</span>
+<span class="n">def test_excludes_closed_and_zero_customer_days():
+    df = pd.DataFrame({"Store": [262, 5, 1], "Open": [1, 1, 0],
+                       "Sales": [21054, 4822, 0], "Customers": [2904, 0, 0]})
+    out = SalesCleaner().per_customer(df)
+    assert len(out) == 1
+    assert round(out.iloc[0], 2) == 7.25
+
+def test_missing_column_raises():
+    with pytest.raises(SchemaError):
+        SalesCleaner().per_customer(pd.DataFrame({"Sales": [1]}))</span>`,
+'Why: the three rows from the worked example become a permanent guard. If anyone (or Copilot) later "simplifies" the filter, CI goes red before it reaches the client.','Tests only prove the cases you wrote. Pick cases from the real data\'s awkward corners.']
+  ];
+  let ps=0;
+  function drawPy(){
+    $('pySteps').innerHTML=PY.map((p,i)=>`<button class="${i===ps?'on':''}" data-i="${i}">${p[0]}</button>`).join('');
+    $('pySteps').querySelectorAll('button').forEach(b=>b.onclick=()=>{ps=+b.dataset.i;drawPy()});
+    $('pyCode').innerHTML=PY[ps][1];
+    $('pyWhy').innerHTML=`<span>${PY[ps][2]}</span>${PY[ps][3]!=='—'?`<span class="fb"><b>What this step does not do:</b> ${PY[ps][3]}</span>`:''}`;
+  }
+  drawPy();
+
+  // ---- todo ----
+  const TD=[
+    ['Gate','Confirm Gate items: repo cloned, CI badge green, Copilot inline + Chat working, OpenRouter/Ollama call done'],
+    ['Guided','Create the project repo from the template; check the folder layout and .gitignore (data/raw ignored)'],
+    ['Guided','Install pre-commit with ruff and black; make a commit and watch the hooks run'],
+    ['Guided','Run pytest locally; push and see CI go green'],
+    ['Guided','Write .github/copilot-instructions.md: stack, coding rules, real schema, UAT-locked files, "do not invent schema"'],
+    ['Guided','Ask Copilot the same question with and without the instructions file; note the differences'],
+    ['Challenge','Write the AI Scope Statement for a Rossmann data task (may modify / out of scope / UAT-locked)'],
+    ['Challenge','Refactor the legacy Rossmann prep script to production standard with Copilot; review every line with git diff'],
+    ['Challenge','Review the two sample Copilot requests; write down where each scope is unsafe and why'],
+    ['Team','Draft the problem-framing canvas: users, questions, success metric'],
+    ['Checkpoint','Commit copilot-instructions.md and the AI Scope Statement; CI green']
+  ];
+  let st={}; try{st=JSON.parse(localStorage.getItem('d1todo')||'{}')}catch(e){st={}}
+  function drawTodo(){
+    $('todo').innerHTML=TD.map((t,i)=>`<label for="td${i}"><input type="checkbox" id="td${i}" ${st[i]?'checked':''}><span><span class="who">${t[0]}</span><br>${t[1]}</span></label>`).join('');
+    TD.forEach((t,i)=>$('td'+i).onchange=e=>{st[i]=e.target.checked;try{localStorage.setItem('d1todo',JSON.stringify(st))}catch(err){};score()});
+    score();
+  }
+  function score(){const d=TD.filter((t,i)=>st[i]).length;$('todoScore').innerHTML=`<span>done <b>${d} / ${TD.length}</b></span>`}
+  drawTodo();
+
+  // ---- quiz ----
+  const Q=[
+    {t:'Kickoff',q:'What happens in the DISCOVER step of a Sprint?',o:['Choosing the LLM and vector database','Understanding the client brief: users, questions, success metric','Deploying to the cloud','Writing unit tests'],a:1,e:'Discover is about the problem and the people. Tools come later.'},
+    {t:'Rossmann brief',q:'Promo days at store 262 show 27% higher sales. What may your team state to the client?',o:['Promotions cause a 27% lift','Promo days are associated with 27% higher sales in this period','Promotions don\'t matter','Run promos every day'],a:1,e:'Associations, not causes. Other factors differ between those days. It\'s a Sprint 1 non-negotiable.'},
+    {t:'ADLC vs SDLC',q:'Compared with a traditional SDLC, where does most of the engineer\'s time go in an ADLC?',o:['Typing code','Reviewing and verifying generated code','Choosing variable names','Waiting for CI'],a:1,e:'Generation is nearly free; the bottleneck moves to review and verification.'},
+    {t:'Accountability',q:'Copilot wrote a function with a wrong date format, and you committed it. Who owns the bug?',o:['GitHub','The model vendor','You, the engineer who committed it','Nobody, it was AI-generated'],a:2,e:'Copilot assists; the engineer owns correctness.'},
+    {t:'AI risks',q:'Copilot edited tests/uat/test_sales_totals.py so the test passes again. Which risk is this?',o:['Hallucination only','UAT impact: it changed client-accepted behaviour','A formatting issue','No risk, tests pass'],a:1,e:'UAT-locked files are never edited by AI. Changing them voids sign-off and hides regressions.'},
+    {t:'AI risks',q:'You asked Copilot to fix one function and it also "tidied" two others. Old reports now show different totals. This is…',o:['Regression','Tokenization','Fine-tuning','Hallucination'],a:0,e:'Something that worked before now doesn\'t. git diff against your scope catches it.'},
+    {t:'Copilot surfaces',q:'You need to understand a confusing 80-line function a teammate wrote. Best Copilot surface?',o:['Inline suggestions','Copilot Chat with the file as context','Copilot CLI','None, Copilot can\'t read code'],a:1,e:'Explaining and debugging are conversations with the file in context.'},
+    {t:'Context',q:'Copilot keeps suggesting a "revenue" column. What is the best fix?',o:['Rename your Sales column to revenue','Put the real schema and "do not invent schema" in copilot-instructions.md, and open the data dictionary','Turn Copilot off','Accept and fix later'],a:1,e:'Give it the context it was guessing. Never change your data to match a hallucination.'},
+    {t:'Production Python',q:'pandas computes 0 / 0 for closed days. What do you get?',o:['A ZeroDivisionError','0','NaN, silently','The previous row\'s value'],a:2,e:'pandas returns NaN (and inf for x / 0) without raising. That\'s why you filter and test edge cases.'},
+    {t:'Code quality',q:'ruff, black and pytest all pass. What does that prove?',o:['The business logic is correct','Style and known bug patterns are clean and the tests you wrote pass','The code is UAT-approved','Copilot\'s output was accurate'],a:1,e:'Tools check what they are configured for. Correct logic needs good tests and your review.'}
+  ];
+  const box=$('quizBox'); let qs=0,qa=0;
+  Q.forEach((it,qx)=>{
+    const d=document.createElement('div'); d.className='q';
+    d.innerHTML=`<span class="tag" style="align-self:flex-start">Day 1 · ${it.t}</span><b>${qx+1}. ${it.q}</b>`;
+    const fb=document.createElement('div'); fb.className='fb';
+    it.o.forEach((o,oi)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;
+      b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;qa++;
+        if(oi===it.a){b.classList.add('right');qs++;fb.textContent='Correct. '+it.e}
+        else{b.classList.add('wrong');d.querySelectorAll('.opt')[it.a].classList.add('right');fb.textContent='Not quite. '+it.e}
+        $('quizScore').innerHTML=`<span>score <b>${qs} / ${qa}</b></span>${qa===Q.length?'<span>Done. Note any question you missed and ask about it in the lab.</span>':''}`};
+      d.appendChild(b)});
+    d.appendChild(fb); box.appendChild(d);
+  });
+})();
+</script>

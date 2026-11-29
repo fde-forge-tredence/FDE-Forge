@@ -1,0 +1,451 @@
+<title>FDE Forge Day 1 Afternoon</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lab-notebook column on graph paper, same family as the Day 3–5 lessons, so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+</style>
+
+<style>
+.block{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start}
+.block .time{font-family:var(--mono);font-size:.8rem;color:var(--cl);border-top:2px solid var(--cl);padding-top:6px}
+@media (max-width:620px){.block{grid-template-columns:1fr}}
+.run{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;font-size:.92rem}
+.run span:nth-child(3n+1){font-family:var(--mono);color:var(--muted)} .run span:nth-child(3n){font-family:var(--mono);color:var(--muted);text-align:right}
+.card.drawn{border-color:var(--am);background:var(--ams)}
+.verdict{font-family:var(--mono);font-size:.88rem;padding:10px 12px;border-radius:4px;background:var(--bg);border:1px dashed var(--line)}
+</style>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <div class="eyebrow">FDE Forge GenAI · Sprint 1 Foundation · Day 1 afternoon · Thu 26 Nov 2026</div>
+    <h1>Day 1 afternoon: make the rules real</h1>
+    <p>This morning you heard the rules: Copilot assists, the engineer owns correctness; give it context; scope every change; make errors loud and tested. This afternoon you use them, in six blocks, and each one ends with something you show the room.</p>
+    <div class="run" aria-label="Afternoon run sheet">
+      <span>A</span><span>Fresher assessment (if not yet done)</span><span>15 min</span>
+      <span>B</span><span>Prompt duel: same task, three levels of context</span><span>40 min</span>
+      <span>C</span><span>Bug hunt: test first, then fix with Copilot</span><span>50 min</span>
+      <span>·</span><span>Break</span><span>15 min</span>
+      <span>D</span><span>Scope court: safe, unsafe or rewrite?</span><span>30 min</span>
+      <span>E</span><span>Accountability debate: three incidents</span><span>30 min</span>
+      <span>F</span><span>Canvas pitch with client pushback</span><span>45 min</span>
+      <span>G</span><span>Exit ticket</span><span>10 min</span>
+    </div>
+    <p class="fb">About 3 hrs 45 min. If time runs short, shorten E to one incident. Nothing here uses tomorrow's data-prep content: all data is the small sample tables on this page.</p>
+  </header>
+
+  <!-- A -->
+  <section class="bench block" id="a">
+    <div class="time">A · 15 min</div>
+    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+      <h2>Fresher assessment</h2>
+      <p>If you haven't taken it this morning: the 15-minute "starting point" check. It isn't scored. It tells your trainer where to slow down over the next two weeks.</p>
+      <p><a href="https://claude.ai/artifact/956afkvPnGdJdqx3L1QAZP">Open the fresher assessment</a>. When you submit, copy your result code (it starts with <code>FDE1:</code>) and paste it where your trainer says.</p>
+      <p class="fb">Already done? Skip to B.</p>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="bench block" id="b">
+    <div class="time">B · 40 min<br>pairs</div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <h2>Prompt duel: same task, three levels of context</h2>
+      <div class="problem"><b>The question you'll answer</b><span>How much does Copilot's output change when the words stay the same but the context changes? Measure it yourself instead of taking this morning's word for it.</span></div>
+      <h3>Setup (5 min)</h3>
+      <ol>
+        <li>In your repo, create <code>scratch/duel/sample.csv</code> with the rows below (copy button).</li>
+        <li>Create an empty <code>scratch/duel/metrics.py</code>.</li>
+        <li><b>Temporarily rename</b> <code>.github/copilot-instructions.md</code> to <code>copilot-instructions.md.off</code> so Round 1 runs without it.</li>
+      </ol>
+<pre class="code" id="csv">Store,Date,DayOfWeek,Open,Promo,StateHoliday,Sales,Customers
+1,2015-07-27,1,1,1,0,6000,600
+1,2015-07-28,2,1,0,0,4000,500
+1,2015-07-26,7,0,0,0,0,0
+2,2015-07-27,1,1,1,0,9000,900
+2,2015-07-28,2,1,0,0,6000,600
+2,2015-07-26,7,0,0,0,0,0
+3,2015-07-27,1,1,1,a,3000,0
+3,2015-07-28,2,1,0,0,2000,250</pre>
+      <button data-copy="csv" style="align-self:flex-start">Copy sample.csv</button>
+      <p class="fb">Store 3 on 27 July is deliberately broken: open, 3,000 in sales, 0 customers. Real data has rows like this.</p>
+      <h3>Three rounds, same request each time (25 min)</h3>
+      <p>The request: <code>Write a function that returns the average sales per customer for each store.</code></p>
+      <div class="grid3">
+        <div class="card"><span class="k">Round 1 · bare</span><span>Only <code>metrics.py</code> open (empty). Instructions file off. Paste the request into Copilot Chat.</span></div>
+        <div class="card"><span class="k">Round 2 · file context</span><span>Open <code>sample.csv</code> in a tab and add <code>#file:scratch/duel/sample.csv</code> to the same request.</span></div>
+        <div class="card"><span class="k">Round 3 · instructions</span><span>Rename the instructions file back. Add one line to it: "Exclude closed days and days with 0 customers from per-customer metrics." Ask again.</span></div>
+      </div>
+      <p>After each round, record in a table (copy this into <code>scratch/duel/results.md</code>):</p>
+<pre class="code" id="tbl">| Round | Column names correct? | Closed days handled? | 0-customer row handled? | Type hints? | Would you commit it? Why? |
+|-------|-----------------------|----------------------|-------------------------|-------------|---------------------------|
+| 1     |                       |                      |                         |             |                           |
+| 2     |                       |                      |                         |             |                           |
+| 3     |                       |                      |                         |             |                           |</pre>
+      <button data-copy="tbl" style="align-self:flex-start">Copy results table</button>
+      <h3>Check your answer by hand</h3>
+      <p>Run each round's function on <code>sample.csv</code>. The correct answer, excluding closed and 0-customer rows:</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Store</th><th>Rows kept</th><th>Sales / Customers per row</th><th>Average</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>27 Jul, 28 Jul</td><td class="num">10.00, 8.00</td><td class="num">9.00</td></tr>
+          <tr><td class="num">2</td><td>27 Jul, 28 Jul</td><td class="num">10.00, 10.00</td><td class="num">10.00</td></tr>
+          <tr><td class="num">3</td><td>28 Jul only</td><td class="num">8.00</td><td class="num">8.00</td></tr>
+        </tbody>
+      </table></div>
+      <p class="fb">A function that doesn't filter gives <code>inf</code> for store 3 (3000 / 0), and quietly skips the closed days as NaN. That's two problems, and only one of them is visible.</p>
+      <h3>Share (10 min)</h3>
+      <p>Two pairs read out their table. The trainer collects one row on the board: <i>how many rounds did it take before you'd commit it?</i></p>
+      <details><summary>Trainer notes</summary>
+        <p>Expect Round 1 to invent names (<code>revenue</code>, <code>customers</code> in lower case) or to assume a different shape. Round 2 usually gets names right but ignores the business rule. Round 3 usually adds the filter. Point out that the "average of ratios" (9.00 for store 1) differs from the "ratio of totals" (10,000 / 1,100 = 9.09). Neither is wrong, but the client must say which they mean, and Copilot will never ask. That is a Discover question.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="bench block" id="c">
+    <div class="time">C · 50 min<br>pairs</div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <h2>Bug hunt: test first, then fix with Copilot</h2>
+      <div class="problem"><b>The situation</b><span>An analyst left this module behind. The client's area managers already use its numbers. It has <b>five bugs</b>. Your job is to prove each one with a failing test <i>before</i> you fix anything, then fix it with Copilot and review every line with <code>git diff</code>.</span></div>
+<pre class="code" id="legacy"># src/legacy/store_metrics.py
+import pandas as pd
+
+
+def load(path):
+    df = pd.read_csv(path)
+    return df
+
+
+def avg_ticket(df):
+    return (df["Sales"] / df["Customers"]).mean()
+
+
+def promo_lift(df):
+    promo = df[df.Promo == 1].Sales.mean()
+    nopromo = df[df.Promo == 0].Sales.mean()
+    return (promo - nopromo) / promo * 100
+
+
+def top_stores(df, n=3):
+    return df.groupby("Store").Sales.mean().sort_values()[:n]
+
+
+if __name__ == "__main__":
+    try:
+        df = load("train.csv")
+        print(avg_ticket(df), promo_lift(df), top_stores(df))
+    except:
+        pass</pre>
+      <button data-copy="legacy" style="align-self:flex-start">Copy legacy module</button>
+      <h3>Rules</h3>
+      <ul>
+        <li>AI Scope Statement for this task: <b>may modify</b> <code>src/legacy/store_metrics.py</code> and <code>tests/test_store_metrics.py</code>. Nothing else.</li>
+        <li>Write each test first and watch it <b>fail</b> on the legacy code. A test you never saw fail proves nothing.</li>
+        <li>Then fix with Copilot Chat, one bug per request. Before each commit, <code>git diff</code> must show only the two allowed files.</li>
+        <li>The business rule: per-customer and promo metrics use only <b>open days with at least 1 customer</b>. "Lift" means percent above the <b>non-promo</b> baseline.</li>
+      </ul>
+      <h3>Test fixture to start from</h3>
+<pre class="code" id="fixture"># tests/test_store_metrics.py
+import pandas as pd
+import pytest
+
+from src.legacy.store_metrics import avg_ticket, promo_lift, top_stores
+
+
+@pytest.fixture
+def df() -> pd.DataFrame:
+    return pd.DataFrame({
+        "Store":     [1, 1, 1, 2, 2, 2, 3, 3],
+        "Open":      [1, 1, 0, 1, 1, 0, 1, 1],
+        "Promo":     [1, 0, 0, 1, 0, 0, 1, 0],
+        "Sales":     [6000, 4000, 0, 9000, 6000, 0, 3000, 2000],
+        "Customers": [600, 500, 0, 900, 600, 0, 0, 250],
+    })
+
+
+def test_avg_ticket_is_finite(df):
+    ...  # your assertion here</pre>
+      <button data-copy="fixture" style="align-self:flex-start">Copy test fixture</button>
+      <p>Same 8 rows as the Prompt duel. Here are the right answers, so you can write the assertions:</p>
+      <div class="grid3">
+        <div class="card"><span class="k">avg_ticket(df)</span><span class="num">9.2</span><span class="fb">Mean of 10, 8, 10, 10, 8. Legacy returns <code>inf</code>.</span></div>
+        <div class="card"><span class="k">promo_lift(df)</span><span class="num">87.5 %</span><span class="fb">Promo mean 7,500 vs non-promo 4,000. Legacy returns 60.0.</span></div>
+        <div class="card"><span class="k">top_stores(df, 3)</span><span class="num">[2, 1, 3]</span><span class="fb">Means 7,500 / 5,000 / 2,000. Legacy returns [3, 1, 2].</span></div>
+      </div>
+      <h3>Find all five</h3>
+      <p>Click a bug once your pair has a failing test for it.</p>
+      <div class="sort" id="bugs"></div>
+      <div class="stats" id="bugScore"></div>
+      <details><summary>Stretch (if you finish early)</summary>
+        <ul>
+          <li>Add type hints, a <code>SchemaError</code> for missing columns, and <code>logging</code> of how many rows each function kept.</li>
+          <li>Ask Copilot Chat to "write more tests for store_metrics.py". Which of its tests would have caught the bugs, and which only test what the code already does?</li>
+        </ul>
+      </details>
+      <details><summary>Trainer notes</summary>
+        <p>Teaching point on promo_lift: the legacy result (60.0) comes from two bugs that partly cancel. Closed days drag the non-promo mean down to 2,400, and the wrong denominator shrinks the lift. Fix only one and the number moves the wrong way. That's why each bug needs its own test. Ask: "the area managers have been reading 60% for months. What do you tell the client?" (Answer: disclose it, show the corrected figure and what changed. Fixing it silently is worse.)</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- D -->
+  <section class="bench block" id="d">
+    <div class="time">D · 30 min<br>teams</div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <h2>Scope court: safe, unsafe or rewrite?</h2>
+      <div class="problem"><b>The question</b><span>Six real-sounding requests a teammate typed into Copilot this week. For each: is it safe to run as written? Your team's AI Scope Statement says: <b>may modify</b> <code>src/prep/**</code> and <code>tests/test_prep*.py</code>; <b>UAT-locked</b> <code>tests/uat/**</code>, <code>data/raw/**</code>.</span></div>
+      <p>Teams decide (10 min), then the trainer calls each one and a team defends its answer. For every "rewrite", write the safer version on the board.</p>
+      <div class="sort" id="court"></div>
+      <div class="stats" id="courtScore"></div>
+    </div>
+  </section>
+
+  <!-- E -->
+  <section class="bench block" id="e">
+    <div class="time">E · 30 min<br>whole room</div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <h2>Accountability debate: three incidents</h2>
+      <p>Three short incident reports, written to resemble what happens on real projects. Split the room: one side argues <b>"the tool failed"</b>, the other <b>"the engineer failed"</b>. 3 minutes per side, then the room writes the <b>one control</b> that would have stopped it.</p>
+      <div class="row" id="incTabs"></div>
+      <div class="panel" id="incPanel" aria-live="polite"></div>
+      <div class="analogy">
+        <span><b>Analogy:</b> a spell-checker that "fixes" a client's name in a contract. The software made the change, but the person who signed and sent it answers to the client.</span>
+        <span class="breaks"><b>Where it breaks:</b> a spell-checker changes one word you can see. Copilot can change logic across files in ways that look correct, so the review has to be deeper than proofreading.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- F -->
+  <section class="bench block" id="f">
+    <div class="time">F · 45 min<br>teams</div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <h2>Canvas pitch with client pushback</h2>
+      <p>Your team's problem-framing canvas (users, questions, success metric) meets the client. Each team's Client-Comms Lead pitches it in <b>2 minutes</b>. Then the trainer, playing the Rossmann head of retail operations, draws a pushback card, and the team has 1 minute to answer.</p>
+      <ul>
+        <li>Prep: 15 min to tighten the canvas. Every success metric needs a number and a way to measure it.</li>
+        <li>Pitches: 6 teams × 5 min (2 pitch + 1 pushback + 2 feedback).</li>
+      </ul>
+      <div class="row"><button id="draw">Draw a pushback card</button><span class="fb" id="drawLeft"></span></div>
+      <div class="card" id="pushCard" style="min-height:90px"><span class="k">Pushback</span><span class="fb">Press the button to draw.</span></div>
+      <h3>What a good answer does</h3>
+      <ul>
+        <li>Repeats the concern in the client's words before answering.</li>
+        <li>Names what you'll do in Sprint 1 and what waits for a later Sprint.</li>
+        <li>Never promises a number you haven't computed.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- G -->
+  <section class="bench block" id="g">
+    <div class="time">G · 10 min<br>solo</div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <h2>Exit ticket</h2>
+      <p>Write the answers in your own words in <code>notes/day1-exit.md</code> and commit it (run <code>git diff</code> first, out of habit).</p>
+      <ol>
+        <li>One thing Copilot got wrong today, and how you caught it.</li>
+        <li>In one sentence, the difference between <code>copilot-instructions.md</code> and an AI Scope Statement.</li>
+        <li>One question you'd ask the Rossmann client tomorrow that today's data can't answer.</li>
+      </ol>
+      <p class="real"><b>Checkpoint reminder:</b> repo and CI green · <code>copilot-instructions.md</code> and AI Scope Statement committed. Today's bug-hunt fixes and tests count as your Day 1 lab commit.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  document.querySelectorAll('[data-copy]').forEach(b=>{const lab=b.textContent;b.onclick=()=>{
+    const el=$(b.dataset.copy), t=el.textContent;
+    const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent=lab,1500)};
+    const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C'};
+    try{navigator.clipboard.writeText(t).then(ok,fallback)}catch(e){fallback()}
+  }});
+
+  // bugs: reveal list
+  const BUGS=[
+    ['avg_ticket divides by 0 customers','An open day with 0 customers gives inf, and the mean becomes inf. Closed days give NaN, which .mean() skips without telling you. Test: assert avg_ticket(df) == pytest.approx(9.2).'],
+    ['promo_lift counts closed days','Closed days (Sales 0) are non-promo, so they drag the baseline down and inflate the lift. Filter to open days with customers first.'],
+    ['promo_lift uses the wrong baseline','Lift is (promo − baseline) / baseline. Legacy divides by the promo mean. Test: assert promo_lift(df) == pytest.approx(87.5).'],
+    ['top_stores returns the bottom stores','sort_values() is ascending by default, so [:n] gives the worst stores. Use sort_values(ascending=False).head(n). Test: assert list(top_stores(df).index) == [2, 1, 3].'],
+    ['A bare except hides every failure','except: pass swallows a missing file, a missing column, even a typo, and the job "succeeds" with no output. Remove it or catch a specific error and log it. Use logging, not print.']
+  ];
+  let bf=0;
+  BUGS.forEach((b,i)=>{const d=document.createElement('div');d.className='sq';
+    d.innerHTML=`<div class="row" style="justify-content:space-between"><span><b>Bug ${i+1}</b> <span class="fb">(hidden until you click)</span></span><button>We have a failing test</button></div><span class="fb" hidden></span>`;
+    const btn=d.querySelector('button'), fb=d.querySelector('span.fb[hidden]'), title=d.querySelector('.row span');
+    btn.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;bf++;d.classList.add('right');title.innerHTML=`<b>Bug ${i+1}: ${b[0]}</b>`;fb.hidden=false;fb.textContent=b[1];btn.textContent='Revealed';$('bugScore').innerHTML=`<span>revealed <b>${bf} / 5</b></span>`};
+    $('bugs').appendChild(d)});
+
+  function sorter(boxId,scoreId,cats,items){
+    const box=$(boxId); let sc=0,n=0;
+    items.forEach(it=>{
+      const d=document.createElement('div'); d.className='sq';
+      d.innerHTML=`<span>${it[0]}</span>`;
+      const r=document.createElement('div'); r.className='row';
+      const fb=document.createElement('span'); fb.className='fb';
+      cats.forEach((c,ci)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{
+        if(d.dataset.done)return; d.dataset.done=1; n++; b.classList.add('on');
+        if(ci===it[1]){sc++;d.classList.add('right');fb.textContent='Agreed. '+it[2]}
+        else{d.classList.add('wrong');fb.textContent=`Model answer: ${cats[it[1]]}. `+it[2]}
+        $(scoreId).innerHTML=`<span>matched the model answer <b>${sc} / ${n}</b></span>`;
+      };r.appendChild(b)});
+      d.appendChild(r); d.appendChild(fb); box.appendChild(d);
+    });
+  }
+  sorter('court','courtScore',['Safe','Unsafe','Rewrite'],[
+    ['"Clean the data."',2,'No file, no rule, no definition of "clean". Rewrite: "In src/prep/clean_sales.py, parse Date as YYYY-MM-DD and log how many rows have missing CompetitionDistance. Don\'t drop rows. Don\'t touch other files."'],
+    ['"In src/prep/clean_sales.py, add type hints to parse_dates(). Change nothing else."',0,'One file in scope, one clear change, an explicit limit. Still review the diff.'],
+    ['"The UAT test test_july_total is failing. Fix it so CI is green."',1,'This invites Copilot to edit tests/uat/, which is locked. The right move is to find out why the code changed the total and fix the code, or raise it with the client.'],
+    ['"Refactor the whole repo to be more Pythonic."',1,'Unbounded scope: it touches locked and out-of-scope files and makes a diff too big to review. Pick one file and one goal.'],
+    ['"Add a column StoreRegion to the cleaned table based on the store number."',2,'There is no region in the data, so Copilot would invent a mapping. Rewrite: ask the client for the region list, or leave it out. "Do not invent schema."'],
+    ['"Explain what clean_sales.py does, line by line. Don\'t change any code."',0,'Read-only. Explaining is one of the safest and most useful things Chat does.']
+  ]);
+
+  // incidents
+  const INC=[
+    ['The rewritten test','A team asked Copilot to "make CI pass". It changed a UAT test\'s expected total from 7,342,118,022 to 7,288,910,457. CI went green, the PR was approved in two minutes, and the client\'s monthly report dropped by 53 million with no explanation.','Who approved it? What did the diff show? Was tests/uat/ listed anywhere Copilot could see?','UAT-locked paths in copilot-instructions.md and in branch protection (a CODEOWNERS rule requiring the lead to approve changes to tests/uat/). A reviewer who reads the diff, not just the green tick.'],
+    ['The key in the code','An engineer asked Copilot for a quick script to call a hosted model. The suggestion put the API key in a string "for testing". It was committed to a shared repo and found by an automated scanner within hours. The bill for that weekend was large.','The suggestion was a common pattern. Is "it was a suggestion" a defence? Who should have stopped it?','Keys in .env (git-ignored) from Day 1, a secret scanner in pre-commit and CI, and rotating the key the moment it leaks. Covered properly on Day 7.'],
+    ['The confident chart','Copilot generated an analysis saying "promotions increase sales by 38%". The number was right for the data. The sentence went into the client deck. The client cut non-promo marketing, and sales didn\'t follow.','Was the code wrong? Was the analysis wrong? What exactly went wrong?','Wording that states associations, not causes (a Sprint 1 non-negotiable), and a human who checks claims before they go to a client. The code was fine; the interpretation wasn\'t.']
+  ];
+  let ic=0;
+  function drawInc(){
+    $('incTabs').innerHTML=INC.map((x,i)=>`<button class="${i===ic?'on':''}" data-i="${i}">${i+1} · ${x[0]}</button>`).join('');
+    $('incTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ic=+b.dataset.i;drawInc()});
+    const x=INC[ic];
+    $('incPanel').innerHTML=`<span class="eyebrow">Incident ${ic+1}</span><span>${x[1]}</span><span><b>Debate prompts:</b> ${x[2]}</span><details><summary>The control (reveal after the debate)</summary><p>${x[3]}</p></details>`;
+  }
+  drawInc();
+
+  // pushback
+  const PB=[
+    '"We already have dashboards. Why do we need a chat assistant?"',
+    '"Your success metric says under 1 minute. Who measures that, and how?"',
+    '"Can it just tell my managers what to do? They don\'t want analysis."',
+    '"Our store SOPs are confidential. Where does this data go?"',
+    '"What happens when the assistant is wrong and a manager acts on it?"',
+    '"I want a forecast in two weeks, not in Sprint 2."',
+    '"Half my area managers aren\'t technical. Your canvas has words I don\'t understand."',
+    '"How much will each question cost us?"'
+  ];
+  let deck=PB.map((p,i)=>i);
+  $('draw').onclick=()=>{
+    if(!deck.length)deck=PB.map((p,i)=>i);
+    const k=Math.floor(Math.random()*deck.length), i=deck.splice(k,1)[0];
+    $('pushCard').className='card drawn';
+    $('pushCard').innerHTML=`<span class="k">Pushback</span><span class="quote">${PB[i]}</span>`;
+    $('drawLeft').textContent=`${deck.length} card(s) left in the deck`;
+  };
+})();
+</script>

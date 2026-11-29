@@ -1,0 +1,236 @@
+<title>FDE Forge Starting Point</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem)} h2{font-size:1.35rem} h3{font-size:1.02rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px}
+.note{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.note b{font-family:var(--display);color:var(--am)}
+.fb{font-size:.92rem;color:var(--muted)}
+code,.mono{font-family:var(--mono)}
+code{font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+pre.code{font-family:var(--mono);font-size:.84rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:0;overflow-x:auto;white-space:pre}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--cl);color:var(--surface);border-color:var(--cl);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+input[type=text],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%;min-width:0}
+textarea{font-family:var(--mono);font-size:.8rem}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:500;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grid2>*{min-width:0}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;padding:4px 0}
+.chk input{margin-top:5px;accent-color:var(--cl)}
+.tag{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;background:var(--cls);color:var(--cl);white-space:nowrap}
+.tag.lv{background:var(--ops);color:var(--op)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(4px);border-bottom:1px solid var(--line)}
+.top .in{max-width:920px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.timer{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--am)}
+.meter{flex:1;min-width:120px;height:8px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--surface)}
+.meter div{height:100%;width:0;background:var(--cl);transition:width .25s}
+@media (prefers-reduced-motion:reduce){.meter div{transition:none}}
+.rate{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+@media (max-width:640px){.rate{grid-template-columns:1fr}}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.seg button{padding:6px 2px;font-size:.74rem;line-height:1.25;min-width:0}
+.seg button b{display:block;font-family:var(--mono);font-size:.9rem}
+.seg button.on{background:var(--cl);color:var(--surface);border-color:var(--cl)}
+.scaleKey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.q.done{border-color:color-mix(in srgb,var(--cl) 55%,var(--line))}
+.q .qh{display:flex;gap:8px;align-items:baseline}
+.q .qn{font-family:var(--mono);color:var(--muted);font-size:.85rem}
+.opt{display:block;width:100%;text-align:left;padding:9px 12px;line-height:1.4}
+.opt.on{background:var(--cls);border-color:var(--cl);color:var(--ink);font-weight:500}
+.opt.ns{border-style:dashed;color:var(--muted);font-size:.85rem}
+.opt.ns.on{background:var(--ams);border-color:var(--am);color:var(--ink)}
+.done-card{border:2px solid var(--cl)}
+.err{color:var(--bad);font-size:.9rem}
+</style>
+
+<div class="top" role="region" aria-label="Progress">
+  <div class="in">
+    <span class="eyebrow">FDE Forge · Day 1</span>
+    <span class="timer" id="timer" aria-live="off">15:00</span>
+    <div class="meter" aria-hidden="true"><div id="meter"></div></div>
+    <span class="fb num" id="count">0 / 24 answered</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <span class="eyebrow">Starting-point check · 15 minutes · not graded</span>
+    <h1>Where are you starting from?</h1>
+    <p>This is not a test you pass or fail. It tells your trainer what you already know, so the next 40 days can go faster where you're strong and slower where you're new. Nothing here affects your score.</p>
+    <div class="note">
+      <b>Three rules</b>
+      <ul>
+        <li>Work alone and don't search or ask an AI. A guessed answer hides exactly what we need to see.</li>
+        <li>If you don't know, pick <i>"Not sure yet"</i>. That's a useful, honest answer.</li>
+        <li>Aim for about 2 minutes on Parts A and B, and 12 minutes on Part C. The timer is a guide; it won't lock you out.</li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="bench" aria-labelledby="pa">
+    <div class="part">Part A · About you · ~1 min</div>
+    <h2 id="pa">A little background</h2>
+    <div class="grid2">
+      <label class="f">Your name<input type="text" id="name" autocomplete="name" maxlength="60"></label>
+      <label class="f">Your team
+        <select id="team"><option value="">Choose…</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option value="0">Not assigned yet</option></select>
+      </label>
+      <label class="f">Degree and branch<input type="text" id="deg" placeholder="e.g. B.Tech CSE, B.Sc Maths" maxlength="60"></label>
+      <label class="f">Did you finish the pre-training Gate tasks?
+        <select id="gate"><option value="">Choose…</option><option value="all">All of them</option><option value="some">Some of them</option><option value="none">Not yet</option></select>
+      </label>
+    </div>
+    <div>
+      <p style="font-weight:500;font-size:.92rem">Tick everything you have done at least once</p>
+      <div class="grid2" id="exp" style="gap:0 14px"></div>
+    </div>
+    <label class="f">The one thing you most want to be able to do after this bootcamp (optional)<input type="text" id="goal" maxlength="140"></label>
+  </section>
+
+  <section class="bench" aria-labelledby="pb">
+    <div class="part">Part B · Rate yourself · ~1 min</div>
+    <h2 id="pb">How comfortable are you today?</h2>
+    <p class="fb">Be honest. Your trainer compares this with Part C to see where people are more or less confident than they need to be. Both are fine.</p>
+    <div class="scaleKey" id="scaleKey"></div>
+    <div id="rates"></div>
+  </section>
+
+  <section class="bench" aria-labelledby="pc">
+    <div class="part">Part C · 24 quick questions · ~12 min</div>
+    <h2 id="pc">Show what you know</h2>
+    <p class="fb">About 30 seconds each. Pick one answer. Use "Not sure yet" instead of guessing.</p>
+    <div id="qs" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <section class="bench" id="submitBox" aria-labelledby="pd">
+    <div class="part">Finish</div>
+    <h2 id="pd">Submit your answers</h2>
+    <p class="fb" id="status">Fill in your name and team, then press Submit.</p>
+    <div class="row"><button class="primary" id="submit">Submit</button></div>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <section class="bench done-card" id="doneBox" hidden aria-labelledby="pe">
+    <div class="part">Done</div>
+    <h2 id="pe">Thank you. One last step: send your result code</h2>
+    <p>Copy the code below and paste it, exactly as it is, where your trainer asks (for example the batch Teams chat or the form they share). It holds your answers in a compact form.</p>
+    <textarea id="code" rows="4" readonly aria-label="Your result code"></textarea>
+    <div class="row">
+      <button class="primary" id="copy">Copy code</button>
+      <span class="fb" id="copied" aria-live="polite"></span>
+    </div>
+    <p class="fb">What happens next: your trainer reads everyone's codes together and adjusts the pace, the examples and the extra clinics for your batch. You'll see the same topics in the labs over the next weeks, so anything marked "Not sure yet" today is exactly what we'll cover.</p>
+    <div class="row"><button id="reset">Clear this device for the next person</button></div>
+  </section>
+</main>
+
+<script>
+(()=>{
+const AREAS=[{"id": "py", "name": "Python"}, {"id": "pd", "name": "Data with pandas"}, {"id": "git", "name": "Git, CI & Copilot"}, {"id": "ml", "name": "ML & data basics"}, {"id": "llm", "name": "LLM & Transformer concepts"}, {"id": "pr", "name": "Prompting & structured output"}, {"id": "rag", "name": "Embeddings, search & RAG"}, {"id": "api", "name": "APIs, security & cost"}];
+const Q=[{"ar": "py", "q": "What does this print?", "o": ["[1, 2, 3, 4]", "An error", "[1, 2, 3]", "[4]"], "code": "x = [1, 2, 3]\ny = x\ny.append(4)\nprint(x)"}, {"ar": "py", "q": "Why do we create a virtual environment (venv) for each project?", "o": ["It hides your API keys", "It makes the code run faster", "It keeps each project's packages and versions separate", "pip only works inside a venv"]}, {"ar": "py", "q": "avg(nums) returns sum(nums) / len(nums). In production it gets called with an empty list. What is the best response?", "o": ["Nothing, it returns 0", "It raises ZeroDivisionError, so check for an empty list, decide the behaviour, and add a test", "It returns NaN, which is fine", "Wrap it in try / except: pass"]}, {"ar": "pd", "q": "In pandas, what does df.shape return?", "o": ["(number of rows, number of columns)", "The data types", "The first 5 rows", "The column names"]}, {"ar": "pd", "q": "sales has 1,000,000 rows. stores should have one row per store. After sales.merge(stores, on='Store', how='left') you get 1,200,000 rows. Most likely cause?", "o": ["A pandas bug", "sales has missing values", "stores has duplicate Store keys", "A left merge always adds rows"]}, {"ar": "pd", "q": "Rossmann rows where a store was closed have Open = 0 and Sales = 0. You want average daily sales on days the store was open. What do you do first?", "o": ["Drop the Open column", "Filter to rows where Open == 1, then average", "Multiply Sales by Open", "fillna(0) on Sales"]}, {"ar": "git", "q": "What is the difference between git commit and git push?", "o": ["commit deletes old versions", "commit saves a snapshot in your local repo; push sends your commits to the remote (GitHub)", "They are the same", "push saves locally; commit uploads"]}, {"ar": "git", "q": "Your pull request shows a red X: the 'ruff' step in GitHub Actions failed. What does that mean?", "o": ["The linter found problems in your code; fix them and push again", "GitHub is down", "The PR must be closed and re-opened", "Your unit tests failed"]}, {"ar": "git", "q": "Copilot suggests a 40-line function that looks right. What should you do next?", "o": ["Never use AI-written code", "Ask Copilot whether it is correct and commit if it says yes", "Accept and commit; Copilot is trained on good code", "Read the diff, run or write tests for edge cases, then commit"]}, {"ar": "ml", "q": "Predicting next week's sales amount for each store is what kind of ML problem?", "o": ["Regression (forecasting a number)", "Reinforcement learning", "Clustering", "Classification"]}, {"ar": "ml", "q": "A model scores 98% on its training data but 60% on new data. What is happening?", "o": ["The new data is wrong", "Underfitting", "That is a good model", "Overfitting: it memorised the training data"]}, {"ar": "ml", "q": "You are building a daily sales forecast. How should you split the data into train and test?", "o": ["Train on earlier dates, test on later dates", "Split stores alphabetically", "Test on the training data", "Random 80 / 20 split"]}, {"ar": "llm", "q": "When a GPT-style model writes an answer, what is it actually doing?", "o": ["Running hand-written rules", "Looking the answer up in a database", "Predicting the next token, one at a time, from the text so far", "Searching the internet"]}, {"ar": "llm", "q": "What does self-attention let a Transformer do?", "o": ["Let each token weigh the other tokens in the input to work out its meaning in context", "Remember every previous conversation", "Pay attention to the user's mood", "Compress the model to save memory"]}, {"ar": "llm", "q": "The assistant confidently quotes a store policy from an SOP that does not exist. What is this called, and why does it happen?", "o": ["Overfitting, because it saw too much data", "Hallucination: it produces likely-sounding text, not checked facts", "The model was hacked", "A tokenizer bug"]}, {"ar": "pr", "q": "What is few-shot prompting?", "o": ["Including a few worked examples of input and desired output in the prompt", "Using a small model", "Limiting the answer to a few words", "Asking the question several times"]}, {"ar": "pr", "q": "Your code needs the model's reply as fields: store_id, issue, priority. What is the most reliable approach?", "o": ["Parse the free text with regex", "Ask for JSON matching a defined schema and validate it in code (e.g. Pydantic), retrying on failure", "Raise the temperature", "Ask politely for a list"]}, {"ar": "pr", "q": "Your assistant must answer only from the Rossmann SOPs. A user asks about a competitor's prices. What should it do?", "o": ["Make a best guess and add 'probably'", "Say it can't answer that from the provided sources, and point to who can", "Ignore the question", "Answer from its general knowledge"]}, {"ar": "rag", "q": "What is a text embedding?", "o": ["A list of numbers (a vector) that captures meaning, so similar texts end up close together", "A summary written by an LLM", "The text translated to English", "A compressed zip of the text"]}, {"ar": "rag", "q": "Why do we split long documents into chunks before embedding them for search?", "o": ["Chunking trains the model", "Smaller, focused pieces match questions more precisely and fit in the model's context", "It encrypts the documents", "Embedding models only accept English"]}, {"ar": "rag", "q": "A user asks 'What is the promo rule for store type b?'. Which is the RAG flow?", "o": ["Fine-tune the model on all SOPs for each question", "Paste every document into every prompt", "LLM answers first, then we search documents to check", "Embed the question, retrieve the top-k similar chunks, add them to the prompt, LLM answers citing them"]}, {"ar": "api", "q": "In a REST API, which HTTP method is normally used to fetch data without changing anything?", "o": ["DELETE", "POST", "PATCH", "GET"]}, {"ar": "api", "q": "Where should your LLM API key live in the project?", "o": ["Hard-coded in config.py", "In a .env file that git ignores (or a secret manager), read at runtime", "In the README so the team can find it", "In a code comment"]}, {"ar": "api", "q": "A model costs $3 per 1 million input tokens. Each query sends 2,000 input tokens. What do 1,000 queries cost in input tokens?", "o": ["$6", "$60", "$6,000", "$0.60"]}];
+const SCALE=["Never heard of it", "Heard of it", "Tried it / followed a tutorial", "Used it in a project", "Could teach it"];
+const EXP=[["pyproj", "Wrote Python for a college project"], ["intern", "Did a software or data internship"], ["kaggle", "Built an ML model (course, Kaggle or project)"], ["chat", "Use ChatGPT / Claude / Gemini for study or coding"], ["copilot", "Have used GitHub Copilot"], ["api", "Called an LLM API from code"], ["rag", "Built a chatbot or RAG app"], ["gitteam", "Used Git with a team (branches, PRs)"]];
+const $=id=>document.getElementById(id);
+const KEY='fde-forge-start-check-v1';
+let st={ans:Array(Q.length).fill(null),rate:Array(AREAS.length).fill(null),exp:{},start:Date.now(),code:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ans&&s.ans.length===Q.length)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+// Part A
+['name','deg','goal','team','gate'].forEach(id=>{const el=$(id);if(st[id]!=null)el.value=st[id];el.addEventListener('input',()=>{st[id]=el.value;save()})});
+EXP.forEach(([k,label])=>{const l=document.createElement('label');l.className='chk';const c=document.createElement('input');c.type='checkbox';c.checked=!!st.exp[k];
+  c.onchange=()=>{st.exp[k]=c.checked;save()};l.append(c,document.createTextNode(label));$('exp').appendChild(l)});
+
+// Part B
+SCALE.forEach((s,i)=>{const sp=document.createElement('span');sp.innerHTML='<b class="mono">'+i+'</b> '+s;$('scaleKey').appendChild(sp)});
+AREAS.forEach((a,ai)=>{const r=document.createElement('div');r.className='rate';
+  const t=document.createElement('div');t.style.fontWeight='500';t.textContent=a.name;
+  const seg=document.createElement('div');seg.className='seg';seg.setAttribute('role','radiogroup');seg.setAttribute('aria-label',a.name);
+  SCALE.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');
+    b.innerHTML='<b>'+i+'</b>'+s.split(' / ')[0];b.title=s;
+    const sync=()=>{seg.querySelectorAll('button').forEach((x,xi)=>{x.classList.toggle('on',st.rate[ai]===xi);x.setAttribute('aria-checked',st.rate[ai]===xi)})};
+    b.onclick=()=>{st.rate[ai]=i;save();sync();prog()};seg.appendChild(b);if(i===SCALE.length-1)sync()});
+  r.append(t,seg);$('rates').appendChild(r)});
+
+// Part C
+Q.forEach((q,qi)=>{const d=document.createElement('div');d.className='q';
+  const h=document.createElement('div');h.className='qh';
+  const n=document.createElement('span');n.className='qn';n.textContent=String(qi+1).padStart(2,'0');
+  const t=document.createElement('b');t.textContent=q.q;h.append(n,t);d.appendChild(h);
+  if(q.code){const p=document.createElement('pre');p.className='code';p.textContent=q.code;d.appendChild(p)}
+  const opts=[...q.o.map((o,oi)=>[o,oi]),['Not sure yet',9]];
+  const btns=[];
+  const sync=()=>{btns.forEach(([b,v])=>{b.classList.toggle('on',st.ans[qi]===v);b.setAttribute('aria-pressed',st.ans[qi]===v)});d.classList.toggle('done',st.ans[qi]!=null)};
+  opts.forEach(([o,v])=>{const b=document.createElement('button');b.type='button';b.className='opt'+(v===9?' ns':'');b.textContent=o;
+    b.onclick=()=>{st.ans[qi]=v;save();sync();prog()};btns.push([b,v]);d.appendChild(b)});
+  sync();$('qs').appendChild(d)});
+
+function prog(){const n=st.ans.filter(a=>a!=null).length;$('count').textContent=n+' / '+Q.length+' answered';$('meter').style.width=(100*n/Q.length)+'%'}
+prog();
+
+// timer
+function tick(){const left=Math.round(15*60-(Date.now()-st.start)/1000);const el=$('timer');
+  if(left>=0){el.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');el.classList.toggle('low',left<180)}
+  else{el.textContent='+'+Math.floor(-left/60)+' min · finish up';el.classList.add('low')}}
+tick();setInterval(tick,1000);
+
+// encode
+function b64url(str){const bytes=new TextEncoder().encode(str);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function showDone(){ $('code').value=st.code;$('doneBox').hidden=false;$('submitBox').hidden=true;$('doneBox').scrollIntoView({block:'start'}) }
+
+$('submit').onclick=()=>{
+  const err=[];
+  if(!(st.name||'').trim())err.push('your name');
+  if(!st.team)err.push('your team');
+  if(err.length){$('err').textContent='Please add '+err.join(' and ')+' in Part A.';$('name').scrollIntoView({block:'center'});return}
+  const blankQ=st.ans.filter(a=>a==null).length, blankR=st.rate.filter(a=>a==null).length;
+  if((blankQ||blankR)&&!$('submit').dataset.confirm){
+    $('err').textContent=(blankQ?blankQ+' question(s) ':'')+(blankQ&&blankR?'and ':'')+(blankR?blankR+' self-rating(s) ':'')+'left blank. They will count as "Not sure yet". Press Submit again to send anyway.';
+    $('submit').dataset.confirm=1;return}
+  const payload={v:1,n:st.name.trim(),t:st.team,d:(st.deg||'').trim(),g:st.gate||'',
+    x:EXP.filter(([k])=>st.exp[k]).map(([k])=>k),
+    r:st.rate.map(r=>r==null?'-':String(r)).join(''),
+    a:st.ans.map(a=>a==null?'-':(a===9?'n':String(a))).join(''),
+    m:Math.round((Date.now()-st.start)/60000),o:(st.goal||'').trim(),ts:Date.now()};
+  st.code='FDE1:'+b64url(JSON.stringify(payload));save();showDone();
+};
+$('copy').onclick=async()=>{const ta=$('code');
+  try{await navigator.clipboard.writeText(ta.value);$('copied').textContent='Copied. Now paste it where your trainer asked.'}
+  catch(e){ta.focus();ta.select();try{document.execCommand('copy');$('copied').textContent='Copied.'}catch(_){$('copied').textContent='Select the code and copy it manually (Ctrl+C).'}}};
+$('reset').onclick=()=>{if(!confirm('Clear all answers on this device?'))return;try{localStorage.removeItem(KEY)}catch(e){};location.reload()};
+if(st.code)showDone();
+})();
+</script>

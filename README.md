@@ -1,0 +1,27 @@
+# FDE Forge GenAI Bootcamp: Learner Resources
+
+This repo holds the pages, labs and challenges for each day.
+You can read and download everything here. You can't change it.
+Your own lab work goes in your own lab repo, not here.
+
+## How to use it
+1. Clone this repo once: `git clone https://github.com/fde-forge-tredence/FDE-Forge.git`
+2. Each morning, get the new day: `git pull`
+3. Open the `.html` pages in your browser (double-click the file after cloning).
+   GitHub shows HTML as code, so open them from your laptop.
+
+## Days
+
+| Day | Date | Topic | Pages | Labs and challenges |
+|---|---|---|---|---|
+| 1 | Thu 26 Nov | Kickoff, ADLC, client brief | [day1-kickoff.html](day01/day1-kickoff.html), [day1-afternoon.html](day01/day1-afternoon.html) | [fresher-assessment.html](day01/fresher-assessment.html) |
+| 2 | Fri 27 Nov | Production Python, data prep, Copilot + client | [day2-morning-production-python.html](day02/day2-morning-production-python.html), [day2-data-prep.html](day02/day2-data-prep.html), [day2-afternoon-copilot-client.html](day02/day2-afternoon-copilot-client.html) | [day2-starter/](day02/day2-starter/) (challenges c1 to c5 with tests), [a3-demo/](day02/a3-demo/) |
+
+## Run a lab's tests
+```
+cd day02/day2-starter
+python -m venv .venv
+.venv\Scripts\activate        (Windows)   or   source .venv/bin/activate   (Mac/Linux)
+pip install pytest pandas
+python -m pytest -q
+```

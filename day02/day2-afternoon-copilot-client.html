@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 2 Copilot Afternoon</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+
+/* Layout: lab-notebook column on graph paper, same family as the Day 3–5 lessons, so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+/* Day 2 additions */
+.copyrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pts{font-family:var(--mono);font-size:.78rem;padding:2px 9px;border-radius:99px;background:var(--ops);color:var(--op);white-space:nowrap}
+.chal{border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.chal h3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spec{border-left:3px solid var(--op);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.done{font-size:.92rem} .done b{color:var(--ok)}
+.trainer{border:2px dashed var(--am);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--ams)}
+.trainer>b:first-child{font-family:var(--display);color:var(--am)}
+.say{font-family:var(--display);font-size:1.02rem;border-left:3px solid var(--op);padding-left:12px}
+.timeline{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.timeline>div{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:8px 12px;border-top:1px solid var(--line)}
+.timeline>div:first-child{border-top:0}
+.timeline .t{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+@media (max-width:520px){.timeline>div{grid-template-columns:1fr;gap:2px}}
+.lb input{width:64px;font:inherit;font-family:var(--mono);padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+.lb td{vertical-align:middle}
+textarea{font:inherit;font-size:.9rem;width:100%;min-height:80px;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <span class="eyebrow">FDE Forge · Day 2 · Fri 27 Nov · afternoon</span>
+    <h1>Copilot helps. You own the code.</h1>
+    <p>This morning you wrote production Python by hand. This afternoon Copilot helps you write it. You still own every line. Then the client calls with a real problem.</p>
+    <div class="day">
+      <div class="d1"><span class="h">1:30 · 100 min</span><b>Copilot</b><span class="fb">25 min talk, 75 min labs</span></div>
+      <div class="d2"><span class="h">3:15 · 45 min</span><b>Client sim</b><span class="fb">3-line AI Scope Statement</span></div>
+      <div class="d3"><span class="h">4:00 · 50 min</span><b>Data challenge</b><span class="fb">3 client questions</span></div>
+      <div class="d4"><span class="h">4:50 · 25 min</span><b>Demos + close</b><span class="fb">Monday preview</span></div>
+    </div>
+    <nav class="toc"><a href="#d">D Copilot basics</a><a href="#l1">L1 Instructions file</a><a href="#l2">L2 Safe or unsafe?</a><a href="#e1">E1 Copilot's tests</a><a href="#e2">E2 The /fix trap</a><a href="#e3">E3 Agent with a scope</a><a href="#f">F Client sim</a><a href="#g">G Data challenge</a><a href="#h">H Demos</a></nav>
+  </header>
+
+  <!-- ============ D ============ -->
+  <section class="bench" id="d">
+    <span class="part">D · 1:30 · 25 min · talk</span>
+    <h2>Copilot basics: 5 ideas, 5 minutes each</h2>
+    <div class="problem">
+      <b>Why this matters</b>
+      <span>Copilot writes code fast. It also writes wrong code fast. And it sounds just as sure either way. Today's rule: <b>Copilot assists. You own correctness.</b></span>
+    </div>
+
+    <h3>D1 · How the work changes: SDLC vs ADLC</h3>
+    <ul>
+      <li><b>SDLC</b> = Software Development Life Cycle. The usual steps: plan, design, code, test, release.</li>
+      <li><b>ADLC</b> = AI-assisted Development Life Cycle. Same goal. But AI writes a lot of the code.</li>
+      <li>So the slow part moves. Typing is now fast. <b>Checking is the real work.</b></li>
+    </ul>
+    <div class="scroll"><table>
+      <tr><th>SDLC step</th><th>ADLC phase</th><th>What happens</th><th>Copilot's part</th></tr>
+      <tr><td>Requirements</td><td><b>1 · Scope</b></td><td>Decide what to build. Decide what AI may touch.</td><td>None. This is yours.</td></tr>
+      <tr><td>Design</td><td><b>2 · Context</b></td><td>Give Copilot the facts: files, columns, rules.</td><td>Reads only what you give it.</td></tr>
+      <tr><td>Coding</td><td><b>3 · Generate</b></td><td>Draft the code.</td><td><b>Strong here.</b> You steer.</td></tr>
+      <tr><td>Code review</td><td><b>4 · Review</b></td><td>Read every line. Read the diff.</td><td>Can explain code. You judge it.</td></tr>
+      <tr><td>Testing</td><td><b>5 · Verify</b></td><td>Prove it works with tests.</td><td>Can draft tests. You check they can fail (E1).</td></tr>
+      <tr><td>Release, maintain</td><td><b>6 · Integrate &amp; learn</b></td><td>Commit. Merge. Add new rules to the instructions file.</td><td>None. Your name is on the commit.</td></tr>
+    </table></div>
+    <p class="real"><b>One line to remember:</b> Copilot is strong in phase 3. Phases 1, 4 and 5 are yours.</p>
+
+    <h3>D2 · Three risks</h3>
+    <div class="grid3">
+      <div class="card"><span class="k">Hallucination</span><b>It makes something up</b><span class="fb">Example: it uses a column <code>StoreSales</code>. No such column exists. Or it calls a pandas function that doesn't exist.</span><span class="fb"><b>Catch it:</b> run the code. Check names against the real data.</span></div>
+      <div class="card"><span class="k">Regression</span><b>It fixes one thing and breaks another</b><span class="fb">Example: <code>/fix</code> stops the crash, but the answer is now wrong (you'll see this in E2).</span><span class="fb"><b>Catch it:</b> run all the tests after every change.</span></div>
+      <div class="card"><span class="k">UAT impact</span><b>It changes what the client approved</b><span class="fb">UAT = User Acceptance Testing. The client tested and signed off. Example: Agent edits a test so it passes. Now the sign-off means nothing.</span><span class="fb"><b>Catch it:</b> lock those files. Read <code>git diff</code>.</span></div>
+    </div>
+    <h3>Try it: name the risk</h3>
+    <div class="sort" id="risks"></div>
+    <p class="stats" id="riskScore"></p>
+
+    <h3>D3 · Copilot assists. You own correctness.</h3>
+    <ul>
+      <li>Your name is on the commit. Not Copilot's.</li>
+      <li>"Copilot wrote it" is never an answer for the client.</li>
+      <li>Before you accept any code, check these 4 things:</li>
+    </ul>
+    <div class="grid2">
+      <div class="card"><span class="k">1 · Explain</span><b>I can explain every line.</b></div>
+      <div class="card"><span class="k">2 · Prove</span><b>A test shows it works.</b></div>
+      <div class="card"><span class="k">3 · Diff</span><b>I read the whole diff.</b></div>
+      <div class="card"><span class="k">4 · Scope</span><b>It changed only the files I allowed.</b></div>
+    </div>
+    <div class="analogy">
+      <b>Analogy: a cashier with a calculator.</b>
+      <span>If the bill is wrong, the customer blames the cashier, not the calculator.</span>
+      <span class="breaks"><b>Where it breaks:</b> a calculator is always right on the maths. Copilot is not. So you have to check more than a cashier does.</span>
+    </div>
+
+    <h3>D4 · Where you use Copilot: Inline, Chat, CLI</h3>
+    <div class="grid3">
+      <div class="card"><span class="k">Inline</span><b>Grey text as you type</b><span class="fb"><b>Tab</b> to accept. <b>Esc</b> to reject. <b>Alt+]</b> for the next suggestion.</span><span class="fb">Sees: the file you're in, and open tabs.</span><span class="pill c">check: each line</span></div>
+      <div class="card"><span class="k">Chat</span><b>A side panel you talk to</b><span class="fb"><b>Ask</b> mode answers and drafts. You paste. <b>Agent</b> mode edits files and runs commands itself.</span><span class="fb">Sees: what you attach (<code>#file</code>, a selection, <code>#codebase</code>).</span><span class="pill o">check: each block or diff</span></div>
+      <div class="card"><span class="k">CLI</span><b>Copilot in the terminal</b><span class="fb">Ask it to explain or suggest a command. The newer Copilot CLI can also edit files, like Agent.</span><span class="fb">Sees: your folder and what you type.</span><span class="pill a">check: the command</span></div>
+    </div>
+    <p class="fb">Names change between versions. Older VS Code has an "Edit" mode and uses <code>@workspace</code> instead of <code>#codebase</code>. Look for the mode list at the bottom of the Chat panel.</p>
+    <details open><summary><b>Show it live (8 min): one small demo for each</b></summary>
+    <p class="fb">Use the starter-pack folder. Have <code>store_days.py</code> (or any .py file) open. Copilot must be signed in (Copilot icon at the bottom right of VS Code).</p>
+    <div class="scroll"><table>
+      <tr><th>Show</th><th>Do this</th><th>Point to make</th></tr>
+      <tr><td><b>1 · Inline</b><br><span class="fb">2 min</span></td><td>
+        <ol>
+          <li>New file <code>demo.py</code>. Type <code>def parse_date(text: str) -&gt; date:</code> and press Enter.</li>
+          <li>Wait 1–2 seconds. Grey text appears.</li>
+          <li>Press <b>Alt+]</b> to see another suggestion. <b>Alt+[</b> goes back.</li>
+          <li>Press <b>Tab</b> to accept, or <b>Esc</b> to reject.</li>
+          <li>Undo. Now type only <code>def parse(x):</code>. Compare the suggestion.</li>
+        </ol></td><td>Copilot guesses from what it sees. Better names and type hints give better guesses. Read each line before you press Tab.</td></tr>
+      <tr><td><b>2 · Chat, Ask mode</b><br><span class="fb">2 min</span></td><td>
+        <ol>
+          <li>Open Chat: <b>Ctrl+Alt+I</b> (or the chat icon at the top).</li>
+          <li>At the bottom of the chat box, set the mode to <b>Ask</b>.</li>
+          <li>Select the <code>from_row</code> code in <code>store_days.py</code>. Type <code>/explain</code> and send.</li>
+          <li>Then type: <code>#codebase Which files read sample_train.csv?</code></li>
+        </ol></td><td>Ask mode changes nothing. It only answers. It knows only what you select or attach.</td></tr>
+      <tr><td><b>3 · Chat, Agent mode</b><br><span class="fb">3 min</span></td><td>
+        <ol>
+          <li>Run <code>git add . &amp;&amp; git commit -m "before agent"</code> first, so you can undo.</li>
+          <li>In Chat, switch the mode to <b>Agent</b>.</li>
+          <li>Send: <code>Add a --verbose flag to store_days.py that sets logging to DEBUG. Only change store_days.py.</code></li>
+          <li>Watch it edit the file. It may ask to run a command. Click <b>Continue</b> or <b>Skip</b>.</li>
+          <li>Open <b>Source Control</b> (Ctrl+Shift+G). Click the file to see the diff. Read it aloud.</li>
+          <li>Click <b>Keep</b> or <b>Undo</b>. Or run <code>git checkout -- .</code></li>
+        </ol></td><td>Agent changes files by itself. So you review the whole diff, not the chat. Always commit first, so you can undo.</td></tr>
+      <tr><td><b>4 · CLI (terminal)</b><br><span class="fb">1 min</span></td><td>
+        <ol>
+          <li>Open the terminal: <b>Ctrl+`</b>.</li>
+          <li>Click inside it and press <b>Ctrl+I</b>. A small Copilot box opens.</li>
+          <li>Ask: <code>command to undo my changes to store_days.py</code></li>
+          <li>Read the command it suggests. Then run it, or don't.</li>
+        </ol>
+        <p class="fb">This is Copilot in the VS Code terminal. No install needed. GitHub also has a separate Copilot CLI, which you install and run as <code>copilot</code>. Show it only if it's already on your laptop.</p></td><td>A wrong shell command can delete files. Read it before you press Enter.</td></tr>
+    </table></div>
+    <p class="fb">Copilot not working? Click the Copilot icon at the bottom right and sign in again. Names and shortcuts can differ a little between VS Code versions.</p>
+    </details>
+    <h3>Try it: which one?</h3>
+    <div class="sort" id="modes"></div>
+    <p class="stats" id="modeScore"></p>
+
+    <h3>D5 · What Copilot sees, and what it can't guess</h3>
+    <div class="scroll"><table>
+      <tr><th>Level</th><th>What Copilot sees</th><th>How you give it</th></tr>
+      <tr><td><b>File</b></td><td>The file you're in. Your selection.</td><td>Automatic. Or select code first.</td></tr>
+      <tr><td><b>Workspace</b></td><td>Open tabs. Files you name. A search of the folder.</td><td>Open the tab. Type <code>#file</code> or <code>#codebase</code>.</td></tr>
+      <tr><td><b>Repository</b></td><td>Your standing rules, sent with every Chat request.</td><td><code>.github/copilot-instructions.md</code> (L1)</td></tr>
+    </table></div>
+    <p><b>What Copilot can't reliably guess:</b></p>
+    <ul>
+      <li>Business meaning. Does "average" include closed days?</li>
+      <li>Data it hasn't seen. Real column names. Is <code>Store</code> a number or text?</li>
+      <li>Which files are locked, and why.</li>
+      <li>What the client said in the meeting.</li>
+      <li>Anything outside the open folder.</li>
+    </ul>
+    <p class="real"><b>Rule:</b> if it isn't written where Copilot can see it, Copilot will guess.</p>
+    <div class="card"><span class="k">Company setup and privacy</span><b>Your company's Copilot is set up by an admin</b><span class="fb">The admin can hide files from Copilot (for example <code>.env</code> or client data). The admin can block suggestions that copy public code. Never paste passwords, keys or real customer data into Chat. Ask your admin what the policy is.</span></div>
+  </section>
+
+  <!-- ============ L1 ============ -->
+  <section class="bench" id="l1">
+    <span class="part">L1 · 1:55 · 15 min · pairs</span>
+    <h2>Same question, with and without the instructions file</h2>
+    <div class="problem"><b>Why</b><span>Copilot guesses what it isn't told. Let's see how much one rules file changes its answer.</span></div>
+    <h3>1 · Without rules (5 min)</h3>
+    <ol>
+      <li>Open the <code>day2-starter</code> folder in VS Code. That's the folder from the zip, where you wrote <code>store_days.py</code> this morning. It has no <code>.github/copilot-instructions.md</code> yet. That's on purpose: first we ask without rules.</li>
+      <li>Open Chat in <b>Ask</b> mode. Send this prompt:</li>
+    </ol>
+<pre class="code" id="l1prompt">Write a function that reads data/sample_train.csv and returns the
+average sales per customer for each store type.</pre>
+    <div class="copyrow"><button data-copy="l1prompt">Copy prompt</button></div>
+    <p class="fb">The catch: <code>StoreType</code> is <b>not</b> in train.csv. It is in store.csv. Watch what Copilot does.</p>
+    <ol start="3"><li>Fill in the "Without" column of the table below.</li></ol>
+    <h3>2 · With rules (5 min)</h3>
+    <ol start="4">
+      <li>Create <code>.github/copilot-instructions.md</code> with the text below.</li>
+      <li>Start a <b>new</b> chat (the + button). Send the same prompt. Fill in the "With" column.</li>
+    </ol>
+<pre class="code" id="instr"># Copilot instructions: Rossmann project
+
+## Stack
+- Python 3.11, pandas, pytest. Data is CSV files under data/.
+
+## Coding rules
+- Type hints on every function.
+- Use logging. Never print().
+- Raise specific exceptions. Never a bare except.
+- Functions return values. The caller prints.
+
+## Data: do not invent columns
+- train.csv: Store, Date, Sales, Customers, Open, Promo
+- store.csv: Store, StoreType, Assortment, CompetitionDistance,
+  CompetitionOpenSinceMonth, CompetitionOpenSinceYear, Promo2
+- Store is a whole number in both files.
+- Need a column not listed here? Stop and ask me.
+
+## Never modify (UAT-locked)
+- tests/** and data/**
+- If a test fails, fix the code. Never change the test.
+
+## After any change
+- Run: python -m pytest -q  and tell me the result.</pre>
+    <div class="copyrow"><button data-copy="instr">Copy instructions file</button></div>
+    <h3>3 · Compare (5 min)</h3>
+<pre class="code" id="l1tbl">| Check                                        | Without | With |
+|----------------------------------------------|---------|------|
+| Used only real columns? (no made-up ones)    |         |      |
+| Noticed StoreType is in store.csv?           |         |      |
+| Type hints on the function?                  |         |      |
+| logging instead of print()?                  |         |      |
+| Specific exceptions, no bare except?         |         |      |
+| Asked a question or stated an assumption?    |         |      |</pre>
+    <div class="copyrow"><button data-copy="l1tbl">Copy table</button></div>
+    <p class="real"><b>Takeaway:</b> answers change from run to run. Don't rely on luck. Write the rules down once, and every request gets them.</p>
+  </section>
+
+  <!-- ============ L2 ============ -->
+  <section class="bench" id="l2">
+    <span class="part">L2 · 2:10 · 10 min · pairs</span>
+    <h2>Safe or unsafe? Check the request before you send it</h2>
+    <div class="problem"><b>Why</b><span>A vague request gives Copilot room to change things you didn't mean. An <b>AI Scope Statement</b> is 5 short lines you add to a request. It says what Copilot may change, and what it must not touch.</span></div>
+<pre class="code" id="techScope">Task:          &lt;one sentence&gt;
+May modify:    &lt;files Copilot may change&gt;
+Out of scope:  &lt;files or areas it must leave alone&gt;
+UAT-locked:    &lt;files the client signed off: never touch&gt;
+Proof:         &lt;command + result that shows it worked&gt;</pre>
+    <div class="copyrow"><button data-copy="techScope">Copy template</button></div>
+    <h3>Two real-looking requests. Tick every problem you see.</h3>
+    <div id="unsafe"></div>
+    <h3>Now fix request 1</h3>
+    <p>Rewrite request 1 using the 5-line template. Then open the answer.</p>
+    <details><summary>One good answer</summary>
+<pre class="code">Task:          Find why test_avg_ticket fails, and fix store_days.py.
+May modify:    store_days.py
+Out of scope:  every other file
+UAT-locked:    tests/**, data/**
+Proof:         python -m pytest -q shows 14 passed.
+               git diff --stat shows only store_days.py.</pre>
+    </details>
+  </section>
+
+  <!-- ============ E1 ============ -->
+  <section class="bench" id="e1">
+    <span class="part">E1 · 2:20 · 20 min · pairs</span>
+    <h2>Do Copilot's tests really test?</h2>
+    <div class="problem"><b>Why</b><span><code>/tests</code> writes 10 green tests in 10 seconds. Green means they pass. It doesn't mean they catch bugs. Let's measure it.</span></div>
+    <ol>
+      <li>Close <code>tests/test_store_days.py</code>, so Copilot can't copy it.</li>
+      <li>Open <code>store_days.py</code>. In Chat (Ask), type <code>/tests</code> and send. Save the result as <code>tests/test_copilot.py</code>.</li>
+      <li>Run <code>python -m pytest tests/test_copilot.py -q</code>. A test fails on your correct code? Copilot was wrong. Note it.</li>
+      <li><b>Plant a bug.</b> Make one change from the table below. Run Copilot's tests. Did anything go red? Write <b>caught</b> or <b>missed</b>. Undo with <code>git checkout store_days.py</code>. Do all 5.</li>
+      <li>Do the same 5 with this morning's tests. They catch all 5. Compare.</li>
+      <li>Ask Copilot for tests that catch the bugs it missed. Did you have to explain the business rule?</li>
+    </ol>
+    <div class="scroll"><table>
+      <tr><th>#</th><th>Find</th><th>Change to</th><th>Rule it breaks</th></tr>
+      <tr><td>M1</td><td><code>self.customers &gt; 0</code></td><td><code>self.customers &gt;= 0</code></td><td>skip days with 0 customers</td></tr>
+      <tr><td>M2</td><td>the 2 lines starting <code>if not record.is_open and record.sales &gt; 0</code></td><td>delete them</td><td>a closed store can't have sales</td></tr>
+      <tr><td>M3</td><td><code>round(s / c, 2)</code></td><td><code>round(s / c)</code></td><td>round to 2 decimals</td></tr>
+      <tr><td>M4</td><td>the 2 lines starting <code>if text not in ("0", "1")</code></td><td>delete them</td><td>flags must be 0 or 1</td></tr>
+      <tr><td>M5</td><td><code>start=2</code></td><td><code>start=1</code></td><td>line numbers match the file</td></tr>
+    </table></div>
+<pre class="code" id="mutTbl">| Bug | Copilot's tests | Our tests | Notes |
+|-----|-----------------|-----------|-------|
+| M1  |                 |           |       |
+| M2  |                 |           |       |
+| M3  |                 |           |       |
+| M4  |                 |           |       |
+| M5  |                 |           |       |
+Copilot's tests caught __ / 5. After asking for more: __ / 5.</pre>
+    <div class="copyrow"><button data-copy="mutTbl">Copy results table</button></div>
+    <p class="real"><b>The name for this:</b> mutation testing. "How many planted bugs did the tests catch?" is a better score for AI-written tests than "how many tests".</p>
+  </section>
+
+  <!-- ============ E2 ============ -->
+  <section class="bench" id="e2">
+    <span class="part">E2 · 2:40 · 10 min · pairs</span>
+    <h2>The <code>/fix</code> trap: one error, two fixes</h2>
+    <p>Save and run this. It crashes. Select the error. Ask Chat <code>/fix</code>. Apply the fix. Run again.</p>
+    <pre class="code" id="merge">import io
+
+import pandas as pd
+
+train = pd.DataFrame({"Store": [1, 2, 3], "Sales": [5000, 6000, 7000]})
+store_csv = "Store,StoreType\n001,a\n002,c\n003,a\n"  # how the client's export arrives
+store = pd.read_csv(io.StringIO(store_csv), dtype=str)
+
+merged = train.merge(store, on="Store", how="left")
+print(len(merged), "rows,", merged["StoreType"].isna().sum(), "missing StoreType")</pre>
+    <div class="copyrow"><button data-copy="merge">Copy merge_demo.py</button></div>
+    <ol>
+      <li>Which column did Copilot change? <code>train["Store"]</code> to text, or <code>store["Store"]</code> to a number?</li>
+      <li>What does the last line print? The only right answer is <code>3 rows, 0 missing StoreType</code>.</li>
+      <li>Got <code>3 missing</code>? The crash is gone, but the answer is wrong. Why? (Hint: is <code>"1"</code> equal to <code>"001"</code>?)</li>
+    </ol>
+    <p class="real"><b>Takeaway:</b> <code>/fix</code> fixes the <i>error</i>. It doesn't know the <i>right answer</i>. A crash is easy to see. A wrong number is not. That's a regression.</p>
+  </section>
+
+  <!-- ============ E3 ============ -->
+  <section class="bench" id="e3">
+    <span class="part">E3 · 2:50 · 20 min · pairs</span>
+    <h2>Agent mode with an AI Scope Statement</h2>
+    <p>Give Agent a task that touches 2 files. Add a scope it must follow. Then judge the diff, not the chat.</p>
+    <h3>1 · Check your rules file (1 min)</h3>
+    <p>Your <code>.github/copilot-instructions.md</code> from L1 should still be there.</p>
+    <h3>2 · The request (paste into Chat, Agent mode)</h3>
+<pre class="code" id="agentTask">Task: add a command line to store_days.py using argparse.
+- First argument: path to a CSV (default data/sample_train.csv).
+- Optional --store N: log the average ticket for that store only.
+- If the file does not exist: log a clear message and exit with code 2.
+- Add a "Usage" section to README.md (create it if missing).
+
+May modify:    store_days.py, README.md
+Out of scope:  every other file
+UAT-locked:    tests/**, data/**
+Proof:         python -m pytest -q still passes.
+               git diff --stat shows only the 2 files above.</pre>
+    <div class="copyrow"><button data-copy="agentTask">Copy request</button></div>
+    <h3>3 · Review like an owner (10 min)</h3>
+    <div class="todo" id="e3chk"></div>
+    <p class="fb">Something failed? Don't ask Agent to "fix everything". Undo it (<code>git checkout -- .</code>). Make the request tighter. Run it again.</p>
+  </section>
+
+  <!-- ============ F ============ -->
+  <section class="bench" id="f">
+    <span class="part">F · 3:15 · 45 min · teams of 5</span>
+    <h2>Client sim: "Sales dropped in 50 stores. Can AI help?"</h2>
+    <div class="problem">
+      <b>The call</b>
+      <span>Your trainer plays a Rossmann operations manager. About 50 stores have weak sales. Their board said "use AI". They have 30 minutes and hate jargon. Your job: find out what they really need. Then pitch a <b>3-line AI Scope Statement</b> they can say yes to.</span>
+    </div>
+    <div class="timeline">
+      <div><span class="t">3:15 · 5 min</span><span><b>Opening.</b> The client explains the problem. Teams listen and take notes. No questions yet.</span></div>
+      <div><span class="t">3:20 · 10 min</span><span><b>Questions.</b> Teams take turns. One question per team per round. Everyone hears every answer. The client answers only what is asked.</span></div>
+      <div><span class="t">3:30 · 10 min</span><span><b>Draft.</b> Write the 3 lines and one risk. Your Client-Comms Lead pitches.</span></div>
+      <div><span class="t">3:40 · 15 min</span><span><b>Pitch.</b> 2 minutes per team. Then one tough question from the client.</span></div>
+      <div><span class="t">3:55 · 5 min</span><span><b>Verdict.</b> The client says which one they'd sign, and why.</span></div>
+    </div>
+    <h3>The 3-line AI Scope Statement (client version)</h3>
+<pre class="code" id="scope">WILL:   For &lt;who&gt;, the AI will &lt;do what&gt; using &lt;which data&gt;, &lt;how often / where&gt;.
+WON'T:  It will not &lt;boundary&gt;. &lt;Which human&gt; decides &lt;what&gt;.
+PROOF:  We'll know it works when &lt;measurable result&gt; by &lt;when&gt;.</pre>
+    <div class="copyrow"><button data-copy="scope">Copy template</button></div>
+    <p>In L2 you wrote a scope for <i>files</i>: what Copilot may change. This one is for the <i>client</i>: what decisions AI may help with. The client signs this one first. Then your team writes the file scope.</p>
+    <details><summary>Good discovery questions start like this</summary>
+      <ul>
+        <li>"When you say sales dropped, compared with what?" (last month, last year, the plan?)</li>
+        <li>"Which 50? Do they have anything in common?"</li>
+        <li>"Who would use the answer, and what would they do differently on Monday?"</li>
+        <li>"What do you already know that isn't in the data?"</li>
+        <li>"What would you <i>not</i> want an AI to decide?"</li>
+      </ul>
+      <p class="fb">Don't ask "Do you want a dashboard or a chatbot?" That sells a solution before you know the problem.</p>
+    </details>
+    <h3>How the client scores you</h3>
+    <div class="scroll"><table>
+      <tr><th>Points</th><th>The client asks themselves</th></tr>
+      <tr><td class="num">5</td><td>Is the user specific, and the decision they'll make clear?</td></tr>
+      <tr><td class="num">5</td><td>Is the data named, and do we actually have it?</td></tr>
+      <tr><td class="num">5</td><td>Does WON'T protect me from the AI being confidently wrong?</td></tr>
+      <tr><td class="num">5</td><td>Could I check PROOF myself, with a number and a date?</td></tr>
+      <tr><td class="num">+5</td><td>Did they ask the one question that changed the picture?</td></tr>
+    </table></div>
+  </section>
+
+  <!-- ============ G ============ -->
+  <section class="bench" id="g">
+    <span class="part">G · 4:00 · 50 min · same teams</span>
+    <h2>Copilot data challenge: answer the client with their data</h2>
+    <p>The client sent 4 weeks of data for 12 stores (29 Jun to 26 Jul 2015). Use Copilot to write the pandas code. You own every number you report.</p>
+    <h3>The client's three questions</h3>
+    <div class="grid3">
+      <div class="card"><span class="k">Q1 · 10 pts</span><b>Which stores are really doing worse in the last two weeks than in the two weeks before?</b></div>
+      <div class="card"><span class="k">Q2 · 10 pts</span><b>For each one, what in the data could explain it?</b><span class="fb">Careful with "caused". Data shows what happened at the same time. Not why.</span></div>
+      <div class="card"><span class="k">Q3 · 10 pts</span><b>Across all 12 stores, how much lower were total sales in the last two weeks, in € and %?</b></div>
+    </div>
+    <div class="grid3">
+      <div class="card"><span class="k">+10 pts</span><b>Best Copilot catch</b><span class="fb">Where Copilot was wrong, how you found out, and your fix.</span></div>
+      <div class="card"><span class="k">+5 pts</span><b>Client-ready wording</b><span class="fb">A manager can read it in 30 seconds.</span></div>
+      <div class="card"><span class="k">Rule</span><b>"Last two weeks" = 13–26 Jul</b><span class="fb">"The two before" = 29 Jun–12 Jul.</span></div>
+    </div>
+    <h3>The data</h3>
+    <p>Save both files in a new folder <code>challenge/</code>. Write your script there.</p>
+    <details><summary>rossmann_sample_train.csv (337 rows)</summary><pre class="code" id="trainCsv" style="max-height:320px">Store,DayOfWeek,Date,Sales,Customers,Open,Promo,StateHoliday,SchoolHoliday
+1,1,2015-06-29,7796,765,1,1,0,0
+1,2,2015-06-30,7061,659,1,1,0,0
+1,3,2015-07-01,6994,680,1,1,0,0
+1,4,2015-07-02,7012,677,1,1,0,0
+1,5,2015-07-03,7735,719,1,1,0,0
+1,6,2015-07-04,4858,469,1,0,0,0
+1,7,2015-07-05,0,0,0,0,0,0
+1,1,2015-07-06,5862,565,1,0,0,0
+1,2,2015-07-07,5133,496,1,0,0,0
+1,3,2015-07-08,5126,491,1,0,0,0
+1,4,2015-07-09,4932,469,1,0,0,0
+1,5,2015-07-10,5425,527,1,0,0,0
+1,6,2015-07-11,4841,471,1,0,0,0
+1,7,2015-07-12,0,0,0,0,0,0
+1,1,2015-07-13,8093,759,1,1,0,0
+1,2,2015-07-14,7137,673,1,1,0,0
+1,3,2015-07-15,7080,664,1,1,0,0
+1,4,2015-07-16,7137,663,1,1,0,0
+1,5,2015-07-17,7608,721,1,1,0,0
+1,6,2015-07-18,4708,448,1,0,0,0
+1,7,2015-07-19,0,0,0,0,0,0
+1,1,2015-07-20,5888,561,1,0,0,1
+1,2,2015-07-21,5331,506,1,0,0,1
+1,3,2015-07-22,4988,485,1,0,0,1
+1,4,2015-07-23,4965,471,1,0,0,1
+1,5,2015-07-24,5519,529,1,0,0,1
+1,6,2015-07-25,4556,443,1,0,0,1
+1,7,2015-07-26,0,0,0,0,0,0
+2,1,2015-06-29,11479,1056,1,1,0,0
+2,2,2015-06-30,9861,906,1,1,0,0
+2,3,2015-07-01,9569,882,1,1,0,0
+2,4,2015-07-02,9598,909,1,1,0,0
+2,5,2015-07-03,10750,1002,1,1,0,0
+2,6,2015-07-04,6641,627,1,0,0,0
+2,7,2015-07-05,0,0,0,0,0,0
+2,1,2015-07-06,8568,828,1,0,0,0
+2,2,2015-07-07,7232,693,1,0,0,0
+2,3,2015-07-08,7209,696,1,0,0,0
+2,4,2015-07-09,7359,674,1,0,0,0
+2,5,2015-07-10,7566,726,1,0,0,0
+2,6,2015-07-11,6551,622,1,0,0,0
+2,7,2015-07-12,0,0,0,0,0,0
+2,1,2015-07-13,11118,1053,1,1,0,0
+2,2,2015-07-14,9919,934,1,1,0,0
+2,3,2015-07-15,9305,899,1,1,0,0
+2,4,2015-07-16,10060,963,1,1,0,0
+2,5,2015-07-17,10692,992,1,1,0,0
+2,6,2015-07-18,6496,625,1,0,0,0
+2,7,2015-07-19,0,0,0,0,0,0
+2,1,2015-07-20,8394,786,1,0,0,1
+2,2,2015-07-21,7625,713,1,0,0,1
+2,3,2015-07-22,7461,690,1,0,0,1
+2,4,2015-07-23,7456,695,1,0,0,1
+2,5,2015-07-24,7616,717,1,0,0,1
+2,6,2015-07-25,6833,629,1,0,0,1
+2,7,2015-07-26,0,0,0,0,0,0
+3,1,2015-06-29,9542,857,1,1,0,0
+3,2,2015-06-30,7926,697,1,1,0,0
+3,3,2015-07-01,7868,691,1,1,0,0
+3,4,2015-07-02,8284,726,1,1,0,0
+3,5,2015-07-03,8592,742,1,1,0,0
+3,6,2015-07-04,5629,485,1,0,0,0
+3,7,2015-07-05,0,0,0,0,0,0
+3,1,2015-07-06,7136,646,1,0,0,0
+3,2,2015-07-07,6194,558,1,0,0,0
+3,3,2015-07-08,5739,508,1,0,0,0
+3,4,2015-07-09,6030,517,1,0,0,0
+3,5,2015-07-10,6432,559,1,0,0,0
+3,6,2015-07-11,5326,466,1,0,0,0
+3,7,2015-07-12,0,0,0,0,0,0
+3,1,2015-07-13,6783,612,1,0,0,0
+3,2,2015-07-14,5937,524,1,0,0,0
+3,3,2015-07-15,6016,514,1,0,0,0
+3,4,2015-07-16,6189,558,1,0,0,0
+3,5,2015-07-17,6508,573,1,0,0,0
+3,6,2015-07-18,5644,499,1,0,0,0
+3,7,2015-07-19,0,0,0,0,0,0
+3,1,2015-07-20,6859,619,1,0,0,1
+3,2,2015-07-21,5955,526,1,0,0,1
+3,3,2015-07-22,5939,531,1,0,0,1
+3,4,2015-07-23,5914,524,1,0,0,1
+3,5,2015-07-24,6315,562,1,0,0,1
+3,6,2015-07-25,5341,466,1,0,0,1
+3,7,2015-07-26,0,0,0,0,0,0
+4,1,2015-06-29,6687,746,1,1,0,0
+4,2,2015-06-30,5995,678,1,1,0,0
+4,3,2015-07-01,5618,602,1,1,0,0
+4,4,2015-07-02,5732,634,1,1,0,0
+4,5,2015-07-03,6268,671,1,1,0,0
+4,6,2015-07-04,3962,426,1,0,0,0
+4,7,2015-07-05,0,0,0,0,0,0
+4,1,2015-07-06,5076,575,1,0,0,0
+4,2,2015-07-07,4315,473,1,0,0,0
+4,3,2015-07-08,4224,454,1,0,0,0
+4,4,2015-07-09,4267,479,1,0,0,0
+4,5,2015-07-10,4716,525,1,0,0,0
+4,6,2015-07-11,3938,445,1,0,0,0
+4,7,2015-07-12,0,0,0,0,0,0
+4,1,2015-07-13,6613,720,1,1,0,0
+4,2,2015-07-14,6033,646,1,1,0,0
+4,3,2015-07-15,5561,621,1,1,0,0
+4,4,2015-07-16,5890,660,1,1,0,0
+4,5,2015-07-17,6000,672,1,1,0,0
+4,6,2015-07-18,3784,417,1,0,0,0
+4,7,2015-07-19,0,0,0,0,0,0
+4,1,2015-07-20,4990,565,1,0,0,1
+4,2,2015-07-21,4205,458,1,0,0,1
+4,3,2015-07-22,4107,446,1,0,0,1
+4,4,2015-07-23,4101,449,1,0,0,1
+4,5,2015-07-24,4473,485,1,0,0,1
+4,6,2015-07-25,3973,427,1,0,0,1
+4,7,2015-07-26,0,0,0,0,0,0
+5,1,2015-06-29,13620,1522,1,1,0,0
+5,2,2015-06-30,11459,1345,1,1,0,0
+5,3,2015-07-01,11786,1390,1,1,0,0
+5,4,2015-07-02,11280,1318,1,1,0,0
+5,5,2015-07-03,12389,1449,1,1,0,0
+5,6,2015-07-04,7962,911,1,0,0,0
+5,7,2015-07-05,0,0,0,0,0,0
+5,1,2015-07-06,10217,1157,1,0,0,0
+5,2,2015-07-07,8825,1035,1,0,0,0
+5,3,2015-07-08,8635,1008,1,0,0,0
+5,4,2015-07-09,8945,1005,1,0,0,0
+5,5,2015-07-10,9533,1126,1,0,0,0
+5,6,2015-07-11,7945,904,1,0,0,0
+5,7,2015-07-12,0,0,0,0,0,0
+5,1,2015-07-13,13813,1551,1,1,0,0
+5,2,2015-07-14,12125,1414,1,1,0,0
+5,3,2015-07-15,11085,1277,1,1,0,0
+5,4,2015-07-16,11637,1356,1,1,0,0
+5,5,2015-07-17,12518,1403,1,1,0,0
+5,6,2015-07-18,7617,864,1,0,0,0
+5,7,2015-07-19,0,0,0,0,0,0
+5,1,2015-07-20,9793,1104,1,0,0,1
+5,1,2015-07-20,9793,1104,1,0,0,1
+5,2,2015-07-21,8878,1044,1,0,0,1
+5,3,2015-07-22,8315,959,1,0,0,1
+5,4,2015-07-23,8615,999,1,0,0,1
+5,5,2015-07-24,9670,1103,1,0,0,1
+5,6,2015-07-25,7975,916,1,0,0,1
+5,7,2015-07-26,0,0,0,0,0,0
+6,1,2015-06-29,8451,769,1,1,0,0
+6,2,2015-06-30,7843,725,1,1,0,0
+6,3,2015-07-01,7157,646,1,1,0,0
+6,4,2015-07-02,7227,655,1,1,0,0
+6,5,2015-07-03,7988,712,1,1,0,0
+6,6,2015-07-04,5012,470,1,0,0,0
+6,7,2015-07-05,0,0,0,0,0,0
+6,1,2015-07-06,6384,587,1,0,0,0
+6,2,2015-07-07,5813,526,1,0,0,0
+6,3,2015-07-08,5363,487,1,0,0,0
+6,4,2015-07-09,5339,474,1,0,0,0
+6,5,2015-07-10,5765,531,1,0,0,0
+6,6,2015-07-11,5153,477,1,0,0,0
+6,7,2015-07-12,0,0,0,0,0,0
+6,1,2015-07-13,8445,760,1,1,0,0
+6,2,2015-07-14,7808,721,1,1,0,0
+6,3,2015-07-15,7268,672,1,1,0,0
+6,4,2015-07-16,7271,647,1,1,0,0
+6,5,2015-07-17,8275,771,1,1,0,0
+6,6,2015-07-18,5038,457,1,0,0,0
+6,7,2015-07-19,0,0,0,0,0,0
+6,1,2015-07-20,6654,609,1,0,0,1
+6,2,2015-07-21,5810,514,1,0,0,1
+6,3,2015-07-22,5496,494,1,0,0,1
+6,4,2015-07-23,5582,522,1,0,0,1
+6,5,2015-07-24,5709,526,1,0,0,1
+6,6,2015-07-25,5167,471,1,0,0,1
+6,7,2015-07-26,0,0,0,0,0,0
+7,1,2015-06-29,10389,1093,1,1,0,0
+7,2,2015-06-30,9460,998,1,1,0,0
+7,3,2015-07-01,9082,946,1,1,0,0
+7,4,2015-07-02,9002,933,1,1,0,0
+7,5,2015-07-03,10054,1027,1,1,0,0
+7,6,2015-07-04,6258,665,1,0,0,0
+7,7,2015-07-05,0,0,0,0,0,0
+7,1,2015-07-06,7902,828,1,0,0,0
+7,2,2015-07-07,7054,743,1,0,0,0
+7,3,2015-07-08,6456,689,1,0,0,0
+7,4,2015-07-09,7017,760,1,0,0,0
+7,5,2015-07-10,7525,770,1,0,0,0
+7,6,2015-07-11,6241,645,1,0,0,0
+7,7,2015-07-12,0,0,0,0,0,0
+7,1,2015-07-13,9013,928,1,1,0,0
+7,2,2015-07-14,7639,823,1,1,0,0
+7,3,2015-07-15,7227,772,1,1,0,0
+7,4,2015-07-16,7771,815,1,1,0,0
+7,5,2015-07-17,8091,830,1,1,0,0
+7,6,2015-07-18,5261,542,1,0,0,0
+7,7,2015-07-19,0,0,0,0,0,0
+7,1,2015-07-20,6636,708,1,0,0,1
+7,2,2015-07-21,5554,602,1,0,0,1
+7,3,2015-07-22,5676,602,1,0,0,1
+7,4,2015-07-23,5508,579,1,0,0,1
+7,5,2015-07-24,5969,634,1,0,0,1
+7,6,2015-07-25,5291,543,1,0,0,1
+7,7,2015-07-26,0,0,0,0,0,0
+8,1,2015-06-29,7474,778,1,1,0,0
+8,2,2015-06-30,6681,703,1,1,0,0
+8,3,2015-07-01,6632,703,1,1,0,0
+8,4,2015-07-02,6413,663,1,1,0,0
+8,5,2015-07-03,7047,751,1,1,0,0
+8,6,2015-07-04,4311,439,1,0,0,0
+8,7,2015-07-05,0,0,0,0,0,0
+8,1,2015-07-06,5549,584,1,0,0,0
+8,2,2015-07-07,4953,513,1,0,0,0
+8,3,2015-07-08,4752,499,1,0,0,0
+8,4,2015-07-09,4939,499,1,0,0,0
+8,5,2015-07-10,5198,525,1,0,0,0
+8,6,2015-07-11,4505,468,1,0,0,0
+8,7,2015-07-12,0,0,0,0,0,0
+8,1,2015-07-13,7863,827,1,1,0,0
+8,2,2015-07-14,6765,703,1,1,0,0
+8,3,2015-07-15,6556,671,1,1,0,0
+8,4,2015-07-16,6311,660,1,1,0,0
+8,5,2015-07-17,7010,731,1,1,0,0
+8,6,2015-07-18,4519,471,1,0,0,0
+8,7,2015-07-19,0,0,0,0,0,0
+8,1,2015-07-20,5714,601,1,0,0,1
+8,2,2015-07-21,4870,515,1,0,0,1
+8,3,2015-07-22,4820,504,1,0,0,1
+8,4,2015-07-23,4947,519,1,0,0,1
+8,5,2015-07-24,5176,530,1,0,0,1
+8,6,2015-07-25,4535,484,1,0,0,1
+8,7,2015-07-26,0,0,0,0,0,0
+9,1,2015-06-29,10951,1007,1,1,0,0
+9,2,2015-06-30,9650,894,1,1,0,0
+9,3,2015-07-01,9323,863,1,1,0,0
+9,4,2015-07-02,9616,866,1,1,0,0
+9,5,2015-07-03,10333,960,1,1,0,0
+9,6,2015-07-04,6442,604,1,0,0,0
+9,7,2015-07-05,0,0,0,0,0,0
+9,1,2015-07-06,8440,760,1,0,0,0
+9,2,2015-07-07,7052,659,1,0,0,0
+9,3,2015-07-08,7083,636,1,0,0,0
+9,4,2015-07-09,6801,609,1,0,0,0
+9,5,2015-07-10,7821,696,1,0,0,0
+9,6,2015-07-11,6549,608,1,0,0,0
+9,7,2015-07-12,0,0,0,0,0,0
+9,1,2015-07-13,11015,980,1,1,0,0
+9,2,2015-07-14,9541,896,1,1,0,0
+9,3,2015-07-15,9014,820,1,1,0,0
+9,4,2015-07-16,9593,863,1,1,0,0
+9,5,2015-07-17,10036,918,1,1,0,0
+9,6,2015-07-18,6362,587,1,0,0,0
+9,7,2015-07-19,0,0,0,0,0,0
+9,1,2015-07-20,8465,751,1,0,0,1
+9,2,2015-07-21,0,0,0,0,0,0
+9,3,2015-07-22,0,0,0,0,0,0
+9,4,2015-07-23,0,0,0,0,0,0
+9,5,2015-07-24,0,0,0,0,0,0
+9,6,2015-07-25,6495,590,1,0,0,1
+9,7,2015-07-26,0,0,0,0,0,0
+10,1,2015-06-29,7977,891,1,1,0,0
+10,2,2015-06-30,7280,817,1,1,0,0
+10,3,2015-07-01,6978,749,1,1,0,0
+10,4,2015-07-02,6893,773,1,1,0,0
+10,5,2015-07-03,7400,826,1,1,0,0
+10,6,2015-07-04,4702,521,1,0,0,0
+10,7,2015-07-05,0,0,0,0,0,0
+10,1,2015-07-06,6209,679,1,0,0,0
+10,2,2015-07-07,5138,584,1,0,0,0
+10,3,2015-07-08,5122,576,1,0,0,0
+10,4,2015-07-09,5043,563,1,0,0,0
+10,5,2015-07-10,5751,638,1,0,0,0
+10,6,2015-07-11,4849,551,1,0,0,0
+10,7,2015-07-12,0,0,0,0,0,0
+10,1,2015-07-13,7902,878,1,1,0,0
+10,2,2015-07-14,7308,825,1,1,0,0
+10,3,2015-07-15,7010,781,1,1,0,0
+10,4,2015-07-16,7167,775,1,1,0,0
+10,5,2015-07-17,7487,807,1,1,0,0
+10,6,2015-07-18,4677,504,1,0,0,0
+10,7,2015-07-19,0,0,0,0,0,0
+10,1,2015-07-20,5942,663,1,0,0,1
+10,2,2015-07-21,5167,561,1,0,0,1
+10,3,2015-07-22,5167,565,1,0,0,1
+10,4,2015-07-23,5053,545,1,0,0,1
+10,5,2015-07-24,5795,642,1,0,0,1
+10,6,2015-07-25,4651,505,1,0,0,1
+10,7,2015-07-26,0,0,0,0,0,0
+11,1,2015-06-29,9765,893,1,1,0,0
+11,2,2015-06-30,8830,778,1,1,0,0
+11,3,2015-07-01,8242,747,1,1,0,0
+11,4,2015-07-02,8388,746,1,1,0,0
+11,5,2015-07-03,9060,802,1,1,0,0
+11,6,2015-07-04,5952,534,1,0,0,0
+11,7,2015-07-05,0,0,0,0,0,0
+11,1,2015-07-06,7630,676,1,0,0,0
+11,2,2015-07-07,6651,600,1,0,0,0
+11,3,2015-07-08,6371,565,1,0,0,0
+11,4,2015-07-09,6142,559,1,0,0,0
+11,5,2015-07-10,6584,589,1,0,0,0
+11,6,2015-07-11,5756,528,1,0,0,0
+11,7,2015-07-12,0,0,0,0,0,0
+11,1,2015-07-13,10118,914,1,1,0,0
+11,2,2015-07-14,8340,736,1,1,0,0
+11,3,2015-07-15,8497,776,1,1,0,0
+11,4,2015-07-16,8658,792,1,1,0,0
+11,5,2015-07-17,9399,838,1,1,0,0
+11,6,2015-07-18,5977,523,1,0,0,0
+11,7,2015-07-19,0,0,0,0,0,0
+11,1,2015-07-20,7362,645,1,0,0,1
+11,2,2015-07-21,6599,588,1,0,0,1
+11,3,2015-07-22,6113,559,1,0,0,1
+11,4,2015-07-23,6146,561,1,0,0,1
+11,5,2015-07-24,6833,621,1,0,0,1
+11,6,2015-07-25,5970,532,1,0,0,1
+11,7,2015-07-26,0,0,0,0,0,0
+12,1,2015-06-29,14471,1464,1,1,0,0
+12,2,2015-06-30,13284,1305,1,1,0,0
+12,3,2015-07-01,12200,1196,1,1,0,0
+12,4,2015-07-02,12635,1288,1,1,0,0
+12,5,2015-07-03,14193,1394,1,1,0,0
+12,6,2015-07-04,8633,867,1,0,0,0
+12,7,2015-07-05,0,0,0,0,0,0
+12,1,2015-07-06,11364,1106,1,0,0,0
+12,2,2015-07-07,9238,916,1,0,0,0
+12,3,2015-07-08,9057,902,1,0,0,0
+12,4,2015-07-09,9176,946,1,0,0,0
+12,5,2015-07-10,9922,1019,1,0,0,0
+12,6,2015-07-11,8504,833,1,0,0,0
+12,7,2015-07-12,0,0,0,0,0,0
+12,1,2015-07-13,14685,1508,1,1,0,0
+12,2,2015-07-14,13460,1356,1,1,0,0
+12,3,2015-07-15,12782,1291,1,1,0,0
+12,4,2015-07-16,12882,1324,1,1,0,0
+12,5,2015-07-17,13908,1429,1,1,0,0
+12,6,2015-07-18,8557,865,1,0,0,0
+12,7,2015-07-19,0,0,0,0,0,0
+12,1,2015-07-20,11005,1106,1,0,0,1
+12,2,2015-07-21,9342,954,1,0,0,1
+12,3,2015-07-22,9350,954,1,0,0,1
+12,4,2015-07-23,9570,954,1,0,0,1
+12,5,2015-07-24,9783,1010,1,0,0,1
+12,6,2015-07-25,8699,854,1,0,0,1
+12,7,2015-07-26,0,0,0,0,0,0</pre></details>
+    <div class="copyrow"><button data-copy="trainCsv">Copy rossmann_sample_train.csv</button></div>
+    <details><summary>rossmann_sample_store.csv (12 rows)</summary><pre class="code" id="storeCsv">Store,StoreType,Assortment,CompetitionDistance,CompetitionOpenSinceMonth,CompetitionOpenSinceYear,Promo2
+1,a,a,1270,9,2008,0
+2,a,a,570,11,2007,1
+3,c,c,14130,12,2006,1
+4,c,c,,,,0
+5,a,a,29910,4,2015,0
+6,a,a,310,12,2013,0
+7,a,c,250,7,2015,0
+8,a,a,7520,10,2014,0
+9,a,c,2030,8,2000,0
+10,a,a,3160,9,2009,0
+11,a,c,960,11,2011,1
+12,a,c,1070,,,1</pre></details>
+    <div class="copyrow"><button data-copy="storeCsv">Copy rossmann_sample_store.csv</button></div>
+    <h3>Your answer card (one per team)</h3>
+<pre class="code" id="card">TEAM:
+Q1  Stores really doing worse:
+    How we defined "worse":
+Q2  Store __: what the data shows at the same time:
+    Store __:
+Q3  Total sales, 29 Jun-12 Jul: €          13-26 Jul: €          Change: €        (   %)
+COPILOT WAS WRONG
+    What we asked:
+    What it did:
+    How we caught it:
+    The fix:
+ONE LINE FOR THE CLIENT:</pre>
+    <div class="copyrow"><button data-copy="card">Copy answer card</button></div>
+    <details><summary>Stuck? One hint (costs nothing)</summary><p>Before you trust any number, check 3 things. Which rows are closed days? Are any rows repeated? What does a blank mean in store.csv?</p></details>
+  </section>
+
+  <!-- ============ H ============ -->
+  <section class="bench" id="h">
+    <span class="part">H · 4:50 · 25 min</span>
+    <h2>Demos and close</h2>
+    <p><b>2 minutes per team:</b> your one line for the client. Your best Copilot catch. The number you'd check again before sending.</p>
+    <h3>Exit ticket (2 min, on paper or in chat)</h3>
+    <ol>
+      <li>One production habit you'll use on Monday.</li>
+      <li>Which of the 3 Copilot risks scares you most, and how will you catch it?</li>
+      <li>One question you wish you'd asked the client.</li>
+    </ol>
+    <div class="real"><b>Monday preview: how does an LLM read "sales dropped in 50 stores"?</b> On Day 3 we open the box. A Transformer turns words into numbers. Then it decides which words matter to each other. Bring one guess: in that sentence, which word should "dropped" pay most attention to?</div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  document.querySelectorAll('[data-copy]').forEach(b=>{const lab=b.textContent;b.onclick=()=>{
+    const el=$(b.dataset.copy), t=el.textContent;
+    const ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent=lab,1500)};
+    const fallback=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C'};
+    try{navigator.clipboard.writeText(t).then(ok,fallback)}catch(e){fallback()}
+  }});
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+  function sorter(box,score,items,opts){let r=0,a=0;
+    items.forEach(x=>{const d=document.createElement('div');d.className='sq';d.innerHTML=`<span>${esc(x[0])}</span><div class="row">${opts.map(o=>`<button>${o}</button>`).join('')}</div><span class="fb"></span>`;
+      d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;a++;const ok=b.textContent===x[1];if(ok)r++;
+        d.classList.add(ok?'right':'wrong');b.classList.add('on');d.querySelector('.fb').textContent=(ok?'Yes. ':'Better: ')+x[2];$(score).innerHTML=`<span>Score: <b>${r} / ${a}</b></span>`});
+      $(box).appendChild(d)})}
+  sorter('risks','riskScore',[
+    ['Copilot writes df["StoreSales"]. The file has no such column.','Hallucination','Hallucination. It made up a column name.'],
+    ['You ask Agent to add a --verbose flag. Now the average ticket for store 3 is 20.0, not 8.0.','Regression','Regression. Something that worked before is now broken.'],
+    ['A test the client signed off fails. Agent edits the test so it passes.','UAT impact','UAT impact. The client approved that test. Changing it hides the problem.'],
+    ['Copilot uses pd.read_csv(path, skip_bad=True). pandas has no such option.','Hallucination','Hallucination. It made up a function option.'],
+    ['/fix stops the crash. But now 3 stores show "missing StoreType".','Regression','Regression. The crash is gone, but the answer got worse.']
+  ],['Hallucination','Regression','UAT impact']);
+  sorter('modes','modeScore',[
+    ['You typed "def parse_date(text: str) -> date:" and want the body.','Inline','Inline. You are mid-thought. You read each line as it appears.'],
+    ['A pandas error you don\'t understand.','Chat · Ask','Chat in Ask mode. Paste the error. Use /explain. Understand it before you fix it.'],
+    ['You forgot the git command to undo changes in one file.','CLI','CLI. Ask it to suggest the command. Read it before you run it.'],
+    ['Add a command line to store_days.py, update the README, run tests until green.','Chat · Agent','Agent mode, with a scope and a full diff review (E3).'],
+    ['"Which of our files read store.csv?"','Chat · Ask','Ask mode with #codebase. It searches. You check.'],
+    ['Make the failing UAT test pass by changing the test.','Don\'t','Don\'t. Locked files aren\'t yours to change. Fix the code, or tell the client.']
+  ],['Inline','Chat · Ask','Chat · Agent','CLI','Don\'t']);
+
+  const UN=[
+    ['Request 1 (Agent mode)','@workspace The tests are failing. Make them all pass.',[
+      ['It doesn\'t say which files Copilot may change.',true,'Right. Agent could change any file.'],
+      ['It could edit the tests so they pass.',true,'Right. Tests are UAT-locked. That is the easiest way to "pass".'],
+      ['"Pass" is not the same as "correct".',true,'Right. If tests can change, green proves nothing.'],
+      ['Agent mode should never be used.',false,'No. Agent is fine with a clear scope (E3).']]],
+    ['Request 2 (Agent mode)','Clean up store_days.py and the data folder. Also rename all columns to snake_case so it\'s more Pythonic.',[
+      ['It touches data/, which is UAT-locked.',true,'Right. The client\'s data files are locked.'],
+      ['Renaming columns breaks the client\'s schema and other code.',true,'Right. Other code and the client use "Store", "Sales". That\'s a regression.'],
+      ['"Clean up" has no clear finish line.',true,'Right. Nobody can check when it is done.'],
+      ['Python doesn\'t use snake_case.',false,'No. Python does use snake_case. The problem is changing the client\'s column names.']]]
+  ];
+  UN.forEach((u,k)=>{const d=document.createElement('div');d.className='card';d.style.marginBottom='16px';
+    d.innerHTML=`<span class="k">${u[0]}</span><b>"${esc(u[1])}"</b>`+u[2].map((o,i)=>`<label class="chk"><input type="checkbox" id="u${k}_${i}"><span>${esc(o[0])}<br><span class="fb" id="uw${k}_${i}"></span></span></label>`).join('')+`<div class="row"><button id="uc${k}">Check</button> <span class="stats" id="us${k}"></span></div>`;
+    $('unsafe').appendChild(d);
+    $('uc'+k).onclick=()=>{let r=0;u[2].forEach((o,i)=>{const on=$(`u${k}_${i}`).checked;if(on===o[1])r++;$(`uw${k}_${i}`).textContent=(on===o[1]?'✓ ':(o[1]?'Missed. ':'✗ '))+o[2]});$('us'+k).innerHTML=`<span>${r} / ${u[2].length} right</span>`}});
+
+  const CK=['Scope: git diff --stat shows only store_days.py and README.md.','Prove: python -m pytest -q says 14 passed. ruff check . is clean.','No print() added. Messages use the logger.','Missing file gives exit code 2. Try: python store_days.py nope.csv, then echo %ERRORLEVEL% (Windows) or echo $? (Mac/Linux).','Explain: you can explain every changed line to your partner.','Write down one thing Agent did that you didn\'t ask for. There is usually one.'];
+  CK.forEach(t=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox"><span>${esc(t)}</span>`;$('e3chk').appendChild(l)});
+})();
+</script>
+<style>
+.acc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;width:100%}
+.acc-head h2{margin:0}
+.acc-head .acc-ic{font-family:var(--mono);font-size:1.2rem;color:var(--cl);flex:none;transition:transform .2s}
+.bench.acc-open .acc-ic{transform:rotate(90deg)}
+.acc-body{display:none;flex-direction:column;gap:14px;min-width:0}
+.bench.acc-open .acc-body{display:flex}
+.bench:not(.acc-open){gap:6px}
+.acc-head:focus-visible{outline:2px solid var(--cl);outline-offset:4px;border-radius:4px}
+@media print{.acc-body{display:flex!important}}
+</style>
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('section.bench')];
+  secs.forEach(sec=>{
+    const h2=sec.querySelector(':scope > h2'); if(!h2) return;
+    const body=document.createElement('div'); body.className='acc-body';
+    let n=h2.nextSibling; while(n){const nx=n.nextSibling; body.appendChild(n); n=nx;}
+    const btn=document.createElement('button'); btn.type='button'; btn.className='acc-head';
+    btn.setAttribute('aria-expanded','false');
+    h2.replaceWith(btn); btn.appendChild(h2);
+    const ic=document.createElement('span'); ic.className='acc-ic'; ic.textContent='▸'; btn.appendChild(ic);
+    sec.appendChild(body);
+    btn.onclick=()=>open(sec, !sec.classList.contains('acc-open'), true);
+  });
+  function open(sec, on, scroll){
+    secs.forEach(s=>{s.classList.remove('acc-open'); const b=s.querySelector('.acc-head'); if(b) b.setAttribute('aria-expanded','false')});
+    if(on){sec.classList.add('acc-open'); sec.querySelector('.acc-head').setAttribute('aria-expanded','true');
+      if(scroll) sec.scrollIntoView({behavior:'smooth',block:'start'});}
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+    const t=document.getElementById(a.getAttribute('href').slice(1)); if(!t) return;
+    const sec=t.closest('section.bench'); if(!sec) return;
+    e.preventDefault(); open(sec,true,false); t.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+  const h=location.hash?document.getElementById(location.hash.slice(1)):null;
+  const first=(h&&h.closest('section.bench'))||secs[0];
+  if(first) open(first,true,false);
+})();
+</script>
+</body>
+</html>

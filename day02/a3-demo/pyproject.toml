@@ -1,0 +1,17 @@
+[tool.black]
+line-length = 100
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/F: errors, I: import order, B: likely bugs, UP: modern syntax,
+# ANN: type hints required, T20: no print(), G: logging style, BLE: no blind except
+select = ["E", "F", "I", "B", "UP", "ANN", "T20", "G", "BLE"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
