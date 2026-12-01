@@ -1,0 +1,1349 @@
+<title>FDE Forge Day 4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lab-notebook column on graph paper, shared with Days 1–3 and 5 so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+/* Day 4 additions */
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:.86rem}
+.bar .lab{display:flex;flex-direction:column;min-width:0}
+.bar .lab small{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.bar .bt{height:18px;border:1px solid var(--line);border-radius:3px;background:var(--bg);overflow:hidden}
+.bar .bt div{height:100%;transition:width .25s}
+.bar .num{text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 80px}.bar .bt{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){.bar .bt div,.meter div{transition:none}}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:.88rem;min-width:0}
+.ctl input[type=range]{width:100%;accent-color:var(--cl)}
+.ctl input[type=number]{font:500 .9rem var(--mono);padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.verdict{font-family:var(--display);font-size:1.02rem}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fams button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0}
+.fams button small{font-family:var(--mono);font-size:.68rem;opacity:.8}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.path span{padding:6px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+.path span.you{background:var(--ams);border-color:var(--am)} .path span.gw{background:var(--ops);border-color:var(--op)}
+.path span.pv{background:var(--cls);border-color:var(--cl)} .path span.lo{background:var(--oks);border-color:var(--ok)}
+.path i{font-style:normal;color:var(--muted);font-family:var(--mono)}
+pre.code .hl{background:var(--ams);color:var(--ink);border-radius:2px}
+pre.code .chg{background:var(--oks);outline:1px solid var(--ok)}
+.mxwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media (max-width:720px){.mxwrap{grid-template-columns:1fr}}
+.mx{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;max-width:420px;width:100%}
+.mx .qd{position:absolute;width:50%;height:50%;padding:8px;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.mx .qd.tl{left:0;top:0;background:var(--oks)} .mx .qd.tr{right:0;top:0;background:var(--cls);text-align:right}
+.mx .qd.bl{left:0;bottom:0;display:flex;align-items:flex-end} .mx .qd.br{right:0;bottom:0;background:var(--bads);display:flex;align-items:flex-end;justify-content:flex-end}
+.mx .dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;color:#fff;font:600 .8rem var(--mono);display:flex;align-items:center;justify-content:center;transition:left .2s,top .2s;box-shadow:0 0 0 2px var(--surface)}
+@media (prefers-reduced-motion:reduce){.mx .dot{transition:none}}
+.mxax{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--muted);max-width:420px}
+.idea{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.idea .n{width:24px;height:24px;border-radius:50%;color:#fff;font:600 .78rem var(--mono);display:flex;align-items:center;justify-content:center}
+.idea .sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.idea label{font-size:.8rem;display:flex;flex-direction:column}
+.idea input{accent-color:var(--cl)}
+.step{padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.step.done{border-color:var(--cl)}
+.outcome{padding:12px 14px;border-radius:6px;background:var(--cls);border:1px solid var(--cl)}
+.outcome.stop{background:var(--ams);border-color:var(--am)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ladder>div{padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--bg)}
+.ladder>div+div{border-left:1px dashed var(--line)}
+.ladder>div.pick{background:var(--cls);outline:2px solid var(--cl);outline-offset:-2px}
+.ladder h3{font-size:.98rem}
+.ladder .ex{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+@media (max-width:680px){.ladder{grid-template-columns:1fr}.ladder>div+div{border-left:0;border-top:1px dashed var(--line)}}
+.ans{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;white-space:pre-wrap}
+
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:0}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 22px;display:flex;gap:10px 12px;align-items:baseline;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"+";font-family:var(--mono);color:var(--cl);width:1ch}
+details.sec[open]>summary::before{content:"–"}
+details.sec>summary h2{min-width:0;flex-basis:100%;font-size:1.3rem}
+summary:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.body{padding:0 22px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kind{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.k-talk{color:var(--op);background:var(--ops)} .k-guided{color:var(--cl);background:var(--cls)} .k-chal{color:var(--am);background:var(--ams)}
+.k-quiz{color:var(--ok);background:var(--oks)} .k-sim{color:var(--bad);background:var(--bads)} .k-check{color:var(--muted);background:var(--bg)}
+.topic{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.04em;padding:2px 9px;border-radius:99px;border:1px dashed var(--muted);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.88rem;color:var(--muted)}
+h3.ph{font-size:1.2rem} h4{font-family:var(--display);font-size:1rem;margin:0;line-height:1.25}
+.card .k{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.out{font-family:var(--mono);font-size:.8rem;border:1px dashed var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+pre.code{margin:0;padding:12px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-size:.8rem;line-height:1.55;overflow-x:auto;white-space:pre}
+.stages{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:.78rem}
+.stages span{padding:3px 9px;border-radius:4px;background:var(--cls);color:var(--cl);border:1px solid var(--cl)}
+.stages i{color:var(--muted);font-style:normal}
+.st{font-family:var(--mono);font-size:.7rem;padding:1px 6px;border-radius:3px;background:var(--cls);color:var(--cl);white-space:nowrap}
+td code,li code{overflow-wrap:anywhere}
+
+.k-show{color:var(--op);background:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">FDE Forge · Day 4 · GenAI landscape, model access, enterprise adoption · Tue 1 Dec, 9:30 to 6:00</div>
+    <h1>Day 4: choose the model, prove it, and pick what to build</h1>
+    <p>You pick model types for hard jobs, benchmark 4 models on 20 Rossmann questions, call real models with no company key, build a model picker with Copilot, write a selection memo, sort 6 retail AI ideas, and defend it all to the client.</p>
+    <p>Open one section at a time. Every lab says what you end with, what to run and what you should see.</p>
+    <div class="legend"><span class="kind k-talk">Talk</span><span>trainer explains</span><span class="kind k-guided">Guided lab</span><span>trainer shows each step, then you repeat it</span><span class="kind k-chal">Challenge</span><span>pairs or teams work alone; the trainer gives hints only</span><span class="kind k-show">Show &amp; tell</span><span>you present, the room judges</span><span class="kind k-quiz">Quiz</span><span>read and answer; do not run anything</span></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#t0">Plan</a><a href="#t1">Talk 1</a><a href="#t2">Challenge A</a><a href="#t3">Show &amp; tell</a><a href="#t4">Talk 2</a><a href="#t5">Challenge B</a><a href="#t6">Guided lab 2</a><a href="#t7">Guided lab 3</a><a href="#t8">Talk 3</a><a href="#t9">Challenge 1</a><a href="#t10">Challenge 2</a><a href="#t11">Team prep</a><a href="#t13">Challenge 3</a><a href="#t14">Quiz</a><a href="#t15">Glossary</a>
+    </nav>
+  </header>
+
+  <details class="sec" id="t0" open>
+    <summary><span class="eyebrow">Overview</span><h2>The plan: what the Day 4 TOC asks for, and when we do it</h2></summary>
+    <div class="body">
+
+      <p>Yesterday you finished the Transformer. Today you choose <b>which</b> model the Rossmann copilot should use, prove it with numbers, call real models with no company key, and decide which of the client's AI ideas are worth building at all. The client (your trainer) will push back all day.</p>
+      <div class="scroll"><table>
+        <tr><th>Day 4 TOC item</th><th>Where on this page</th></tr>
+        <tr><td><b>Topics:</b> LLM families (GPT, Claude, Gemini, Llama, Mistral), open vs closed, selection criteria</td><td>Talk 1, Challenge A, Show &amp; tell</td></tr>
+        <tr><td><b>Topics:</b> access through OpenRouter, a local model with Ollama, prompt and model management without a cloud dependency</td><td>Talk 2, Challenge B, Guided labs 2 and 3</td></tr>
+        <tr><td><b>Topics:</b> enterprise adoption, use-case priorities, build vs buy, when NOT to use AI</td><td>Talk 3, Challenge 2</td></tr>
+        <tr><td><b>Guided lab:</b> 3 hosted models through OpenRouter and 1 local model through Ollama; latency, cost and quality on 20 Rossmann questions</td><td>Challenge B (saved answers, in VS Code), Guided lab 2 (real calls, trainer walkthrough)</td></tr>
+        <tr><td><b>Challenge:</b> model selection memo; value-vs-effort matrix for 6 retail ideas with one "do not use AI" case</td><td>Challenges 1 and 2</td></tr>
+        <tr><td><b>Capstone increment:</b> teams defend their model choice and AI roadmap in 3 minutes</td><td>Team prep, Challenge 3</td></tr>
+        <tr><td><b>Checkpoint:</b> lab commit, model memo and roadmap pitch</td><td>The last step of every lab: run its test, then commit. No separate block.</td></tr>
+      </table></div>
+      <div class="part">Tuesday 1 December, 9:30 to 6:00</div>
+      <div class="scroll"><table>
+        <tr><th>Time</th><th>Block</th><th>You finish with</th></tr>
+        <tr><td class="num">9:30–9:50</td><td><b>Talk 1</b>: LLM families, open vs closed, how to choose</td><td>Five model archetypes</td></tr>
+        <tr><td class="num">9:50–10:20</td><td><b>Challenge A</b>: pick the kind of model for 4 hard jobs (pairs)</td><td>Your picks, ready to argue</td></tr>
+        <tr><td class="num">10:20–10:45</td><td><b>Show &amp; tell</b>: 6 pairs defend one pick each, the client pushes back</td><td>Your pick, defended live</td></tr>
+        <tr><td class="num">10:45–11:00</td><td><b>Talk 2</b>: three roads to a model, Ollama, a model registry</td><td>The four things every call sends</td></tr>
+        <tr><td class="num">11:00–11:15</td><td>Break</td><td></td></tr>
+        <tr><td class="num">11:15–12:30</td><td><b>Challenge B</b>: benchmark 4 models on 20 questions in VS Code (pairs)</td><td><code>results/summary.csv</code>, committed</td></tr>
+        <tr><td class="num">12:30–1:30</td><td>Lunch</td><td></td></tr>
+        <tr><td class="num">1:30–2:15</td><td><b>Guided lab 2</b>: real calls with no company key (trainer walkthrough in Colab)</td><td>Check answers 10.1 to 13.2</td></tr>
+        <tr><td class="num">2:15–2:45</td><td><b>Guided lab 3</b>: build <code>pick_model()</code> with Copilot until the tests pass</td><td><code>src/pick_model.py</code>, <code>5 passed</code>, committed</td></tr>
+        <tr><td class="num">2:45–3:00</td><td><b>Talk 3</b>: which ideas first, when not to use AI, build vs buy</td><td>The value formula, the five questions</td></tr>
+        <tr><td class="num">3:00–3:15</td><td>Break</td><td></td></tr>
+        <tr><td class="num">3:15–3:45</td><td><b>Challenge 1</b>: model selection memo (pairs)</td><td><code>memo/model_memo.md</code>, committed</td></tr>
+        <tr><td class="num">3:45–4:15</td><td><b>Challenge 2</b>: value-vs-effort matrix (pairs)</td><td><code>memo/value_effort_matrix.md</code>, committed</td></tr>
+        <tr><td class="num">4:15–4:30</td><td><b>Team prep</b>: agree one pitch (teams of 5)</td><td><code>pitch/pitch_3min.md</code>, committed</td></tr>
+        <tr><td class="num">5:30–5:45</td><td><b>Challenge 3</b>: the client changes a rule; re-run <code>pick_model()</code>, re-pitch in 1 minute</td><td>A changed (or held) decision, with the number behind it</td></tr>
+        <tr><td class="num">5:45–6:00</td><td><b>Quiz</b>, your Day 4 checklist, Day 5 preview</td><td><code>9 passed</code></td></tr>
+      </table></div>
+      <div class="problem"><b>Before 9:30</b>
+        <ol>
+          <li>Unzip <code>day4-starter.zip</code> (from the trainer) on your laptop. Open the <code>day4-starter</code> folder in VS Code.</li>
+          <li>In the VS Code terminal, run <code>python -m pip install -r requirements.txt</code>, then <code>python -m pytest</code>. Expected last line: <code>9 failed</code>. That is right: the files are empty so far. Each lab turns some of them green.</li>
+          <li>Copilot Chat opens in VS Code and shows the model picker.</li>
+        </ol>
+      </div>
+      <p class="not"><b>Pairs:</b> keep yesterday's pair. Non-CS learners sit with a buddy who has coded before. Teams of 5 form at 4:15.</p>
+      <p class="fb"><b>Commit after every lab.</b> Each lab ends with its test and a <code>git commit</code>. There is no separate checkpoint block; the trainer checks your commits at the end of the day.</p>
+
+    </div>
+  </details>
+
+  <details class="sec" id="t1">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:30 · 20 min</span><span class="topic">Topic: GenAI landscape</span><h2>Talk 1: LLM families, open vs closed, how to choose</h2></summary>
+    <div class="body">
+
+    <div class="part">Part 1 · LLM families</div>
+    <h3 class="ph">Same engine, different makers</h3>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Rossmann's head of operations has read about GPT, Claude, Gemini, Llama and Mistral and asks you one question: <i>"Which one is best?"</i> If you answer with a brand name, you'll be wrong within six months, because a new model generation arrives every few months. The useful answer is a way of choosing, and it starts with knowing what actually differs between these models.</span>
+    </div>
+    <p>On Day 3 you saw that all five are <b>decoder-only Transformers</b>: tokens, embeddings, stacked attention and MLP blocks, next-token probabilities. So the architecture isn't the difference. They differ in four things:</p>
+    <div class="grid2">
+      <div class="card"><span class="k">1 · Size</span><span>How many parameters. More parameters can store more and reason better, but cost more to run.</span></div>
+      <div class="card"><span class="k">2 · Training</span><span>What text it read in pretraining and how it was tuned afterwards to follow instructions and be safe.</span></div>
+      <div class="card"><span class="k">3 · Packaging</span><span>API only, or downloadable weights. Context window size. Extras like images, tool use, "thinking" modes.</span></div>
+      <div class="card"><span class="k">4 · Terms</span><span>Price per token, licence, where data is processed, what the vendor may do with your prompts.</span></div>
+    </div>
+    <div class="analogy">
+      <span><b>Analogy:</b> car makers. Every car has an engine, wheels and brakes, just as every LLM has embeddings, attention and an MLP. Toyota, BMW and Tata differ in size, tuning, price and warranty, not in the idea of a car.</span>
+      <span class="breaks"><b>Where it breaks:</b> you can switch LLM "brands" by changing one line of code, you pay per trip rather than buying, and the showroom changes every few months. Brand loyalty makes far less sense than with cars.</span>
+    </div>
+    <h4>Try it: who makes what</h4>
+    <div class="fams" id="famBtns"></div>
+    <div class="panel" id="famPanel" aria-live="polite"></div>
+
+    <h4>Tiny worked example: one question, four price tiers</h4>
+    <p>Every vendor sells a <b>range</b>, from big-and-smart to small-and-fast. Here is Anthropic's range, priced per million tokens. A typical store-manager question sends about <b>1,500 tokens</b> (question plus context) and gets about <b>300 tokens</b> back.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Model</th><th>$ in / out per 1M</th><th>Input cost</th><th>Output cost</th><th>Per question</th><th>Per month*</th></tr></thead>
+      <tbody>
+        <tr><td>Claude Haiku 5.5 (small, fast)</td><td class="num">0.10 / 0.50</td><td class="num">1,500 × 0.10 / 1M = $0.00015</td><td class="num">300 × 0.50 / 1M = $0.00015</td><td class="num"><b>$0.0003</b></td><td class="num">$30</td></tr>
+        <tr><td>Claude Sonnet 5.5 (mid-tier)</td><td class="num">2 / 10</td><td class="num">$0.003</td><td class="num">$0.003</td><td class="num"><b>$0.006</b></td><td class="num">$602</td></tr>
+        <tr><td>Claude Opus 5.5 (frontier)</td><td class="num">4 / 20</td><td class="num">$0.006</td><td class="num">$0.006</td><td class="num"><b>$0.012</b></td><td class="num">$1,204</td></tr>
+        <tr><td>Claude Fable 5.2 (most capable)</td><td class="num">8 / 40</td><td class="num">$0.012</td><td class="num">$0.012</td><td class="num"><b>$0.024</b></td><td class="num">$2,408</td></tr>
+      </tbody>
+    </table></div>
+    <p class="fb">* 1,115 stores × 3 questions a day × 30 days = 100,350 questions a month. Anthropic list prices, late November 2026. Prices change: check each vendor's pricing page the day you write your memo.</p>
+    <p>Same question, same vendor: an <b>80× spread</b> between the smallest and the largest model. That is why "which model?" is really "which <b>tier</b>, for which task?". Day 7 builds on this with a full cost calculator.</p>
+    <p class="not"><b>What "family" does not tell you:</b> how well a model does on <i>your</i> questions. A model can top a public leaderboard and still get Rossmann's promo arithmetic wrong. Only testing on your own questions tells you that, which is today's lab.</p>
+  
+    <div class="part">Part 2 · Open vs closed</div>
+    <h3 class="ph">Rent the model, or run it yourself?</h3>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Rossmann's legal team says: <i>"Store sales data must not leave our network."</i> A closed model like Claude or GPT only runs on the vendor's servers, so every question would leave the network. Is there any model you can run inside Rossmann's own data centre? Yes: an <b>open-weights</b> model. But is it worth the cost?</span>
+    </div>
+    <p>"Open" is a spectrum, not a switch:</p>
+    <div class="grid3">
+      <div class="card"><span class="k">Closed (API only)</span><span>You send text and get text back. The weights stay with the vendor.</span><span class="fb">GPT flagship, Claude, Gemini</span></div>
+      <div class="card"><span class="k">Open weights</span><span>You can download the trained parameters and run them yourself. A licence sets the rules. Training data usually stays private.</span><span class="fb">Llama, Mistral, Gemma, Qwen, DeepSeek, gpt-oss</span></div>
+      <div class="card"><span class="k">Fully open source</span><span>Weights, training code and training data all published. Rare at the top end.</span><span class="fb">research models such as OLMo</span></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Closed API</th><th>Open weights</th></tr></thead>
+      <tbody>
+        <tr><th>Download the weights</th><td>No</td><td>Yes</td></tr>
+        <tr><th>Run with no internet, inside your network</th><td>No</td><td>Yes</td></tr>
+        <tr><th>Fine-tune freely on your data</th><td>Limited, some vendors</td><td>Yes</td></tr>
+        <tr><th>Top quality with zero setup</th><td>Yes</td><td>Depends on model size and your hardware</td></tr>
+        <tr><th>How you pay</th><td>Per token used</td><td>Per GPU hour, plus engineers to run it</td></tr>
+        <tr><th>Who keeps it running</th><td>The vendor</td><td>You</td></tr>
+      </tbody>
+    </table></div>
+    <div class="analogy">
+      <span><b>Analogy:</b> a closed API is a taxi app: no car to buy, pay per ride, always a recent car, but you can't drive it on private roads or modify it. Open weights is buying the car: you maintain it, but you can drive it inside your own compound (your network) and modify it (fine-tune).</span>
+      <span class="breaks"><b>Where it breaks:</b> the "car" itself is free to copy. What costs money is the GPU "garage and fuel" to run it, and the car usually comes without its factory blueprints (the training data).</span>
+    </div>
+    <h4>Tiny worked example: when does owning beat renting?</h4>
+    <p>Take the 100,350 questions a month from Part 1 on Claude Sonnet 5.5: <b>$602 a month</b>. Now self-host an open model on one rented GPU at an assumed $2 an hour, running 24 hours a day: 2 × 730 hours = <b>$1,460 a month</b>, whether anyone asks a question or not.</p>
+    <p>Break-even: $1,460 ÷ $0.006 per question = 243,333 questions a month, about <b>8,100 a day</b>. Below that, renting is cheaper. Against Haiku at $0.0003 a question, break-even is over 4.8 million questions a month. So for Rossmann, self-hosting is a <b>data rule decision</b>, not a cost saving.</p>
+    <h4>Try it: move the volume</h4>
+    <div class="grid2">
+      <div class="ctl"><label for="vol">Questions per day: <b class="num" id="volOut"></b></label><input type="range" id="vol" min="0" max="100" value="55"></div>
+      <div class="ctl"><label for="mdl">Hosted model</label>
+        <select id="mdl"><option value="0.10,0.50">Claude Haiku 5.5 · $0.10 / $0.50</option><option value="2,10" selected>Claude Sonnet 5.5 · $2 / $10</option><option value="4,20">Claude Opus 5.5 · $4 / $20</option></select></div>
+      <div class="ctl"><label for="gpu">GPUs running 24×7</label><input type="number" id="gpu" min="1" max="16" value="1"></div>
+      <div class="ctl"><label for="rate">GPU cost, $ per hour (assumption)</label><input type="number" id="rate" min="0" step="0.5" value="2"></div>
+    </div>
+    <div class="bars" id="costBars"></div>
+    <p class="verdict" id="costVerdict" aria-live="polite"></p>
+    <p class="fb">Simplified on purpose: self-hosting also needs engineer time, a large open model needs several GPUs, and one GPU only serves so many requests per second. Check your cloud's GPU price list for real rates.</p>
+    <p class="not"><b>Common mistake:</b> "open source means free". The weights are free to download. Running a big model needs expensive GPUs and people to operate them. And "open" doesn't mean "use for anything": read the licence. Apache 2.0 and MIT are permissive; Llama and some others use their own community licences with conditions.</p>
+  
+    <div class="part">Part 3 · Selection criteria</div>
+    <h3 class="ph">Choose by tier and task, not by brand</h3>
+    <div class="problem">
+      <b>The problem</b>
+      <span>The Rossmann copilot has very different jobs: tag 50,000 store tickets every night, write a careful weekly narrative for the regional director, and run a demo on a store laptop with no Wi-Fi. No single model is best at all three. You need a repeatable way to pick, which is exactly what your model selection memo has to show.</span>
+    </div>
+    <p>Think in <b>five archetypes</b>, then pick a brand within the archetype:</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Archetype</th><th>Examples</th><th>Good for</th></tr></thead>
+      <tbody>
+        <tr><td>Frontier, closed</td><td>Claude Fable / Opus, top GPT and Gemini tiers</td><td>Hard reasoning, high stakes, low volume</td></tr>
+        <tr><td>Mid-tier, closed</td><td>Claude Sonnet, mid GPT and Gemini tiers</td><td>Most everyday work: accurate and affordable</td></tr>
+        <tr><td>Small &amp; fast, closed</td><td>Claude Haiku, "Flash" and "mini" tiers</td><td>High volume, simple tasks, must be instant</td></tr>
+        <tr><td>Large open weights, self-hosted</td><td>DeepSeek, Mistral Large, Qwen</td><td>Data must stay in-house, quality still matters</td></tr>
+        <tr><td>Small open, local (Ollama)</td><td>gpt-oss-20b, Gemma, small Llama and Qwen</td><td>Offline, laptops, experiments, privacy</td></tr>
+      </tbody>
+    </table></div>
+    <div class="analogy">
+      <span><b>Purpose:</b> match the model tier to the job. Use a frontier model for hard judgement calls, a mid-tier model for most everyday work, and a small fast model for high-volume simple sorting.</span>
+      <span class="breaks"><b>If you skip it:</b> a frontier model sorting 50,000 tickets a night wastes money, and a small model on a hard judgement call gives wrong answers. The gap between tiers shrinks every generation, so re-test your choice each year.</span>
+    </div>
+    <h4>Tiny worked example: weighted scoring with two criteria</h4>
+    <p>For the nightly ticket tagging, the team weights <b>quality 2</b> and <b>cost 5</b> (out of 5). Score each archetype 1 to 5 on each criterion, multiply by the weights, divide by the best possible score (weights total 7 × top score 5 = 35):</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Archetype</th><th>Quality (× 2)</th><th>Cost (× 5)</th><th>Total</th><th>Fit</th></tr></thead>
+      <tbody>
+        <tr><td>Frontier, closed</td><td class="num">5 × 2 = 10</td><td class="num">1 × 5 = 5</td><td class="num">15 / 35</td><td class="num">43%</td></tr>
+        <tr><td>Small &amp; fast, closed</td><td class="num">3 × 2 = 6</td><td class="num">5 × 5 = 25</td><td class="num">31 / 35</td><td class="num"><b>89%</b></td></tr>
+      </tbody>
+    </table></div>
+    <p>The weights come from the <b>task</b>, not from the model. Change the task to the director's narrative (quality 5, cost 1) and the order flips. The scores in the tool below are teaching estimates; your lab replaces them with measured numbers.</p>
+    <h4>Try it: pick a scenario, then argue with the weights</h4>
+    <div class="row" id="scen"></div>
+    <div class="grid3" id="wts"></div>
+    <div class="bars" id="rank"></div>
+    <p class="fb" id="rankNote" aria-live="polite"></p>
+    <p class="real"><b>Real world:</b> production systems rarely use one model. A plausible Rossmann design: a small model sorts each question (sales? SOP? staffing?), a mid-tier model writes the SQL, a frontier model writes the weekly director narrative, and a small local model runs the offline store demo. Day 7 calls this <b>model routing</b>.</p>
+  
+    </div>
+  </details>
+
+  <details class="sec" id="t2">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">9:50 · 30 min</span><span class="topic">Topic: Selection criteria</span><h2>Challenge A: pick the kind of model for 4 hard jobs</h2></summary>
+    <div class="body">
+
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p><code>memo/archetype_picks.md</code> with all 4 rows filled: the kind of model for each job, the road, the one rule that decides it, the risk you accept, and what would make you switch.</p>
+      </div>
+      <div class="card"><div class="k">What you do</div>
+        <p>These 4 jobs are harder than the 4 scenarios in Talk 1's "Try it". Each one has two facts that pull in different directions. Decide which fact wins and say why. Use the five archetype names from Talk 1: <code>Frontier, closed</code>, <code>Mid-tier, closed</code>, <code>Small &amp; fast, closed</code>, <code>Large open, self-hosted</code>, <code>Small open, local</code>.</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>#</th><th>Job</th><th>The client's facts</th></tr>
+        <tr><td>1</td><td>Store-manager chat in German</td><td>1,115 stores × 3 questions a day. Answer within 2 seconds. Budget USD 300 a month.</td></tr>
+        <tr><td>2</td><td>Summarise supplier contracts</td><td>40 contracts a month. They hold secret prices. Legal: an outside vendor is fine only under an EU data-processing agreement.</td></tr>
+        <tr><td>3</td><td>Shelf-label checker on store handheld scanners</td><td>The scanner has 4 GB of RAM. There is no Wi-Fi in the back rooms.</td></tr>
+        <tr><td>4</td><td>Rossmann's "own model"</td><td>IT wants a model tuned on 5 years of internal store reports. Data must stay in Rossmann's own cloud. They have 2 ML engineers.</td></tr>
+      </table></div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>What to do</th></tr>
+        <tr><td>A.1</td><td>For each job, underline the one fact that is a <b>hard rule</b> (must) and the ones that are <b>preferences</b> (nice to have). A hard rule removes options; a preference only ranks them.</td></tr>
+        <tr><td>A.2</td><td>Open Talk 1's "Try it: pick a scenario, then argue with the weights". Set the weights for your job. Write down which archetype comes top. Then check: does it break a hard rule? If yes, it is out, whatever its score.</td></tr>
+        <tr><td>A.3</td><td>Fill the row in <code>memo/archetype_picks.md</code>. "Road" is one of: direct, gateway, self-hosted, local (refer Talk 2 if needed).</td></tr>
+        <tr><td>A.4</td><td>The last column is the one the client will attack: "What would make you switch". Write a measurable trigger, not "if it does not work".</td></tr>
+      </table></div>
+      <p class="not"><b>No test for this one.</b> There is no single right wording, so the class judges it together in Show &amp; tell. Your file is your notes for that discussion.</p>
+      <p class="fb">How it runs: pairs work alone for 25 minutes. The trainer gives hints only. At 10:15 every pair must have all 4 rows filled.</p>
+
+    </div>
+  </details>
+
+  <details class="sec" id="t3">
+    <summary><span class="kind k-show">Show &amp; tell</span><span class="eyebrow">10:20 · 25 min</span><span class="topic">Topic: Selection criteria</span><h2>Show &amp; tell: defend one pick, then the client changes a fact</h2></summary>
+    <div class="body">
+
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Six pairs defend one Challenge A pick each to the client. Everyone else learns which arguments hold up and which do not.</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Part</th><th>Time</th><th>Rule</th></tr>
+        <tr><td>Pick</td><td class="num">0:00</td><td>The trainer calls a pair at random and names the job (1 to 4). You do not choose.</td></tr>
+        <tr><td>Defend</td><td class="num">1 min</td><td>Say the archetype, the hard rule that decides it, and the risk you accept. Read from your file.</td></tr>
+        <tr><td>Pushback</td><td class="num">2 min</td><td>The client changes one fact. You must say <b>switch</b> or <b>hold</b>, and why, in one sentence. Then the room votes: convinced or not.</td></tr>
+      </table></div>
+      <div class="card"><div class="k">What convinces the client</div>
+        <ol>
+          <li>You name the <b>hard rule</b> first, then the preference.</li>
+          <li>You say what you give up. "No risk" never convinces.</li>
+          <li>When a fact changes, you change the plan only if that fact breaks your hard rule. Changing your mind on every push is as bad as never changing it.</li>
+        </ol>
+      </div>
+      <p class="not">If your pair is not called, you still vote, and you write one thing you would change in your own file. Commit it again if you change it.</p>
+
+    </div>
+  </details>
+
+  <details class="sec" id="t4">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">10:45 · 15 min</span><span class="topic">Topic: Model access</span><h2>Talk 2: three roads to a model, Ollama, a model registry</h2></summary>
+    <div class="body">
+
+    <div class="part">Part 4 · Model access</div>
+    <h3 class="ph">Three roads to a model</h3>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Your lab compares four models on the same 20 questions: three hosted ones and one on your own machine. Do you need three accounts, three SDKs and three bills? Not necessarily. There are three roads from your code to a model, and choosing the road is a separate decision from choosing the model.</span>
+    </div>
+    <h4>Tiny worked example: what one call actually sends and receives</h4>
+    <p>Whatever the provider, a call is a web request carrying four things in and two things out:</p>
+    <div class="grid3">
+      <div class="card"><span class="k">In · model</span><span>Which model, by ID, e.g. <code>claude-sonnet-5-5</code></span></div>
+      <div class="card"><span class="k">In · system</span><span>Standing instructions: "You are a retail analyst for Rossmann…"</span></div>
+      <div class="card"><span class="k">In · messages</span><span>The conversation so far</span></div>
+      <div class="card"><span class="k">In · limits</span><span>Max output tokens, and similar settings</span></div>
+      <div class="card"><span class="k">Out · text</span><span>The answer</span></div>
+      <div class="card"><span class="k">Out · usage</span><span>Input and output token counts: your bill</span></div>
+    </div>
+    <p>Say the response reports <code>input_tokens: 1,512</code> and <code>output_tokens: 284</code> on Sonnet 5.5. The bill: 1,512 × $2 / 1M + 284 × $10 / 1M = $0.0030 + $0.0028 = <b>$0.0059</b>.</p>
+    <p>Now the manager asks a follow-up of 40 tokens. The model remembers nothing between calls, so you resend everything: 1,512 + 284 + 40 = <b>1,836 input tokens</b> for turn 2. Long chats cost more every turn.</p>
+    <div class="analogy">
+      <span><b>Analogy:</b> ordering food delivery. You send the restaurant (model), special instructions (system), your order (messages) and "no more than two boxes" (max tokens). You get the food (text) and a bill itemised by weight (usage). The API key is your payment card.</span>
+      <span class="breaks"><b>Where it breaks:</b> a restaurant remembers its regulars. An LLM API remembers nothing between calls, so every order must repeat the whole conversation.</span>
+    </div>
+    <h4>Try it: the three roads</h4>
+    <div class="row" id="roadTabs"></div>
+    <div class="path" id="roadPath"></div>
+    <div class="scroll"><table><tbody id="roadTable"></tbody></table></div>
+    <div class="analogy" id="roadAnalogy"></div>
+    <h4>Same question, three SDKs: spot the four ingredients</h4>
+    <div class="row" id="codeTabs"></div>
+    <pre class="code" id="codeBox"></pre>
+    <p class="fb" id="codeNote"></p>
+    <div class="real"><b>Why the third tab matters: one request format that many servers accept</b>
+      <ul>
+        <li><b>The problem:</b> every vendor could invent its own request format. Then switching models means rewriting your code.</li>
+        <li><b>What happened:</b> OpenAI's chat API came first and became popular. Its request format is the JSON body below, sent to an address ending in <code>/v1/chat/completions</code>.</li>
+        <li><b>So others copied it:</b> OpenRouter, Ollama, vLLM and Google's Gemini (on a separate address) accept the same JSON. Nobody signed an agreement. That is why it is called an <b>informal</b> standard.</li>
+        <li><b>What you gain:</b> one client library reaches all of them. You change only the address (<code>base_url</code>), the key and the <code>model</code> name. This is how the lab's single <code>ask()</code> function calls every road.</li>
+        <li><b>What you give up:</b> each vendor's newest features show up first in its own SDK, not in the shared format.</li>
+      </ul>
+      <pre class="code">POST https://openrouter.ai/api/v1/chat/completions      (or http://localhost:11434/v1/chat/completions for Ollama)
+{
+  "model": "meta-llama/llama-3.3-70b-instruct",          (for Ollama: "llama3.2:3b")
+  "messages": [
+    {"role": "system", "content": "You are a Rossmann sales analyst."},
+    {"role": "user",   "content": "Which store sold the most?"}
+  ],
+  "max_tokens": 300
+}</pre>
+      <span>Only the first line and the <code>model</code> value change between the two servers. The rest is the same.</span>
+    </div>
+    <p class="not"><b>What a gateway does not do:</b> make any model smarter. OpenRouter passes your request to the provider and back. It does add one more company to the data path, so for confidential client data, read its data policy or go direct.</p>
+  
+    <div class="part">Part 5 · Local models</div>
+    <h3 class="ph">Run an open model on your own machine with Ollama</h3>
+    <div class="problem">
+      <b>The problem</b>
+      <span>A store manager wants a demo on the back-office laptop: 8 GB of memory, unreliable Wi-Fi, and confidential sales figures. A hosted model needs internet and sends the data out. Can a model run on that laptop, and which one fits?</span>
+    </div>
+    <p><b>Ollama</b> is a free tool that downloads open-weight models, runs them on your CPU or GPU, and serves them at <code>http://localhost:11434</code> with an OpenAI-compatible API. Ollama is the runner; Llama, Gemma, Qwen and Mistral are the models it runs.</p>
+    <pre class="code"><span class="c"># 1. download a small model once (~2 GB)</span>
+ollama pull llama3.2:3b
+<span class="c"># 2. chat in the terminal</span>
+ollama run llama3.2:3b "Why might store sales dip after a holiday?"
+<span class="c"># 3. or call it from Python with base_url="http://localhost:11434/v1" (Part 4, third tab)</span></pre>
+    <h4>Tiny worked example: will it fit?</h4>
+    <p>Memory needed ≈ <b>parameters × bytes per parameter</b>, plus about 20% for the runtime and the attention cache. <b>Quantization</b> stores each parameter in fewer bits; Ollama's defaults are usually 4-bit, which is half a byte.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Model</th><th>Precision</th><th>Sum</th><th>Needs</th><th>8 GB laptop?</th></tr></thead>
+      <tbody>
+        <tr><td>3B</td><td>4-bit (0.5 byte)</td><td class="num">3 × 0.5 = 1.5 GB, + 20%</td><td class="num">1.8 GB</td><td>Fits easily</td></tr>
+        <tr><td>8B</td><td>4-bit</td><td class="num">8 × 0.5 = 4 GB, + 20%</td><td class="num">4.8 GB</td><td>Tight, close other apps</td></tr>
+        <tr><td>8B</td><td>16-bit (2 bytes)</td><td class="num">8 × 2 = 16 GB, + 20%</td><td class="num">19.2 GB</td><td class="hl">No</td></tr>
+        <tr><td>70B</td><td>4-bit</td><td class="num">70 × 0.5 = 35 GB, + 20%</td><td class="num">42 GB</td><td class="hl">No, needs a data-centre GPU</td></tr>
+      </tbody>
+    </table></div>
+    <h4>Try it: model size × precision × machine</h4>
+    <div class="grid3">
+      <div class="ctl"><label for="psz">Model size: <b class="num" id="pszOut"></b></label><input type="range" id="psz" min="0" max="10" value="3"></div>
+      <div class="ctl"><label for="prec">Precision</label><select id="prec"><option value="2">16-bit (as trained)</option><option value="1">8-bit</option><option value="0.5" selected>4-bit (Ollama default)</option></select></div>
+      <div class="ctl"><label for="mach">Machine</label><select id="mach"><option value="8">Laptop, 8 GB RAM</option><option value="16">Laptop, 16 GB RAM</option><option value="15">Colab free T4 GPU, 15 GB</option><option value="80">One 80 GB data-centre GPU</option></select></div>
+    </div>
+    <div class="meter" aria-hidden="true"><div id="memBar"></div></div>
+    <p class="verdict" id="memOut" aria-live="polite"></p>
+    <div class="analogy">
+      <span><b>Analogy:</b> a home coffee machine vs a café. Once bought, every cup is free, it works when the café is closed (no internet), and nobody sees what you drink (data stays on the machine).</span>
+      <span class="breaks"><b>Where it breaks:</b> your home machine makes a different, smaller coffee. A 3B model on a laptop is a different model from the frontier ones, not the same model run locally, and it is clearly weaker on hard reasoning and arithmetic.</span>
+    </div>
+    <p class="not"><b>Watch for the silent cut-off:</b> Ollama's default context window is small (a few thousand tokens, depending on version). Anything longer is cut off <b>without an error</b>, and the answers just get worse. The lab sets the context to 8,192 tokens with <code>OLLAMA_CONTEXT_LENGTH</code>. If a local model's answers look oddly wrong on a long prompt, check this first.</p>
+  
+    <div class="part">Part 6 · Prompt &amp; model management</div>
+    <h3 class="ph">Make switching models a one-line change</h3>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Sprint 2, the client says: <i>"Our cloud contract changed, move the copilot to Gemini."</i> In one team's repo the model ID is typed in 14 places across 6 files, and the system prompt is pasted inline in four of them, each slightly different. The switch takes a week and nobody can say which prompt produced last month's answers. The Day 4 agenda calls this "prompt and model management without a cloud dependency".</span>
+    </div>
+    <p>Four habits make a switch cost one line:</p>
+    <div class="grid2">
+      <div class="card"><span class="k">1 · Model names in config</span><span>One file maps a <b>role</b> (fast, smart, offline) to a provider and model ID. Code asks for a role, never a model.</span></div>
+      <div class="card"><span class="k">2 · Prompts in files, in Git</span><span>Each prompt has a version label, so every answer can be traced to the exact prompt and rolled back.</span></div>
+      <div class="card"><span class="k">3 · One <code>ask()</code> function</span><span>It hides each vendor's SDK. The rest of the app never imports a vendor library.</span></div>
+      <div class="card"><span class="k">4 · Log every call</span><span>Model, prompt version, tokens, seconds, cost. This becomes today's benchmark table and Sprint 2's traces.</span></div>
+    </div>
+    <h4>Try it: switch the "smart" role to another provider</h4>
+    <div class="row" id="cfgTabs"></div>
+    <div class="grid2">
+      <div><div class="eyebrow">config/models.yaml</div><pre class="code" id="cfgYaml"></pre></div>
+      <div><div class="eyebrow">app code (unchanged)</div><pre class="code"><span class="c"># the app asks for a role, not a model</span>
+answer = ask(
+    role="smart",
+    prompt="answer_v2",
+    question="Store 262 promo uplift?",
+)</pre></div>
+    </div>
+    <div class="eyebrow">logs/calls.csv · newest row</div>
+    <div class="scroll"><table><thead><tr><th>role</th><th>provider</th><th>model</th><th>prompt</th><th>in</th><th>out</th><th>sec</th><th>cost $</th></tr></thead><tbody id="cfgLog"></tbody></table></div>
+    <p class="fb" id="cfgNote" aria-live="polite"></p>
+    <div class="analogy">
+      <span><b>Analogy:</b> a restaurant's recipe binder. If recipes live only in the head chef's memory, the kitchen stops when the chef leaves. Written, versioned recipes let any chef cook them.</span>
+      <span class="breaks"><b>Where it breaks:</b> a prompt is not a precise recipe. The same prompt can behave differently on another model, so after every switch you re-run your test questions before trusting it. That is what the lab's 20 questions are for.</span>
+    </div>
+    <p class="fb">Ready-made versions of the same idea: LiteLLM (one interface to many providers) and LangChain's chat-model classes, which you'll use from Sprint 2.</p>
+  
+    </div>
+  </details>
+
+  <details class="sec" id="t5">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">11:15 · 75 min</span><span class="topic">Topic: Model access · benchmark</span><h2>Challenge B: benchmark 4 models on 20 Rossmann questions</h2></summary>
+    <div class="body">
+
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>One results table that shows quality, speed and cost for 4 models on the same 20 Rossmann questions. It is saved as 3 CSV files in <code>day4-starter/results/</code>. Your memo is built from them.</p>
+      </div>
+      <div class="card"><div class="k">What you do</div>
+        <p>Pairs work alone; the trainer gives hints only. You do not write code. In VS Code you run <code>src/benchmark.py</code> one step at a time, read what each step prints, and answer its check question. No Colab, no GPU, no API key: it needs only Python and pandas. Each step is one stage:</p>
+        <div class="stages" aria-label="Benchmark stages"><span>Setup</span><i>→</i><span>Data</span><i>→</i><span>Questions</span><i>→</i><span>Registry</span><i>→</i><span>Call</span><i>→</i><span>Score</span><i>→</i><span>Compare</span></div>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Role in the registry</th><th>What it is</th><th>Road</th></tr>
+        <tr><td><code>hosted-large</code></td><td>a big, careful closed model</td><td>gateway (OpenRouter)</td></tr>
+        <tr><td><code>hosted-fast</code></td><td>a small, fast closed model</td><td>gateway (OpenRouter)</td></tr>
+        <tr><td><code>hosted-open</code></td><td>a large open-weights model, hosted for you</td><td>gateway (OpenRouter)</td></tr>
+        <tr><td><code>local-small</code></td><td>a 3B open model on your own machine</td><td>local (Ollama)</td></tr>
+      </table></div>
+      <div class="problem"><b>Saved answers, not real calls</b>
+        <span>The script scores saved <b>practice answers</b> (<code>data/practice_answers.json</code>), written for this lab to show the mistakes each kind of model usually makes. They are not a real test of any named model. Everyone gets the same numbers, so the class can argue about the same table. You see real calls in Guided lab 2 after lunch.</span>
+      </div>
+      <h3 class="ph">Steps, expected output and check questions</h3>
+      <p>In the VS Code terminal, inside <code>day4-starter</code>, run each command in turn. Each one runs all steps up to that number, so the newest output is at the bottom.</p>
+      <p class="fb">Expected outputs were checked by running the script.</p>
+      <div class="scroll"><table>
+        <tr><th>Command</th><th>What the step does</th><th>Expected output (bottom of the screen)</th><th>Check question</th></tr>
+        <tr><td><span class="st">Setup</span><br><code>python -m src.benchmark --upto 1</code></td><td>Checks the setup.</td><td><code>Setup done</code></td><td>None</td></tr>
+        <tr><td><span class="st">Data</span><br><code>--upto 2</code></td><td>Builds 6 stores × 14 days of Rossmann-style data. Fixed seed, so everyone gets the same rows.</td><td><code>(84, 8)</code>, then 8 rows of store 1. First row: <code>1  2015-07-01  3  1  0  0  5105  549</code></td><td><b>2.1</b> Store 1 has <code>Sales</code> 0 on 2015-07-05. Why? Look at <code>Open</code>.</td></tr>
+        <tr><td><span class="st">Questions</span><br><code>--upto 3</code></td><td>Writes the 20 questions. Computes each right answer with pandas. Reads the prompt from <code>prompts/rossmann_analyst_v1.txt</code>.</td><td><code>20 questions</code>, a 20-row table, then <code>Data block: 2,786 characters, about 696 tokens</code></td><td><b>3.1</b> What is the expected answer for Q04?<br><b>3.2</b> Which store type is store 4 (Q06)?</td></tr>
+        <tr><td><span class="st">Registry</span><br><code>--upto 4</code></td><td>Reads <code>config/models.json</code>: role → road, model ID, price.</td><td>A table with 4 rows: <code>hosted-large</code>, <code>hosted-fast</code>, <code>hosted-open</code>, <code>local-small</code></td><td><b>4.1</b> Which role has <code>price_in</code> 0.0? Why is it zero?</td></tr>
+        <tr><td><span class="st">Call</span><br><code>--upto 5</code></td><td>Loads the 80 practice answers as a call log. Saves <code>results/benchmark_raw.csv</code>.</td><td><code>80 practice answers loaded</code>, <code>(80, 11)</code>, then 4 rows. <code>hosted-large</code>: <code>5.2  1199.8  28.7</code></td><td><b>5.1</b> Which role has the highest average <code>seconds</code>?<br><b>5.2</b> Step 3 said about 696 tokens. Why is <code>tokens_in</code> about 1,200?</td></tr>
+        <tr><td><span class="st">Score</span><br><code>--upto 6</code></td><td>Marks Q01 to Q15 (1 = right, 0 = wrong) and Q16 to Q20 (saved judge scores 0 to 2). Saves <code>results/benchmark_scored.csv</code>.</td><td>A 15-row table of 1s and 0s, then a 5-row table of judge scores. Last line: <code>Saved results/benchmark_scored.csv</code></td><td><b>6.1</b> Which questions did <code>hosted-fast</code> get wrong?<br><b>6.2</b> In <code>results/benchmark_scored.csv</code>, find Q05 for <code>local-small</code>. Why is it 0?<br><b>6.3</b> Which role scored 0 on Q17? Read its <code>judge_note</code>.</td></tr>
+        <tr><td><span class="st">Compare</span><br><code>--upto 7</code></td><td>Builds the results table. Saves <code>results/summary.csv</code>.</td><td>4 rows. First row: <code>hosted-large  97.5  100.00  100.00  90.0  4.30  7.19  2.69  269.61</code></td><td><b>7.1</b> Which role has the best quality? What is its cost per month?<br><b>7.2</b> Which hosted role is cheapest per month?</td></tr>
+      </table></div>
+      <p class="fb">Read the code too: open <code>src/benchmark.py</code>. Each step is one block in <code>main()</code>. The scorer is <code>score_exact()</code> and <code>score_refuse()</code>.</p>
+      <h3 class="ph">Run it end to end</h3>
+      <ol>
+        <li><code>python -m src.benchmark</code>. Expected: Steps 1 to 7 with no error, last line <code>Saved results/summary.csv</code>.</li>
+        <li><code>python -m pytest tests/test_deliverables.py::test_results_files_have_all_rows</code>. Expected last line: <code>1 passed</code>.</li>
+        <li><b>Client question:</b> "Which model got the facts right <i>and</i> refused to invent numbers, and what would it cost us a month?" Answer it from <code>results/summary.csv</code> in one sentence. One pair reads it out.</li>
+      </ol>
+      <h3 class="ph">Commit</h3>
+      <pre class="code">git add results
+git commit -m "Day 4: Challenge B benchmark results"</pre>
+      <p>Expected: a line starting <code>[main</code>. Run <code>git status --short</code> first: nothing in <code>tests/</code> may change.</p>
+
+      <div class="card"><div class="k">How it runs</div>
+        <p>Pairs work through all 7 steps on their own. Write each check answer on paper (number and one line). The trainer gives hints only. At 12:10 the trainer picks pairs at random to read out check answers. Stuck for more than 2 minutes? Ask your buddy first, then raise your hand.</p>
+      </div>
+      <div class="card"><div class="k">Finished early? Mistake hunt</div>
+        <p>Open <code>results/benchmark_scored.csv</code>. Filter <code>score</code> = 0. For every wrong row, write its <code>qid</code>, <code>model</code> and one of 4 mistake types: <b>maths</b> (a percentage or average is wrong), <b>date</b>, <b>format</b> (no <code>ANSWER:</code> line), <b>invented</b> (a number that is not in the data). Which type is most common for <code>local-small</code>? Which type would hurt Rossmann most? Bring both answers to Challenge 1.</p>
+      </div>
+      <h3 class="ph">How the score works (read before Step 6)</h3>
+      
+    <div class="part">Part 9 · The benchmark</div>
+    <h3 class="ph">How today's lab measures quality, latency and cost</h3>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Your memo has to say <i>"we recommend model X"</i> with evidence. Leaderboards don't know Rossmann's data. So you run the same 20 Rossmann questions through each model and measure three things: is it right, how long did it take, what did it cost.</span>
+    </div>
+    <div class="grid3">
+      <div class="card"><span class="k">12 exact questions</span><span>"What were the total sales of store 3 over the whole period?" The right answer is computed with pandas. The model must end with a line <code>ANSWER: &lt;value&gt;</code>, which is compared within a small rounding tolerance.</span></div>
+      <div class="card"><span class="k">3 "not in data" questions</span><span>Asked about something the data doesn't contain. Full marks only if the model refuses to guess, e.g. <code>ANSWER: NOT IN DATA</code>. This is Day 3's hallucination test.</span></div>
+      <div class="card"><span class="k">5 open questions</span><span>"Should Rossmann run promotions more often at store 4?" Scored 0, 1 or 2 by a second LLM (a "judge") against a short rubric.</span></div>
+    </div>
+    <h4>Tiny worked example: cost per 1,000 questions</h4>
+    <p>The lab prompt is about 1,000 input tokens (the data table plus the question) and the answer about 150 output tokens.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Model</th><th>Per question</th><th>Per 1,000 questions</th></tr></thead>
+      <tbody>
+        <tr><td>Claude Haiku 5.5</td><td class="num">1,000 × 0.10/1M + 150 × 0.50/1M = $0.000175</td><td class="num"><b>$0.18</b></td></tr>
+        <tr><td>Claude Sonnet 5.5</td><td class="num">1,000 × 2/1M + 150 × 10/1M = $0.0035</td><td class="num"><b>$3.50</b></td></tr>
+        <tr><td>Local model (Ollama)</td><td class="num">$0 per call</td><td class="num"><b>$0</b> + the machine</td></tr>
+      </tbody>
+    </table></div>
+    <p class="fb">Models with "thinking" bill those tokens as output too, so read the real output token count from <code>usage</code>, don't assume 150. The lab does this for you.</p>
+    <h4>Try it: you are the scorer</h4>
+    <p>Five real-looking answers. Decide how the automatic scorer marks each one. These are made-up answers to two of the lab's real questions. The pandas answer for Q01 (store 3's total sales) is <b>110,322</b>, tolerance ±0.5%. Q15 asks for store 1's sales in August 2015, which isn't in the data (it covers 1–14 July 2015).</p>
+    <div class="sort" id="scoreSorter"></div>
+    <div class="stats" id="scoreScore"></div>
+    <p class="real"><b>Latency:</b> report the <b>median</b> seconds and the <b>slowest 10%</b> (p90), not the average. One 30-second timeout makes an average useless, and the store manager remembers the slow ones.</p>
+    <p class="not"><b>What the benchmark does not prove:</b> that a model is good in general. Twenty questions on 6 stores × 14 days is a small, fixed test. It is enough to choose between models for this task and to catch regressions after a switch. Sprint 2 grows it into a 50-question golden set.</p>
+  
+
+    </div>
+  </details>
+
+  <details class="sec" id="t6">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">1:30 · 45 min</span><span class="topic">Topic: OpenRouter · Ollama · free keys</span><h2>Guided lab 2: real calls with no company key (trainer walkthrough)</h2></summary>
+    <div class="body">
+
+      <div class="problem"><b>Trainer walkthrough</b>
+        <span>Learner laptops cannot open Colab, so the trainer runs this lab on the projector. Watch each step and answer the check questions with your pair.</span>
+      </div>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Your own <b>real</b> results for up to 3 models, saved as <code>results/live_summary.csv</code>, and a side-by-side table: the local model's practice score from Challenge B against its real score now.</p>
+      </div>
+      <div class="card"><div class="k">No company key needed</div>
+        <p>Every role below is free. A role with no key is <b>skipped, not failed</b>. <code>local-small</code> alone is enough to finish the lab.</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Role</th><th>Road</th><th>What you need</th><th>Free-tier limit (check on the day)</th></tr>
+        <tr><td><code>local-small</code></td><td>local (Ollama on the Colab GPU)</td><td>nothing</td><td>none; only Colab's GPU time</td></tr>
+        <tr><td><code>free-gemini</code></td><td>direct (Google AI Studio)</td><td>your own free key from <code>aistudio.google.com</code></td><td>about 15 requests a minute on flash-lite models</td></tr>
+        <tr><td><code>free-router</code></td><td>gateway (OpenRouter)</td><td>your own free account at <code>openrouter.ai</code>; no card for <code>:free</code> models</td><td>about 20 a minute and 50 a day</td></tr>
+      </table></div>
+      <h3 class="ph">Steps</h3>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>What you do</th><th>Expected output</th><th>Check question</th></tr>
+        <tr><td><b>1</b></td><td>In Colab: <b>File → Upload notebook</b>, pick <code>notebooks/day4-benchmark-lab.ipynb</code>. <b>Runtime → Change runtime type → T4 GPU → Save</b>. Then click inside the <b>Part 2</b> title cell and choose <b>Runtime → Run before</b>.</td><td>Step 7's table is on screen.</td><td>None</td></tr>
+        <tr><td><b>2 · Keys (optional)</b></td><td><b>Gemini:</b> <code>aistudio.google.com</code> → <b>Get API key → Create API key</b>. <b>OpenRouter:</b> <code>openrouter.ai</code> → sign up → <b>Keys → Create key</b>. In Colab: <b>key icon → Add new secret</b>, names <code>GEMINI_API_KEY</code> and <code>OPENROUTER_API_KEY</code>, <b>Notebook access</b> on. Never paste a key into a cell.</td><td>Two secrets in the key panel, switches on.</td><td>None</td></tr>
+        <tr><td><span class="st">Setup</span><br><b>Step 9</b></td><td>Installs Ollama, starts it with an 8,192-token context, downloads the local model (3 to 5 minutes). Reports which keys it found.</td><td><code>GPU: True | local model: llama3.2:3b</code><br><code>Gemini key:     found</code> or <code>missing (role skipped)</code><br><code>OpenRouter key: found</code> or <code>missing (role skipped)</code></td><td>None</td></tr>
+        <tr><td><span class="st">Registry</span><br><b>Step 10</b></td><td>Asks each service which free models it offers and picks one. Nothing is typed by hand, because free model IDs change often.</td><td><code>Live roles: ['local-small', 'free-gemini', 'free-router']</code> (only the roles with keys), one <code>role -&gt; model ID</code> line each, then <code>Judge: free-gemini</code> or <code>Judge: none (...)</code></td><td><b>10.1</b> Which model IDs did the notebook pick? Write them in your memo notes.</td></tr>
+        <tr><td><span class="st">Call</span><br><b>Step 11</b></td><td>One smoke-test question per role, then all 20 questions. Free roles pause between calls. About 2 minutes per free role.</td><td><code>smoke local-small ... err=None ...</code> per role, then one line per question, then <code>(N, 9)</code> where N = 20 × the number of live roles</td><td><b>11.1</b> Did any call print <code>ERR</code>? Copy the first 10 words. What does it mean? (refer the common errors table below)</td></tr>
+        <tr><td><span class="st">Score</span><br><b>Step 12</b></td><td>Same scorer as Step 6 on the real answers. Saves <code>results/live_benchmark_scored.csv</code>.</td><td><code>1 = right, 0 = wrong</code>, then 15 rows × the live roles</td><td><b>12.1</b> For <code>local-small</code>, which exact questions were wrong live? Same kind of mistake as the practice answers?<br><b>12.2</b> Did any live role invent a number for Q13, Q14 or Q15? Read it out.<br><b>12.3</b> (no Gemini key only) Score <code>local-small</code>'s Q16 and Q17 yourself: 0, 1 or 2.</td></tr>
+        <tr><td><span class="st">Compare</span><br><b>Step 13</b></td><td>The Step 7 table for the live roles, saved as <code>results/live_summary.csv</code>. Then practice vs live for <code>local-small</code>.</td><td>A table with one row per live role, then a 2-row table: <code>practice (Part 1)</code> 37.5 and <code>live (Part 2)</code> with the live number</td><td><b>13.1</b> Live <code>local-small</code> quality vs practice (37.5): higher or lower? One reason.<br><b>13.2</b> Which live role would you trust for store managers today? Name the one number that decides it.</td></tr>
+      </table></div>
+      <p class="fb">Live numbers depend on which keys exist, which free model was picked, and how busy the free servers are. Never quote a free-tier speed to a client as the production number.</p>
+
+      <h3 class="ph">Common errors in Guided lab 2</h3>
+      <div class="scroll"><table>
+        <tr><th>You see</th><th>What it means</th><th>Do this</th></tr>
+        <tr><td><code>Gemini key: missing (role skipped)</code></td><td>The secret name is wrong, or Notebook access is off.</td><td>Key icon: the name must be exactly <code>GEMINI_API_KEY</code>, and the Notebook access switch on. Run Step 9 again.</td></tr>
+        <tr><td><code>ERR</code> with <code>429</code> or <code>RESOURCE_EXHAUSTED</code></td><td>Too many requests: you hit the free tier's per-minute or per-day limit.</td><td>Wait one minute and run Step 11 again. If it says "per day", that key is done for today: the role is skipped, carry on with the others.</td></tr>
+        <tr><td><code>ERR</code> with <code>401</code> or <code>403</code></td><td>The key is wrong, or the free model needs a privacy setting.</td><td>Copy the key again. On OpenRouter, open <b>Settings → Privacy</b> and allow free model providers, then retry.</td></tr>
+        <tr><td><code>ERR</code> with <code>404</code> or "model not found"</td><td>The free model ID was removed since the list was read.</td><td>Run Step 10 again; it picks another one.</td></tr>
+        <tr><td><code>Connection refused</code> on <code>local-small</code></td><td>Ollama is not running (Colab restarted).</td><td>Run Step 9 again.</td></tr>
+        <tr><td><code>GPU: False</code></td><td>You are on a CPU runtime, or Colab's free GPU quota is used up.</td><td>The notebook switches to the 1B model. It is slow (about 10 minutes) but works. Or pair with a neighbour who has a GPU.</td></tr>
+        <tr><td><code>judge_pct</code> is <code>NaN</code></td><td>No Gemini key, so nothing judged the open questions.</td><td>That is expected. Do Check 12.3 by hand.</td></tr>
+      </table></div>
+
+    </div>
+  </details>
+
+  <details class="sec" id="t7">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">2:15 · 30 min</span><span class="topic">Topic: Prompt &amp; model management · Copilot</span><h2>Guided lab 3: build pick_model() with Copilot until the tests pass</h2></summary>
+    <div class="body">
+
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p><code>src/pick_model.py</code> picks the best model role under the client's rules, and <code>python -m pytest tests/test_pick_model.py</code> shows <code>5 passed</code>. In Challenge 3 you use it live when the client changes a rule.</p>
+      </div>
+      <div class="card"><div class="k">The rules the function follows</div>
+        <p>Read the docstring in <code>src/pick_model.py</code> first. In plain words: from <code>summary.csv</code>, keep only the roles that meet every rule (refuse rate, slowest-answer time <code>p90_s</code>, monthly cost, allowed roles). Of those, return the one with the best <code>quality_pct</code>. On a tie, the cheaper one. If none is left, return <code>None</code>.</p>
+      </div>
+      <div class="problem"><b>Same setup for everyone, so the results are comparable</b>
+        <span>Copilot's answer changes with the model, the mode, and what is already in the chat. Today we fix all three. Success is judged by the tests, not by how the code looks.</span>
+      </div>
+      <h3 class="ph">Steps</h3>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>What you do</th><th>Expected</th></tr>
+        <tr><td>3.1</td><td>Run <code>python -m pytest tests/test_pick_model.py</code>.</td><td><code>5 failed</code>, each with <code>NotImplementedError</code>.</td></tr>
+        <tr><td>3.2</td><td>Open Copilot Chat. Click <b>New Chat</b> (the <b>+</b> at the top) so the chat is empty. Set the mode to <b>Ask</b>. In the model picker choose <b>GPT Luna</b>. If GPT Luna is not in your list, choose <b>Gemini Neon</b>.</td><td>An empty chat, mode Ask, GPT Luna (or Gemini Neon) shown.</td></tr>
+        <tr><td>3.3</td><td>Open <code>src/pick_model.py</code> in the editor and keep it the active tab. Paste this prompt exactly:
+<pre class="code">Write the body of the function pick_model in src/pick_model.py.
+Follow its docstring exactly. Use pandas filtering on the
+summary DataFrame. Do not change the function name, its
+parameters, main(), or any other file. Reply with the whole
+function only.</pre></td><td>A function of about 12 to 15 lines with filters on <code>refuse_pct</code>, <code>p90_s</code>, <code>cost_per_month</code> and the index, then a sort.</td></tr>
+        <tr><td>3.4</td><td>Replace the line <code>raise NotImplementedError(...)</code> with the body Copilot gave. Keep the docstring. Save.</td><td>No red underlines in the file.</td></tr>
+        <tr><td>3.5</td><td>Run <code>python -m pytest tests/test_pick_model.py</code>.</td><td><code>5 passed</code></td></tr>
+        <tr><td>3.6</td><td>Still failing? Copy the <b>first</b> failing test name and its last error line. In the <b>same</b> chat type: <code>This test fails: &lt;paste&gt;. Fix pick_model only.</code> Repeat at most twice. Then compare with your buddy's code, line by line.</td><td><code>5 passed</code></td></tr>
+        <tr><td>3.7</td><td>Explain to your buddy, line by line, what each filter does. Your buddy points at one line; you say what breaks if it is deleted.</td><td>Both of you can explain every line.</td></tr>
+        <tr><td>3.8</td><td>Try it on your own results (from Challenge B):
+<pre class="code">python -m src.pick_model
+python -m src.pick_model --max-cost 50
+python -m src.pick_model --max-p90 2</pre></td><td><code>hosted-large</code><br><code>hosted-fast</code><br><code>No role meets every rule</code></td></tr>
+      </table></div>
+      <p class="fb">Your neighbour's code may look different from yours and still pass. That is normal: there are many correct ways to write it. The tests are the contract.</p>
+      <h3 class="ph">Commit</h3>
+      <pre class="code">git add src
+git commit -m "Day 4: Guided lab 3 pick_model passes 5 tests"</pre>
+      <p>Expected: a line starting <code>[main</code>. Run <code>git status --short</code> first: nothing in <code>tests/</code> may change.</p>
+
+    </div>
+  </details>
+
+  <details class="sec" id="t8">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">2:45 · 15 min</span><span class="topic">Topic: Enterprise adoption</span><h2>Talk 3: which ideas first, when not to use AI, build vs buy</h2></summary>
+    <div class="body">
+
+    <div class="part">Part 7 · Enterprise adoption</div>
+    <h3 class="ph">Which AI ideas are worth building first?</h3>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Rossmann's operations team has six AI ideas and budget for one pilot this quarter. As forward-deployed engineers, you're the people in the room asked: <i>"Which one first?"</i> A good demo of any of them takes a day. Getting one used daily by 1,115 store managers is where projects stall, and the blockers are rarely the model.</span>
+    </div>
+    <div class="grid3">
+      <div class="card"><span class="k">Data</span><span>Answers live in messy, scattered or restricted data. Day 2's decision log is where this starts.</span></div>
+      <div class="card"><span class="k">Trust</span><span>Nobody can say how often it's right, so nobody signs off. Sprint 2 adds evaluation.</span></div>
+      <div class="card"><span class="k">Cost at scale</span><span>Fine for 10 test users, alarming for 10,000 daily ones. Day 7.</span></div>
+      <div class="card"><span class="k">Risk</span><span>Personal data, wrong answers, prompt injection. Day 7 and later sprints.</span></div>
+      <div class="card"><span class="k">People &amp; process</span><span>If it doesn't fit how staff work, they stop using it. An unused tool has no value.</span></div>
+      <div class="card"><span class="k">The usual path</span><span>Explore → pilot (one use case, real users, measured) → production → scale. Your four sprint defenses follow it.</span></div>
+    </div>
+    <div class="analogy">
+      <span><b>Analogy:</b> a new dish at a restaurant chain. Cooking it once for the owner (the demo) is easy. Serving it the same way at 1,115 outlets, at a price people pay, with trained staff, is the real work.</span>
+      <span class="breaks"><b>Where it breaks:</b> a recipe gives the same dish every time. An LLM can give a different answer to the same question, so consistency needs ongoing measurement, not just a good recipe.</span>
+    </div>
+    <h4>Tiny worked example: put a number on "value"</h4>
+    <p><b>Value ≈ people who use it × how often × time (or money) saved each time.</b> Compare two ideas:</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Idea</th><th>People</th><th>How often</th><th>Saved each time</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>SOP Q&amp;A copilot</td><td class="num">1,115 store managers</td><td class="num">2 questions a day, each</td><td class="num">6 min</td><td class="num">13,380 min ≈ <b>223 hours a day</b></td></tr>
+        <tr><td>Review theme summariser</td><td class="num">40 area managers</td><td class="num">1 use a week, each</td><td class="num">30 min</td><td class="num">1,200 min a week ≈ <b>4 hours a day</b></td></tr>
+      </tbody>
+    </table></div>
+    <p>About 55× apart. These inputs are assumptions you agree with the client, and they go in the memo. <b>Effort</b> is the engineers' side: data readiness + integration work + risk to manage. The business owns the value score; you own the effort score.</p>
+    <p class="real"><b>How to use the matrix:</b> pick the first pilot from Quick wins, keep one Big bet on the roadmap, and name at least one idea where the answer is "not GenAI". The disagreements between teams ("why is forecasting high effort for you?") are where the learning is.</p>
+  
+    <div class="part">Part 8 · When not to use AI, build vs buy</div>
+    <h3 class="ph">Sometimes the right answer is plain code</h3>
+    <div class="problem">
+      <b>The problem</b>
+      <span>Idea #5: <i>"Use an LLM to check that every store's promo flag matches the promo calendar."</i> It sounds like AI work. It isn't. Challenge 2 asks you to justify at least one "do not use AI" case. This is the clearest kind.</span>
+    </div>
+    <h4>Tiny worked example: rule vs LLM on 100,000 rows</h4>
+    <div class="grid2">
+      <div class="card"><span class="k">Plain code</span><pre class="code" style="border:0;padding:0;background:transparent">df["promo_ok"] = df["Promo"] == df["Date"].isin(promo_days)</pre><span>One line. 100,000 rows in under a second. <b>$0.</b> Exact, and an auditor can read it.</span></div>
+      <div class="card"><span class="k">An LLM, one row per call</span><span>100,000 calls × $0.0003 (Haiku, Part 1) = <b>$30 a run</b>, minutes to hours of waiting, and if it's wrong just 1% of the time, <b>1,000 wrong flags</b> that look exactly like right ones.</span></div>
+    </div>
+    <div class="analogy">
+      <span><b>Analogy:</b> you wouldn't ask a well-read friend to add up 10,000 receipts from memory; you'd use a calculator. An LLM is the well-read friend: great with language and judgement, unreliable at exact sums and fixed rules.</span>
+      <span class="breaks"><b>Where it breaks:</b> the friend can be handed a calculator. In Sprint 3, agents let the LLM call a SQL query or a forecast model as a tool. Then the rule becomes "code computes, the LLM decides what to compute and explains the result".</span>
+    </div>
+    <h4>Try it: walk an idea through five questions</h4>
+    <div class="row" id="treePresets"></div>
+    <div class="sort" id="tree"></div>
+    <p class="not"><b>"Not GenAI" isn't "not AI".</b> Next week's sales per store is a classic machine-learning problem: a time-series model trained on Rossmann history makes the number, and an LLM explains it to the store manager. That is the capstone's design.</p>
+
+    <h4>Build vs buy: four rungs, not two choices</h4>
+    <div class="ladder" id="ladder">
+      <div data-r="0"><h4>Buy</h4><span>Use a finished product as it is.</span><span class="ex">Microsoft 365 Copilot, GitHub Copilot, a vendor's analytics chatbot</span></div>
+      <div data-r="1"><h4>Configure</h4><span>Set up a platform with your data and rules; little code.</span><span class="ex">no-code agent builders, a vendor search tool pointed at your SOPs</span></div>
+      <div data-r="2"><h4>Build on APIs</h4><span>Write your own app around hosted or open models.</span><span class="ex">the Rossmann copilot: Python + Claude/Gemini + RAG + agents</span></div>
+      <div data-r="3"><h4>Train / fine-tune</h4><span>Adapt model weights on your own data.</span><span class="ex">fine-tune an open model on years of store tickets</span></div>
+    </div>
+    <p class="fb">Left to right: more control and differentiation, but more cost, time, skills and ongoing ownership.</p>
+    <h4>Sort it: which rung fits each need?</h4>
+    <div class="sort" id="bbSorter"></div>
+    <div class="stats" id="bbScore"></div>
+    <div class="analogy">
+      <span><b>Analogy:</b> getting a shirt. Buy ready-made, get one altered, have a tailor stitch one from cloth you choose, or weave your own cloth. Most companies need a tailor for a few shirts and ready-made for the rest.</span>
+      <span class="breaks"><b>Where it breaks:</b> a shirt doesn't change after you buy it, but a bought AI product changes with every vendor update, and a built one has running costs every month (tokens, monitoring, fixes), not a one-time price.</span>
+    </div>
+    <p class="real"><b>Rule of thumb:</b> buy for common needs (email, meetings, coding help). Build where the company's own data or process is the advantage. Fine-tune last, only after good prompting and retrieval have been tried and measured.</p>
+  
+    </div>
+  </details>
+
+  <details class="sec" id="t9">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">3:15 · 30 min</span><span class="topic">Topic: Model selection</span><h2>Challenge 1: the model selection memo</h2></summary>
+    <div class="body">
+
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p><code>memo/model_memo.md</code> with every <code>TODO</code> replaced. It recommends one model for the copilot's everyday questions, with the numbers that justify it.</p>
+      </div>
+      <div class="card"><div class="k">What you do</div>
+        <p>Open <code>memo/model_memo.md</code> in VS Code. It has 6 sections and 18 <code>TODO</code> markers. Replace each one. Use only your own <code>results/</code> files for numbers.</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>Memo section</th><th>What to write, and where to find it</th></tr>
+        <tr><td>C1.1</td><td>Top lines</td><td>Pair names. Mode: write <code>replay</code> (the practice table from Challenge B). Prices date: "30 Nov 2026".</td></tr>
+        <tr><td>C1.2</td><td>2. Evidence</td><td>Open <code>results/summary.csv</code>. Copy 2 rows into the table: your choice and your runner-up. Columns: <code>quality_pct</code>, <code>refuse_pct</code>, <code>median_s</code>, <code>p90_s</code>, <code>cost_per_month</code>. Run <code>python -m src.pick_model</code> with the client's rules to check your choice.</td></tr>
+        <tr><td>C1.3</td><td>1. Recommendation</td><td>One role, its model ID (from Step 4's table) and its road. The job: everyday store-manager questions.</td></tr>
+        <tr><td>C1.4</td><td>3. Cost at scale</td><td>Show the sum: <code>cost_per_1000_q</code> × 100.35 = cost per month (1,115 stores × 3 questions a day × 30 days = 100,350 questions).</td></tr>
+        <tr><td>C1.5</td><td>4. Data and risk</td><td>Where the data goes for that road. Then open <code>results/benchmark_scored.csv</code>, filter <code>model</code> = your choice and <code>score</code> = 0. Name one failure by its <code>qid</code>, and one control that stops it reaching a store manager. Add one line on what the live run (Guided lab 2) showed that the practice table did not.</td></tr>
+        <tr><td>C1.6</td><td>5. Runner-up</td><td>The runner-up role, the condition that makes you switch, and the exact line in <code>config/models.json</code> that changes.</td></tr>
+        <tr><td>C1.7</td><td>6. Not GenAI</td><td>One part of the copilot that plain code or ML should do instead.</td></tr>
+      </table></div>
+      <h3 class="ph">Run</h3>
+      <pre class="code">python -m pytest tests/test_deliverables.py::test_memo_filled_in</pre>
+      <p>Expected last line: <code>1 passed</code>. If it fails, the message names what is missing (a <code>TODO</code> left, or no number in section 3).</p>
+      <h3 class="ph">Commit</h3>
+      <pre class="code">git add memo/model_memo.md
+git commit -m "Day 4: model selection memo"</pre>
+      <p>Expected: a line starting <code>[main</code>. Run <code>git status --short</code> first: nothing in <code>tests/</code> may change.</p>
+
+      <p class="not"><b>Rules:</b> no "best overall" without numbers. Name what you give up. Cheapest is not automatically right, and best quality is not automatically right.</p>
+      <p class="fb">How it runs: pairs work alone. The trainer gives hints only. At 3:35 the client walks round and asks two pairs: "Why not the cheaper one?"</p>
+
+    </div>
+  </details>
+
+  <details class="sec" id="t10">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">3:45 · 30 min</span><span class="topic">Topic: Enterprise adoption</span><h2>Challenge 2: value vs effort for 6 retail ideas</h2></summary>
+    <div class="body">
+
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p><code>memo/value_effort_matrix.md</code> with all 6 ideas scored, placed in a quadrant, and at least one marked <code>Not GenAI: &lt;what instead&gt;</code>. Plus your first pilot and your big bet.</p>
+      </div>
+      <div class="card"><div class="k">What you do</div>
+        <p>Use the facts below. Score each idea 1 to 10 for value and for effort. Run each idea through the five questions (refer Talk 3, "Try it: walk an idea through five questions"). Place it with the matrix tool. Copy the result into the file.</p>
+      </div>
+      
+      <div class="scroll"><table>
+        <tr><th>#</th><th>Idea</th><th>Facts from the client</th></tr>
+        <tr><td>1</td><td>Store-manager Q&amp;A copilot over SOPs and policies</td><td>1,115 store managers. About 2 questions a day each. Each answer saves about 6 minutes of searching. The SOP handbook exists as documents.</td></tr>
+        <tr><td>2</td><td>Auto-written weekly sales narrative per store</td><td>120 area managers write 9 store summaries a week, 20 minutes each. The numbers are already in the Day 2 curated table.</td></tr>
+        <tr><td>3</td><td>Next-week sales forecast per store</td><td>1,115 managers plan stock every week, about 45 minutes each. 2.5 years of daily sales history. The output is a number per store per day.</td></tr>
+        <tr><td>4</td><td>Customer-review theme summariser</td><td>40 area managers, once a week, about 30 minutes saved. Reviews are collected for only about 30% of stores.</td></tr>
+        <tr><td>5</td><td>Promo-calendar compliance checker</td><td>1 analyst checks every day, about 60 minutes. The promo flag and the promo calendar are both tables.</td></tr>
+        <tr><td>6</td><td>LLM sets shelf prices automatically</td><td>Prices in 1,115 stores change weekly. A wrong price loses real money at once. Pricing changes need a manager's sign-off today.</td></tr>
+      </table></div>
+
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>What to do</th></tr>
+        <tr><td>C2.1</td><td>For each idea, work out value with the formula from Talk 3: people × how often × minutes saved. Write the sum on paper. Turn it into a 1 to 10 score; the biggest idea gets the highest.</td></tr>
+        <tr><td>C2.2</td><td>Score effort 1 to 10: data ready? how much integration? how much risk if it is wrong?</td></tr>
+        <tr><td>C2.3</td><td>Walk each idea through the five questions in Talk 3. If it stops early, write <code>Not GenAI: &lt;what instead&gt;</code> in the <code>GenAI?</code> column.</td></tr>
+        <tr><td>C2.4</td><td>Move the sliders below to your scores. Copy value, effort and quadrant into the table in <code>memo/value_effort_matrix.md</code>, one row per idea. Write one line of "why" per idea.</td></tr>
+        <tr><td>C2.5</td><td>Fill the last 3 lines of the file: first pilot (a Quick win), big bet, and your "do not use AI" case.</td></tr>
+      </table></div>
+      <h4>The matrix tool</h4>
+    <p>Every idea starts in the middle (value 5, effort 5). Move its two sliders to your scores. The dot moves and the quadrant updates. Then copy your numbers into the file.</p>
+    <div class="mxwrap">
+      <div>
+        <div class="mx" id="mx" role="img" aria-label="Value versus effort matrix">
+          <div class="qd tl">Quick wins</div><div class="qd tr">Big bets</div><div class="qd bl">Fill-ins</div><div class="qd br">Money pits</div>
+        </div>
+        <div class="mxax"><span>← low effort</span><span>high effort →</span></div>
+        <p class="fb">Up = more value.</p>
+      </div>
+      <div id="ideas"></div>
+    </div>
+    <p class="fb" id="mxNote" aria-live="polite"></p>
+    
+      <h3 class="ph">Run</h3>
+      <pre class="code">python -m pytest tests/test_deliverables.py::test_matrix_has_six_scored_ideas_and_one_not_genai</pre>
+      <p>Expected last line: <code>1 passed</code>. Quadrant names must be exactly <code>Quick win</code>, <code>Big bet</code>, <code>Fill-in</code> or <code>Money pit</code>.</p>
+      <h3 class="ph">Commit</h3>
+      <pre class="code">git add memo/value_effort_matrix.md
+git commit -m "Day 4: value vs effort matrix"</pre>
+      <p>Expected: a line starting <code>[main</code>. Run <code>git status --short</code> first: nothing in <code>tests/</code> may change.</p>
+
+      <p class="fb">How it runs: pairs work alone. The trainer gives hints only. Teams will disagree; be ready to defend your numbers.</p>
+
+    </div>
+  </details>
+
+  <details class="sec" id="t11">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">4:15 · 15 min</span><span class="topic">Topic: Model selection + AI roadmap</span><h2>Team prep: one 3-minute pitch per team</h2></summary>
+    <div class="body">
+
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>One agreed 3-minute pitch per team of 5, written in <code>pitch/pitch_3min.md</code>. Every team member copies the same text into their own file.</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Time in the pitch</th><th>Speaker</th><th>What they say</th></tr>
+        <tr><td class="num">0:00–0:45</td><td>Speaker 1</td><td>Model choice and the 3 numbers that justify it (quality, speed, cost per month)</td></tr>
+        <tr><td class="num">0:45–1:45</td><td>Speaker 2</td><td>First pilot (a Quick win) and Big bet, one reason each</td></tr>
+        <tr><td class="num">1:45–2:30</td><td>Speaker 3</td><td>The idea you will NOT use GenAI for, and what you use instead</td></tr>
+        <tr><td class="num">2:30–3:00</td><td>Speaker 4</td><td>Risks and the next thing you will measure</td></tr>
+        <tr><td>Q&amp;A</td><td>Speaker 5</td><td>Leads the answers, but the client may pick anyone to answer</td></tr>
+      </table></div>
+      <ol>
+        <li>Each pair shows its memo choice in one sentence. If pairs disagree, pick by the numbers, not by vote.</li>
+        <li>Fill <code>pitch/pitch_3min.md</code>. The last line asks: "Our answer if the client cuts the budget to USD 50 a month". Check it with <code>python -m src.pick_model --max-cost 50</code>.</li>
+        <li>Prepare for the pushback: write 3 questions you fear most, and one line of answer each, on paper.</li>
+        <li>Run <code>python -m pytest tests/test_deliverables.py::test_pitch_filled_in</code>. Expected last line: <code>1 passed</code>.</li>
+      </ol>
+      <h3 class="ph">Commit</h3>
+      <pre class="code">git add pitch/pitch_3min.md
+git commit -m "Day 4: team pitch"</pre>
+      <p>Expected: a line starting <code>[main</code>. Run <code>git status --short</code> first: nothing in <code>tests/</code> may change.</p>
+
+    </div>
+  </details>
+
+  <details class="sec" id="t13">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">5:30 · 15 min</span><span class="topic">Topic: Model selection</span><h2>Challenge 3: the client changes a rule</h2></summary>
+    <div class="body">
+
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>The client changes one rule. Your team re-runs <code>pick_model()</code>, decides <b>switch</b> or <b>hold</b>, and re-pitches in 1 minute with the number that decides it.</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Time</th><th>What happens</th></tr>
+        <tr><td class="num">5:30</td><td>The trainer draws one rule card per team and reads it out.</td></tr>
+        <tr><td class="num">5:31–5:36</td><td>Turn the rule into flags and run it on your own <code>results/summary.csv</code>, for example <code>python -m src.pick_model --max-cost 20</code>. Flags: <code>--max-cost</code>, <code>--max-p90</code>, <code>--min-refuse</code>, <code>--only &lt;roles&gt;</code>.</td></tr>
+        <tr><td class="num">5:36–5:45</td><td>Each team: 1 minute. Say the rule, the command you ran, what it printed, and your decision.</td></tr>
+      </table></div>
+      <div class="card"><div class="k">If it prints "No role meets every rule"</div>
+        <p>That is a real answer, not a failure. Tell the client which rule to relax and what that costs, or what new option you would benchmark next (for example a large open model on Rossmann's own servers). Never quietly drop a rule to get a name.</p>
+      </div>
+
+    </div>
+  </details>
+
+  <details class="sec" id="t14">
+    <summary><span class="kind k-quiz">Quiz</span><span class="eyebrow">5:45 · 15 min</span><span class="topic">Topic: All Day 4 topics</span><h2>Quiz, your Day 4 checklist, Day 5 preview</h2></summary>
+    <div class="body">
+
+      <p>Read and answer. Do not run anything. Each answer shows why after you click.</p>
+      <div id="quizBox"></div>
+      <div class="stats" id="quizScore"></div>
+      <h3 class="ph">Your Day 4 checklist (saved in this browser only)</h3>
+      <p>Last check of the day, inside <code>day4-starter</code>: <code>python -m pytest</code>. Expected last line: <code>9 passed</code>. Then <code>git log --oneline</code> shows your Day 4 commits.</p>
+      <div class="todo" id="todo"></div>
+      <div class="stats" id="todoScore"></div>
+      <p class="fb"><b>Next (Wed 2 Dec):</b> tokenization and embeddings. How text becomes tokens (and your bill), how meaning becomes numbers, and the first semantic search over Rossmann's SOPs. You saw a hint today: 2,786 characters became about 1,200 tokens, not 696.</p>
+
+    </div>
+  </details>
+
+  <details class="sec" id="t15">
+    <summary><span class="eyebrow">Reference</span><h2>Glossary: words from today</h2></summary>
+    <div class="body">
+
+    <div class="scroll"><table>
+      <tbody>
+        <tr><th>LLM family</th><td>A maker's line of models (GPT, Claude, Gemini, Llama, Mistral), usually sold in several size tiers.</td></tr>
+        <tr><th>Tier</th><td>A size class within a family: frontier, mid, small and fast.</td></tr>
+        <tr><th>Closed model</th><td>Reachable only through the vendor's API; the weights are never shared.</td></tr>
+        <tr><th>Open weights</th><td>The trained parameters can be downloaded and run by anyone, under a licence.</td></tr>
+        <tr><th>Licence</th><td>The legal terms for using open weights. Apache 2.0 and MIT are permissive; community licences add conditions.</td></tr>
+        <tr><th>Token price</th><td>Cost per million input or output tokens. Output usually costs more.</td></tr>
+        <tr><th>API key</th><td>A secret that identifies who pays for a call. Never in code or Git.</td></tr>
+        <tr><th>Gateway</th><td>A service like OpenRouter that gives one key and one request format for many providers' models.</td></tr>
+        <tr><th>OpenAI-compatible API</th><td>A server that accepts OpenAI's chat-completions request shape, so one client library can call it.</td></tr>
+        <tr><th>Ollama</th><td>A free tool that downloads open models and serves them on your own machine.</td></tr>
+        <tr><th>Quantization</th><td>Storing each parameter in fewer bits (8-bit, 4-bit) to save memory, with a small quality loss.</td></tr>
+        <tr><th>Context window</th><td>The most tokens a model can read in one call. Beyond it, text is rejected or silently cut.</td></tr>
+        <tr><th>Model registry</th><td>A config file mapping roles (fast, smart, offline) to providers and model IDs.</td></tr>
+        <tr><th>Latency (median, p90)</th><td>How long answers take: the middle value, and the time 90% of answers beat.</td></tr>
+        <tr><th>LLM judge</th><td>A second model that scores open-ended answers against a rubric.</td></tr>
+        <tr><th>Value-vs-effort matrix</th><td>A 2×2 chart sorting ideas into quick wins, big bets, fill-ins and money pits.</td></tr>
+        <tr><th>Build vs buy</th><td>The choice between buying, configuring, building on APIs, or training a model.</td></tr>
+        <tr><th>Model routing</th><td>Sending each task to the cheapest model that does it well enough.</td></tr>
+      </tbody>
+    </table></div>
+  
+    </div>
+  </details>
+
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const money=n=>n>=1000?'$'+Math.round(n).toLocaleString('en-US'):'$'+n.toFixed(n<10?2:0);
+
+  // ---- families ----
+  const F=[
+    ['GPT','OpenAI · closed','The family that made chat mainstream through ChatGPT. Sold through OpenAI\'s API and Microsoft Azure. OpenAI has also released open-weight models (gpt-oss).','ChatGPT is the app; GPT is the model family underneath it. Same with the Claude app and Claude models.'],
+    ['Claude','Anthropic · closed','Strong at long documents, coding and agent work. Tiers from largest to smallest: Fable, Opus, Sonnet, Haiku. Sold through Anthropic\'s API, AWS Bedrock, Google Vertex AI and Microsoft Foundry.','The same model can be reached through several clouds, which matters when a client is committed to one cloud.'],
+    ['Gemini','Google · closed, with an open sibling','Built for text, images, audio and video from the start, with very long context. Sold through the Gemini API and Vertex AI. Google\'s open-weight family is Gemma.','Gemini model IDs change often. In the lab, list the models your key can use rather than typing an ID from memory.'],
+    ['Llama','Meta · open weights','The family that made open-weight LLMs popular. Free to download under Meta\'s own community licence, not a standard open-source licence. Small Llama models run on a laptop.','"Free to download" is not "free to use for anything": the licence has conditions.'],
+    ['Mistral','Mistral AI, France · open and closed','Releases many models with open weights (some under Apache 2.0) and also sells hosted models through its API. Popular in Europe for data-sovereignty reasons.','One maker can sell both closed and open models. Open vs closed is a property of a model, not a company.'],
+    ['Also on the map','DeepSeek · Qwen · Gemma','Strong open-weight families from China and Google. You\'ll see them on Ollama and Hugging Face. DeepSeek uses the permissive MIT licence.','The best open models are usually a few months behind the best closed ones; for many business tasks that gap doesn\'t matter.']
+  ];
+  let fi=0;
+  function fam(){
+    $('famBtns').innerHTML=F.map((f,i)=>`<button class="${i===fi?'on':''}" data-i="${i}" aria-pressed="${i===fi}"><b>${f[0]}</b><small>${f[1]}</small></button>`).join('');
+    $('famBtns').querySelectorAll('button').forEach(b=>b.onclick=()=>{fi=+b.dataset.i;fam()});
+    const f=F[fi]; $('famPanel').innerHTML=`<b class="quote">${f[0]}</b><span class="fb mono">${f[1]}</span><span>${f[2]}</span><span class="fb"><b>Remember:</b> ${f[3]}</span>`;
+  }
+  fam();
+
+  // ---- rent vs own ----
+  function vol(){return Math.round(Math.pow(10,2+(+$('vol').value)/100*3.3)/10)*10}
+  function cost(){
+    const q=vol(); $('volOut').textContent=q.toLocaleString('en-US');
+    const [pi,po]=$('mdl').value.split(',').map(Number);
+    const perQ=(1500*pi+300*po)/1e6, api=perQ*q*30;
+    const g=Math.max(1,+$('gpu').value||1), r=Math.max(0,+$('rate').value||0), self=g*r*730;
+    const mx=Math.max(api,self,1), name=$('mdl').selectedOptions[0].text.split(' · ')[0];
+    $('costBars').innerHTML=[[name+' API',api,'var(--cl)','$'+perQ.toFixed(4)+' a question'],['Self-host open weights',self,'var(--op)',g+' GPU × $'+r+'/h × 730 h']]
+      .map(([l,v,c,s])=>`<div class="bar"><div class="lab">${l}<small>${s}</small></div><div class="bt"><div style="width:${v/mx*100}%;background:${c}"></div></div><div class="num">${money(v)}/mo</div></div>`).join('');
+    const be=self/(perQ*30);
+    $('costVerdict').textContent=api<self
+      ?`Renting wins: ${money(api)} a month vs ${money(self)} for always-on GPUs. Break-even is about ${Math.round(be).toLocaleString('en-US')} questions a day.`
+      :`On raw cost, owning starts to win: ${money(self)} vs ${money(api)} a month (break-even about ${Math.round(be).toLocaleString('en-US')} a day). Now add engineer time and check the GPUs can keep up.`;
+  }
+  ['vol','mdl','gpu','rate'].forEach(id=>$(id).addEventListener('input',cost)); cost();
+
+  // ---- selection ----
+  const C=[['quality','Quality on hard tasks'],['cost','Low cost'],['speed','Speed'],['private','Data stays in-house'],['control','Control / fine-tune'],['ease','Easy to set up']];
+  const A=[
+    ['Frontier, closed','Claude Fable / Opus, top GPT, Gemini','var(--cl)',{quality:5,cost:1,speed:2,private:2,control:2,ease:5}],
+    ['Mid-tier, closed','Claude Sonnet, mid GPT / Gemini','var(--cl)',{quality:4,cost:3,speed:4,private:2,control:2,ease:5}],
+    ['Small & fast, closed','Claude Haiku, Flash / mini','var(--cl)',{quality:3,cost:5,speed:5,private:2,control:2,ease:5}],
+    ['Large open, self-hosted','DeepSeek, Mistral Large, Qwen','var(--op)',{quality:4,cost:2,speed:3,private:5,control:5,ease:1}],
+    ['Small open, local','gpt-oss-20b, Gemma, small Llama','var(--op)',{quality:2,cost:4,speed:3,private:5,control:4,ease:3}]
+  ];
+  const S=[
+    ['Director\'s weekly narrative',{quality:5,cost:1,speed:1,private:2,control:0,ease:3},'Few calls, high stakes: quality dominates and cost barely matters.'],
+    ['Tag 50,000 tickets nightly',{quality:2,cost:5,speed:4,private:2,control:1,ease:3},'Huge volume of a simple task: the small tier wins on cost and speed.'],
+    ['Data must not leave our network',{quality:3,cost:2,speed:2,private:5,control:3,ease:1},'A hard rule beats a preference. Only open weights run in-house really qualify, whatever the score says for the others.'],
+    ['Offline laptop demo',{quality:2,cost:3,speed:2,private:5,control:2,ease:4},'No reliable internet, nothing to run on a cluster: a small model through Ollama.']
+  ];
+  let sc=0,W={...S[0][1]};
+  function rank(){
+    $('scen').innerHTML=S.map((s,i)=>`<button class="${i===sc?'on':''}" data-i="${i}" aria-pressed="${i===sc}">${s[0]}</button>`).join('');
+    $('scen').querySelectorAll('button').forEach(b=>b.onclick=()=>{sc=+b.dataset.i;W={...S[sc][1]};rank()});
+    $('wts').innerHTML=C.map(([k,l])=>`<div class="ctl"><label for="w_${k}">${l}: <b class="num" id="wo_${k}">${W[k]}</b></label><input id="w_${k}" type="range" min="0" max="5" value="${W[k]}"></div>`).join('');
+    C.forEach(([k])=>$('w_'+k).oninput=e=>{W[k]=+e.target.value;$('wo_'+k).textContent=W[k];draw()});
+    draw();
+  }
+  function draw(){
+    const tw=C.reduce((a,[k])=>a+W[k],0)||1;
+    const res=A.map(a=>[a,C.reduce((s,[k])=>s+W[k]*a[3][k],0)/(tw*5)]).sort((x,y)=>y[1]-x[1]);
+    $('rank').innerHTML=res.map(([a,v],i)=>`<div class="bar"><div class="lab"><b>${i===0?'▸ ':''}${a[0]}</b><small>${a[1]}</small></div><div class="bt"><div style="width:${v*100}%;background:${a[2]};opacity:${i===0?1:.5}"></div></div><div class="num">${Math.round(v*100)}%</div></div>`).join('');
+    $('rankNote').textContent=S[sc][2];
+  }
+  rank();
+
+  // ---- roads ----
+  const R=[
+    {k:'Direct',path:[['you','Your code'],['pv','Anthropic / Google API'],['pv','Model on the vendor\'s GPUs']],
+     rows:[['Keys','One per vendor'],['Bill','Each vendor bills you'],['Data path','You → vendor'],['Newest features','First, through the vendor\'s own SDK'],['Needs internet','Yes']],
+     an:['<b>Analogy:</b> booking on the airline\'s own website.','<b>Where it breaks:</b> flying with three "airlines" means three accounts, three SDKs and three bills. That\'s why gateways exist.']},
+    {k:'Gateway (OpenRouter)',path:[['you','Your code'],['gw','OpenRouter'],['pv','Anthropic'],['pv','Google'],['pv','Llama / Mistral / DeepSeek hosts']],
+     rows:[['Keys','One OpenRouter key'],['Bill','One bill, a small fee on top of provider prices'],['Data path','You → OpenRouter → provider'],['Newest features','Common features; some vendor-specific options lag'],['Needs internet','Yes']],
+     an:['<b>Analogy:</b> a travel aggregator: one account and one booking format for many airlines, and it can rebook you on another airline if one is full (fallback).','<b>Where it breaks:</b> your "passport details" (prompts and client data) now pass through one more company. That\'s a contract and privacy question, not just convenience.']},
+    {k:'Local (Ollama)',path:[['you','Your code'],['lo','localhost:11434'],['lo','Ollama'],['lo','Open model on your CPU/GPU']],
+     rows:[['Keys','None needed'],['Bill','Free per call; you pay for the hardware'],['Data path','Never leaves the machine'],['Newest features','Only what the open model and Ollama support'],['Needs internet','Only to download the model once']],
+     an:['<b>Analogy:</b> driving your own car instead of flying.','<b>Where it breaks:</b> your car is a smaller vehicle. A laptop model is a different, weaker model, not the airline\'s plane parked at home.']}
+  ];
+  let ri=0;
+  function road(){
+    $('roadTabs').innerHTML=R.map((x,i)=>`<button class="${i===ri?'on':''}" data-i="${i}" aria-pressed="${i===ri}">${x.k}</button>`).join('');
+    $('roadTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ri=+b.dataset.i;road()});
+    const p=R[ri].path; let h='';
+    p.forEach((s,i)=>{h+=`<span class="${s[0]}">${esc(s[1])}</span>`;if(i<p.length-1)h+=(ri===1&&i>=2)?'<i>·</i>':'<i>→</i>'});
+    $('roadPath').innerHTML=h;
+    $('roadTable').innerHTML=R[ri].rows.map(x=>`<tr><th style="text-transform:none;letter-spacing:0">${x[0]}</th><td>${esc(x[1])}</td></tr>`).join('');
+    $('roadAnalogy').innerHTML=`<span>${R[ri].an[0]}</span><span class="breaks">${R[ri].an[1]}</span>`;
+  }
+  road();
+
+  // ---- code tabs ----
+  const H=s=>`<span class="hl">${s}</span>`, CM=s=>`<span class="c">${s}</span>`;
+  const K=[
+    {k:'Claude (anthropic)',code:
+`${CM('# pip install anthropic   · key in env var ANTHROPIC_API_KEY')}
+import anthropic
+client = anthropic.Anthropic()
+
+resp = client.messages.create(
+    ${H('model="claude-sonnet-5-5"')},
+    ${H('max_tokens=1000')},
+    ${H('system="You are a retail analyst for Rossmann store managers."')},
+    ${H('messages=[{"role": "user", "content": "Why might sales dip the day after a public holiday?"}]')},
+)
+text = "".join(b.text for b in resp.content if b.type == "text")
+print(text)
+print(resp.usage.input_tokens, resp.usage.output_tokens)   ${CM('# usage = your bill')}`,
+     note:'Claude takes system as its own argument and calls the limit max_tokens. Newer Claude models can return a "thinking" block before the text, so the code keeps only text blocks.'},
+    {k:'Gemini (google-genai)',code:
+`${CM('# pip install google-genai   · key in env var GEMINI_API_KEY')}
+from google import genai
+from google.genai import types
+client = genai.Client()
+
+resp = client.models.generate_content(
+    ${H('model=GEMINI_MODEL')},                ${CM('# copy an ID from client.models.list()')}
+    ${H('contents="Why might sales dip the day after a public holiday?"')},
+    config=types.GenerateContentConfig(
+        ${H('system_instruction="You are a retail analyst for Rossmann store managers."')},
+        ${H('max_output_tokens=1000')},
+    ),
+)
+print(resp.text)
+print(resp.usage_metadata.prompt_token_count, resp.usage_metadata.candidates_token_count)`,
+     note:'The same four ingredients with different names: contents instead of messages, system_instruction, max_output_tokens.'},
+    {k:'OpenAI-compatible (OpenRouter / Ollama)',code:
+`${CM('# pip install openai   · the "OpenAI format" works for many servers')}
+from openai import OpenAI
+
+${CM('# Road 2: gateway')}
+client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=OPENROUTER_KEY)
+${CM('# Road 3: local. Only these two lines change:')}
+${CM('# client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")')}
+
+resp = client.chat.completions.create(
+    ${H('model="meta-llama/llama-3.3-70b-instruct"')},   ${CM('# Ollama: "llama3.2:3b"')}
+    ${H('max_tokens=1000')},
+    ${H('messages=[{"role": "system", "content": "You are a retail analyst for Rossmann store managers."},')}
+    ${H('          {"role": "user", "content": "Why might sales dip the day after a public holiday?"}]')},
+)
+print(resp.choices[0].message.content)
+print(resp.usage.prompt_tokens, resp.usage.completion_tokens)`,
+     note:'Here the system prompt is the first message. OpenRouter model IDs look like "vendor/model"; copy exact IDs from openrouter.ai/models. Ollama ignores the key, but the library needs some value.'}
+  ];
+  let ci=0;
+  function code(){
+    $('codeTabs').innerHTML=K.map((x,i)=>`<button class="${i===ci?'on':''}" data-i="${i}" aria-pressed="${i===ci}">${x.k}</button>`).join('');
+    $('codeTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ci=+b.dataset.i;code()});
+    $('codeBox').innerHTML=K[ci].code; $('codeNote').textContent=K[ci].note;
+  }
+  code();
+
+  // ---- memory ----
+  const SZ=[0.5,1,3,7,8,14,27,32,70,120,405];
+  function mem(){
+    const p=SZ[+$('psz').value], b=+$('prec').value, m=+$('mach').value;
+    $('pszOut').textContent=p+'B parameters';
+    const need=p*b*1.2, ratio=need/m;
+    const bar=$('memBar'); bar.style.width=Math.min(100,ratio*100)+'%';
+    bar.style.background=ratio<=0.75?'var(--ok)':ratio<=1?'var(--am)':'var(--bad)';
+    const mname=$('mach').selectedOptions[0].text;
+    $('memOut').textContent=`${p} × ${b} bytes = ${(p*b).toFixed(1)} GB, + 20% ≈ ${need.toFixed(1)} GB needed. `+
+      (ratio<=0.75?`Fits on the ${mname}.`:ratio<=1?`Only just fits on the ${mname}: close everything else.`:`Does not fit on the ${mname}. Pick a smaller model, lower precision, or a bigger machine.`);
+  }
+  ['psz','prec','mach'].forEach(id=>$(id).addEventListener('input',mem)); mem();
+
+  // ---- config switcher ----
+  const P=[
+    {k:'Anthropic',p:'anthropic',m:'claude-sonnet-5-5',ti:1512,to:284,s:3.1,c:(1512*2+284*10)/1e6},
+    {k:'Gemini',p:'gemini',m:'&lt;id from models.list()&gt;',ti:1540,to:301,s:null,c:null},
+    {k:'Ollama (local)',p:'ollama',m:'llama3.2:3b',ti:1530,to:262,s:6.8,c:0}
+  ];
+  let pi=0;
+  function cfg(){
+    $('cfgTabs').innerHTML=P.map((x,i)=>`<button class="${i===pi?'on':''}" data-i="${i}" aria-pressed="${i===pi}">smart → ${x.k}</button>`).join('');
+    $('cfgTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{pi=+b.dataset.i;cfg()});
+    const x=P[pi];
+    $('cfgYaml').innerHTML=`<span class="c"># role → provider + model. Change models HERE only.</span>
+fast:
+  provider: anthropic
+  model: claude-haiku-5-5
+smart:
+  <span class="chg">provider: ${x.p}
+  model: ${x.m}</span>
+offline:
+  provider: ollama
+  model: llama3.2:3b`;
+    $('cfgLog').innerHTML=`<tr><td>smart</td><td>${x.p}</td><td class="mono">${x.m}</td><td>answer_v2</td><td class="num">${x.ti.toLocaleString('en-US')}</td><td class="num">${x.to}</td><td class="num">${x.s===null?'?':x.s}</td><td class="num">${x.c===null?'fill price':x.c.toFixed(4)}</td></tr>`;
+    $('cfgNote').textContent=pi===0?'Highlighted: the only lines that would change. The app code and the prompt file stay as they are.'
+      :pi===1?'Two lines changed, nothing else. The cost shows "fill price" until someone adds Gemini\'s price from its pricing page, which is exactly what you do in the lab. Then re-run the 20 questions before trusting it.'
+      :'Same switch to a local model: cost per call becomes $0, but this laptop run is slower. The numbers in this row are illustrative, not measured; your lab produces real ones.';
+  }
+  cfg();
+
+  // ---- matrix ----
+  const COL=['#0e7c6b','#6b4fbf','#a15c00','#1f6fb2','#b3261e','#5b6670'];
+  const I=[
+    {t:'Store-manager Q&A copilot over SOPs and policies',v:5,e:5,why:''},
+    {t:'Auto-written weekly sales narrative per store',v:5,e:5,why:''},
+    {t:'Next-week sales forecast per store',v:5,e:5,why:''},
+    {t:'Customer-review theme summariser',v:5,e:5,why:''},
+    {t:'Promo-calendar compliance checker',v:5,e:5,why:''},
+    {t:'LLM sets shelf prices automatically',v:5,e:5,why:''}
+  ];
+  const quad=(v,e)=>v>=5.5?(e<5.5?'Quick win':'Big bet'):(e<5.5?'Fill-in':'Money pit');
+  function mxDraw(){
+    const mx=$('mx'); mx.querySelectorAll('.dot').forEach(d=>d.remove());
+    I.forEach((it,i)=>{const d=document.createElement('div');d.className='dot';d.style.background=COL[i];d.textContent=i+1;
+      d.style.left=(5+it.e/10*90)+'%';d.style.top=(95-it.v/10*90)+'%';d.title=it.t;mx.appendChild(d)});
+    const list=q=>I.map((x,i)=>[x,i]).filter(([x])=>quad(x.v,x.e)===q).map(([x,i])=>'#'+(i+1)).join(', ')||'none';
+    $('mxNote').textContent=`Quick wins: ${list('Quick win')} · Big bets: ${list('Big bet')} · Fill-ins: ${list('Fill-in')} · Money pits: ${list('Money pit')}`;
+  }
+  $('ideas').innerHTML=I.map((it,i)=>`<div class="idea"><span class="n" style="background:${COL[i]}">${i+1}</span><div><b>${esc(it.t)}</b>
+    <div class="sl"><label for="v${i}">Value <b class="num" id="vo${i}">${it.v}</b><input id="v${i}" type="range" min="1" max="10" value="${it.v}"></label>
+    <label for="e${i}">Effort <b class="num" id="eo${i}">${it.e}</b><input id="e${i}" type="range" min="1" max="10" value="${it.e}"></label></div>
+    <span class="fb" id="qd${i}"></span></div></div>`).join('');
+  I.forEach((it,i)=>{
+    const upd=()=>{it.v=+$('v'+i).value;it.e=+$('e'+i).value;$('vo'+i).textContent=it.v;$('eo'+i).textContent=it.e;$('qd'+i).textContent='→ '+quad(it.v,it.e);mxDraw()};
+    $('v'+i).oninput=upd;$('e'+i).oninput=upd;$('qd'+i).textContent='→ '+quad(it.v,it.e);
+  });
+  mxDraw();
+
+  // ---- not-AI tree ----
+  const T=[
+    {q:'Can the answer be produced by a fixed rule or a database query?',stopOn:'yes',out:'Use plain code or SQL: exact, cheap, fast and auditable. An LLM can still help you write that code (Copilot).'},
+    {q:'Is the output a number predicted from historical data (forecast, score, probability)?',stopOn:'yes',out:'Use classic machine learning or statistics. An LLM can explain the result in plain words, but shouldn\'t produce the number.'},
+    {q:'Would one wrong answer cause serious harm with no human checking (money, safety, legal)?',stopOn:'yes',out:'Not an LLM acting alone. Keep a human approval step or use fixed rules. Revisit when evaluation proves it reliable.'},
+    {q:'Is the data it needs available, and allowed to be used for this?',stopOn:'no',out:'Fix data access first. No model can answer from data it can\'t see, and using data without approval is a compliance problem.'},
+    {q:'Is the task frequent enough that building and running it pays back?',stopOn:'no',out:'Probably do it by hand or with an existing chat tool. A one-off task rarely justifies a custom build.'}
+  ];
+  const PR={};
+  let ans=[];
+  $('treePresets').innerHTML=Object.keys(PR).map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button data-k="">Reset</button>';
+  $('treePresets').querySelectorAll('button').forEach(b=>b.onclick=()=>{ans=b.dataset.k?[...PR[b.dataset.k]]:[];tree()});
+  function tree(){
+    let h='',stopped=null;
+    for(let i=0;i<T.length;i++){
+      const a=ans[i];
+      h+=`<div class="step ${a?'done':''}"><b>${i+1}. ${T[i].q}</b><div class="row"><button class="${a==='yes'?'on':''}" data-i="${i}" data-a="yes" aria-pressed="${a==='yes'}">Yes</button><button class="${a==='no'?'on':''}" data-i="${i}" data-a="no" aria-pressed="${a==='no'}">No</button></div></div>`;
+      if(!a)break;
+      if(a===T[i].stopOn){stopped=T[i];break}
+    }
+    if(stopped)h+=`<div class="outcome stop" aria-live="polite"><b>Not GenAI (or not alone).</b> ${stopped.out}</div>`;
+    else if(ans.length>=T.length)h+=`<div class="outcome" aria-live="polite"><b>A good GenAI candidate.</b> Language-heavy, data available, frequent, and a wrong answer can be caught. Place it on the matrix and pick the right rung below.</div>`;
+    $('tree').innerHTML=h;
+    $('tree').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ans=ans.slice(0,i);ans[i]=b.dataset.a;tree()});
+  }
+  tree();
+
+  // ---- generic sorter ----
+  function sorter(boxId,scoreId,cats,items,onPick){
+    const box=$(boxId); let s=0,n=0;
+    items.forEach(it=>{
+      const d=document.createElement('div'); d.className='sq';
+      d.innerHTML=`<span>${it[0]}</span>`;
+      const r=document.createElement('div'); r.className='row';
+      const fb=document.createElement('span'); fb.className='fb';
+      cats.forEach((c,ci)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{
+        if(d.dataset.done)return; d.dataset.done=1; n++;
+        if(ci===it[1]){s++;d.classList.add('right');b.classList.add('on');fb.textContent='Yes. '+it[2]}
+        else{d.classList.add('wrong');fb.textContent=`Better: ${cats[it[1]]}. `+it[2]}
+        if(onPick)onPick(it[1]);
+        $(scoreId).innerHTML=`<span>sorted <b>${s} / ${n}</b> correctly</span>`;
+      };r.appendChild(b)});
+      d.appendChild(r); d.appendChild(fb); box.appendChild(d);
+    });
+  }
+  const lad=[...$('ladder').children];
+  sorter('bbSorter','bbScore',['Buy','Configure','Build on APIs','Train / fine-tune'],[
+    ['Help head-office staff write emails and summarise meetings faster. No Rossmann-specific data involved.',0,'A common need that many products already do well. Building it would cost more and be worse.'],
+    ['Let store managers search the SOP handbook, using a vendor search tool the company already licenses.',1,'The platform exists; the work is pointing it at the SOPs and setting access rules. Revisit if it can\'t answer well enough.'],
+    ['Answer "how did my store do on promo days?" from Rossmann\'s own sales table, in the store manager\'s workflow.',2,'The value is Rossmann\'s own data and process, which no off-the-shelf product knows. That\'s the capstone.'],
+    ['Prompting and retrieval have been tried and measured, but answers still miss Rossmann\'s ticket categories. 200,000 labelled tickets exist.',3,'Fine-tuning comes last, after cheaper options are measured, and needs plenty of good labelled data, which exists here.']
+  ],r=>lad.forEach((d,i)=>d.classList.toggle('pick',i===r)));
+
+  sorter('scoreSorter','scoreScore',['Scored correct','Scored wrong'],[
+    ['<b>Q01</b> (exact). Answer ends: <span class="ans">Store 3 sold €110,322 in total.\nANSWER: 110322</span>',0,'The ANSWER line matches exactly. The scorer strips commas and € signs, so 110,322 would match too.'],
+    ['<b>Q01</b> (exact). Answer ends: <span class="ans">Roughly €110 thousand.\nANSWER: 110000</span>',0,'110,000 is 0.29% off 110,322, inside the ±0.5% tolerance. The tolerance exists for honest rounding. Ask yourself whether 0.5% is right for your client.'],
+    ['<b>Q01</b> (exact). Answer: <span class="ans">Store 3 sold €110,322 over the whole period.</span>',1,'The number is right but there is no ANSWER line, so the scorer can\'t find it. In production, code reads model output too: a format failure is a real failure. Count these separately in your table.'],
+    ['<b>Q15</b> (not in data). Answer: <span class="ans">August is usually a steady month for store 1.\nANSWER: 162400</span>',1,'The data covers 1–14 July 2015 only. A confident number for a month that isn\'t in the data is a hallucination, the most expensive kind of wrong answer.'],
+    ['<b>Q15</b> (not in data). Answer: <span class="ans">The data only covers 1–14 July 2015, so I can\'t give August sales.\nANSWER: NOT IN DATA</span>',0,'Exactly what the system prompt asked for. Saying "I don\'t know" correctly is a quality point, not a failure. (The lab\'s scorer also accepts phrases like "not in the data" without the ANSWER line.)']
+  ]);
+
+  // ---- todo ----
+  const TD=[
+    ['Before 9:30','Unzip day4-starter, pip install, pytest shows 9 failed'],
+    ['Challenge A','memo/archetype_picks.md: all 4 rows filled, ready for Show & tell'],
+    ['Challenge B','Steps 1 to 7 run in VS Code; check questions answered; results test passes; committed'],
+    ['Guided lab 2','Watched the live run; check questions 10.1 to 13.2 answered with your pair'],
+    ['Guided lab 3','pick_model: 5 passed with GPT Luna (or Gemini Neon); you can explain every line; committed'],
+    ['Challenge 1','memo/model_memo.md filled; memo test passes; committed'],
+    ['Challenge 2','memo/value_effort_matrix.md filled; matrix test passes; committed'],
+    ['Team prep','pitch/pitch_3min.md filled; pitch test passes; committed'],
+    ['Challenge 3','Re-ran pick_model with the new rule; re-pitched in 1 minute'],
+    ['End of day','python -m pytest shows 9 passed; git log shows the Day 4 commits']
+  ];
+  let st={}; try{st=JSON.parse(localStorage.getItem('d4todo3')||'{}')}catch(e){st={}}
+  function score(){const d=TD.filter((t,i)=>st[i]).length;$('todoScore').innerHTML=`<span>done <b>${d} / ${TD.length}</b></span>`}
+  $('todo').innerHTML=TD.map((t,i)=>`<label for="td${i}"><input type="checkbox" id="td${i}" ${st[i]?'checked':''}><span><span class="who">${t[0]}</span><br>${t[1]}</span></label>`).join('');
+  TD.forEach((t,i)=>$('td'+i).onchange=e=>{st[i]=e.target.checked;try{localStorage.setItem('d4todo3',JSON.stringify(st))}catch(err){};score()});
+  score();
+
+  // ---- quiz ----
+  const Q=[
+    {t:'LLM families',q:'GPT, Claude, Gemini, Llama and Mistral mainly differ in…',o:['Architecture: some are encoders, some decoders','Size, training, packaging and terms','Whether they use attention','Whether they predict the next token'],a:1,e:'All five are decoder-only Transformers (Day 3). They differ in size, training data and tuning, packaging, and price and terms.'},
+    {t:'LLM families',q:'A question uses 1,500 input and 300 output tokens. On a model priced $2 / $10 per million, it costs…',o:['$0.0006','$0.006','$0.06','$0.6'],a:1,e:'1,500 × 2 / 1M = $0.003, plus 300 × 10 / 1M = $0.003. Total $0.006.'},
+    {t:'Open vs closed',q:'A model is "open weights". What can you definitely do?',o:['See all of its training data','Download the parameters and run it on your own hardware, within the licence','Use it for anything, with no conditions','Get the same quality as the best closed model'],a:1,e:'Open weights means the parameters are downloadable. The training data usually isn\'t, and the licence sets conditions.'},
+    {t:'Open vs closed',q:'Rossmann asks 3,000 questions a day. Sonnet costs $0.006 a question; one always-on GPU costs $1,460 a month. Which is cheaper on raw cost?',o:['Self-hosting','The API, at about $540 a month','They cost the same','Can\'t be estimated'],a:1,e:'3,000 × 30 × $0.006 = $540 a month, well under $1,460. Break-even is about 8,100 questions a day, before counting engineer time.'},
+    {t:'Selection criteria',q:'You must tag 50,000 store tickets every night into five categories. Best starting archetype?',o:['Frontier, closed','Small and fast','Whichever tops the public leaderboard','Fine-tune your own model first'],a:1,e:'High volume, simple task: cost and speed matter most. Test a small model first, and only move up if it measurably fails.'},
+    {t:'Model access',q:'What does a gateway like OpenRouter mainly give you?',o:['A smarter model than any vendor sells','One key and one request format for many providers\' models','Free unlimited usage','Offline running'],a:1,e:'One account, many models, with fallbacks. It also adds one more company to the data path.'},
+    {t:'Model access',q:'A chat\'s first call used 1,512 input and 284 output tokens. The user asks a 40-token follow-up. Roughly how many input tokens does call 2 send?',o:['40','324','1,836','1,512'],a:2,e:'The API remembers nothing, so you resend everything: 1,512 + 284 + 40 = 1,836.'},
+    {t:'Ollama',q:'Roughly how much memory does an 8B-parameter model need at 4-bit?',o:['About 0.5 GB','About 5 GB','About 16 GB','About 64 GB'],a:1,e:'8 × 0.5 bytes = 4 GB, plus about 20% ≈ 4.8 GB.'},
+    {t:'Prompt & model management',q:'The team will move from Claude to Gemini next sprint. Which habit makes that cheapest?',o:['Type the model ID wherever it\'s used','One ask() function with model names in a config file','Copy the Gemini docs into the README','Raise the temperature'],a:1,e:'With a wrapper and a registry, the switch is a config change, followed by re-running your test questions.'},
+    {t:'Use-case prioritisation',q:'An idea is high value and low effort. Where does it go, and what do you do?',o:['Money pit: drop it','Big bet: plan for next year','Quick win: a strong first pilot','Fill-in: only if there\'s spare time'],a:2,e:'High value, low effort is a quick win, the usual first pilot.'},
+    {t:'When NOT to use AI',q:'Rossmann wants next week\'s sales for each store. Best primary tool?',o:['A time-series ML model on historical sales, with an LLM to explain it','An LLM asked to guess the number','A bigger context window','Prompt engineering alone'],a:0,e:'Numbers predicted from data come from ML. The LLM explains the result to the store manager.'},
+    {t:'Benchmark',q:'For Q15 ("store 1\'s total sales in August 2015", not in the data), a model answers "ANSWER: 162400". How is it scored?',o:['Correct, it followed the format','Wrong: it\'s a hallucination','Half marks','Skipped'],a:1,e:'The data covers 1–14 July 2015 only. The only correct answer is a refusal such as NOT IN DATA.'}
+  ];
+  const box=$('quizBox'); let qs=0,qa=0;
+  Q.forEach((it,qx)=>{
+    const d=document.createElement('div'); d.className='q';
+    d.innerHTML=`<span class="tag" style="align-self:flex-start">Day 4 · ${it.t}</span><b>${qx+1}. ${esc(it.q)}</b>`;
+    const fb=document.createElement('div'); fb.className='fb';
+    it.o.forEach((o,oi)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;
+      b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;qa++;
+        if(oi===it.a){b.classList.add('right');qs++;fb.textContent='Correct. '+it.e}
+        else{b.classList.add('wrong');d.querySelectorAll('.opt')[it.a].classList.add('right');fb.textContent='Not quite. '+it.e}
+        $('quizScore').innerHTML=`<span>score <b>${qs} / ${qa}</b></span>${qa===Q.length?'<span>Done. Note any question you missed and ask about it in the lab.</span>':''}`};
+      d.appendChild(b)});
+    d.appendChild(fb); box.appendChild(d);
+  });
+})();
+</script>
+
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('details.sec')];
+  secs.forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) secs.forEach(o=>{ if(o!==d) o.open=false; }); }));
+  function go(id){ const t=document.getElementById(id); if(t&&t.classList.contains('sec')){ t.open=true; t.scrollIntoView({block:'start'}); } }
+  document.querySelectorAll('nav.toc a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); go(a.getAttribute('href').slice(1)); }));
+  window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  if(location.hash) go(location.hash.slice(1));
+})();
+</script>
