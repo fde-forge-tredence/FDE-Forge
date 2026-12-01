@@ -37,3 +37,4 @@ def test_matrix_has_six_scored_ideas_and_one_not_genai():
 def test_pitch_filled_in():
     text = (ROOT / "pitch" / "pitch_3min.md").read_text(encoding="utf-8")
     assert "TODO" not in text, "pitch_3min.md still has TODO"
+

@@ -25,7 +25,7 @@ One failure we saw in the benchmark and how we will control it: TODO
 ## 5. Runner-up and when we switch
 Runner-up: TODO
 We switch if: TODO
-The config line that changes in models.yaml: TODO
+The config line that changes in config/models.json: TODO
 
 ## 6. Not GenAI
 One part of the copilot we will build with plain code or ML instead: TODO
