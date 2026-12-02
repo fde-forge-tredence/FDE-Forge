@@ -18,6 +18,7 @@ Your own lab work goes in your own lab repo, not here.
 | 2 | Fri 27 Nov | Production Python, data prep, Copilot + client | [day2-morning-production-python.html](day02/day2-morning-production-python.html), [day2-data-prep.html](day02/day2-data-prep.html), [day2-afternoon-copilot-client.html](day02/day2-afternoon-copilot-client.html) | [day2-starter/](day02/day2-starter/) (challenges c1 to c5 with tests), [a3-demo/](day02/a3-demo/) |
 | 3 | Mon 30 Nov + Tue 1 Dec | Day 2 recap, Copilot, data prep with Copilot, Transformers | [day3-morning.html](day03/day3-morning.html), [day3-transformers.html](day03/day3-transformers.html) | [day3-starter.zip](day03/day3-starter.zip) (unzip and work there; it has its own git history), [day3-transformer-lab.ipynb](day03/day3-transformer-lab.ipynb) (open in Google Colab) |
 | 4 | Tue 1 Dec (afternoon) | GenAI landscape, model access, enterprise adoption | [day4-afternoon.html](day04/day4-afternoon.html) | [day4-starter.zip](day04/day4-starter.zip) (unzip and work there; it has its own git history), [day4-benchmark-lab.ipynb](day04/day4-benchmark-lab.ipynb) (open in Google Colab) |
+| 5 | Wed 2 Dec | Tokenization, embeddings, FAISS, semantic search | (shared in class) | [day5-starter.zip](day05/day5-starter.zip) (unzip and work there; it has its own git history) |
 
 ## Run a lab's tests
 ```

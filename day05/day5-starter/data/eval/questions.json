@@ -1,0 +1,127 @@
+[
+ {
+  "id": "Q01",
+  "question": "Can I put on a promotion on a bank holiday?",
+  "must_contain": "unless the regional manager approves it in writing"
+ },
+ {
+  "id": "Q02",
+  "question": "Who do I ask to open on a Sunday, and how early?",
+  "must_contain": "at least ten days before"
+ },
+ {
+  "id": "Q03",
+  "question": "How far ahead does the rota come out?",
+  "must_contain": "published 14 days in advance"
+ },
+ {
+  "id": "Q04",
+  "question": "How many more cashiers do I need on promo days?",
+  "must_contain": "one extra cashier for every 400 expected customers"
+ },
+ {
+  "id": "Q05",
+  "question": "A rival opened nearby. Who do I tell and by when?",
+  "must_contain": "report a new competitor to the regional analyst within one week"
+ },
+ {
+  "id": "Q06",
+  "question": "Should we cut prices to fight the new competitor?",
+  "must_contain": "Do not start your own price war"
+ },
+ {
+  "id": "Q07",
+  "question": "Which months does the continuing promotion restart?",
+  "must_contain": "for example Feb, May, Aug and Nov"
+ },
+ {
+  "id": "Q08",
+  "question": "Can a customer get both promo discounts at once?",
+  "must_contain": "Discounts do not stack"
+ },
+ {
+  "id": "Q09",
+  "question": "Can I cancel a promo day for my store?",
+  "must_contain": "Stores cannot cancel a Promo day themselves"
+ },
+ {
+  "id": "Q10",
+  "question": "How long must a store stay in Promo2 after joining?",
+  "must_contain": "at least one full year"
+ },
+ {
+  "id": "Q11",
+  "question": "Can I say the promotion caused the sales increase?",
+  "must_contain": "Report results as associations, not causes"
+ },
+ {
+  "id": "Q12",
+  "question": "How much history do I need before saying a promo works?",
+  "must_contain": "at least eight weeks of history"
+ },
+ {
+  "id": "Q13",
+  "question": "Am I allowed to change shelf prices myself during a promo?",
+  "must_contain": "Never change shelf prices by hand"
+ },
+ {
+  "id": "Q14",
+  "question": "What should we stock more of in the school break?",
+  "must_contain": "snacks, sun care and baby products"
+ },
+ {
+  "id": "Q15",
+  "question": "Do school holidays change our opening times?",
+  "must_contain": "School holidays do not change opening hours"
+ },
+ {
+  "id": "Q16",
+  "question": "The sales upload failed tonight. What now?",
+  "must_contain": "call the IT service desk before 22:00"
+ },
+ {
+  "id": "Q17",
+  "question": "Can I correct a wrong sales number in the system?",
+  "must_contain": "Do not edit them by hand"
+ },
+ {
+  "id": "Q18",
+  "question": "What happens if my store misses its forecast badly?",
+  "must_contain": "gets a recovery plan"
+ },
+ {
+  "id": "Q19",
+  "question": "Where do price complaints during a promotion go?",
+  "must_contain": "go to the marketing team"
+ },
+ {
+  "id": "Q20",
+  "question": "What does StateHoliday b stand for?",
+  "must_contain": "b means Easter holiday"
+ },
+ {
+  "id": "Q21",
+  "question": "What is the Assortment code for extended range?",
+  "must_contain": "c means extended"
+ },
+ {
+  "id": "Q22",
+  "question": "What unit is the competition distance in?",
+  "must_contain": "Distance in metres to the nearest competitor store"
+ },
+ {
+  "id": "Q23",
+  "question": "Why is sales zero on some days?",
+  "must_contain": "always have zero sales"
+ },
+ {
+  "id": "Q24",
+  "question": "What does a blank CompetitionDistance mean?",
+  "must_contain": "usually means no known competitor"
+ },
+ {
+  "id": "Q25",
+  "question": "How long do sales stay low after a refit?",
+  "must_contain": "sales dip for about a month after reopening"
+ }
+]
