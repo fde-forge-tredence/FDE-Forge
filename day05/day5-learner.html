@@ -801,9 +801,11 @@ tokens an LLM would receive (estimate): 157</div></li>
       </div>
       <div class="scroll"><table>
         <tr><th>Step</th><th>Your task</th><th>Run</th><th>Expected</th></tr>
-        <tr><td><span class="st">S7 Measure</span><br><b>T1</b></td><td>Complete <code>first_hit_rank()</code>.</td><td rowspan="2"><code>python -m pytest -q -k s7</code></td><td rowspan="2"><code>2 passed, 17 deselected</code></td></tr>
-        <tr><td><span class="st">S7 Measure</span><br><b>T2</b></td><td>Complete <code>hit_rate()</code>.</td></tr>
+        <tr><td><span class="st">S7 Measure</span><br><b>T1</b></td><td>Complete <code>first_hit_rank()</code>.</td><td><code>python -m pytest -q -k s7_first</code></td><td><code>1 passed, 18 deselected</code></td></tr>
+        <tr><td><span class="st">S7 Measure</span><br><b>T2</b></td><td>Complete <code>hit_rate()</code>.</td><td><code>python -m pytest -q -k s7_hit</code></td><td><code>1 passed, 18 deselected</code></td></tr>
+        <tr><td><span class="st">S7 Measure</span><br><b>Both</b></td><td>Run both S7 tests together, after T1 and T2 are done.</td><td><code>python -m pytest -q -k s7</code></td><td><code>2 passed, 17 deselected</code></td></tr>
       </table></div>
+      <p class="fb">S7 needs both T1 and T2. <code>-k s7</code> shows <code>2 passed</code> only when both are done, and Part 2 below uses both functions. Finish T1 and T2 before you start Part 2.</p>
       <h3 class="ph">Part 2 · Run the grid (20 min)</h3>
       <p>The program tries 5 chunk sizes × 4 values of k, with 20% overlap.</p>
       <ol>
