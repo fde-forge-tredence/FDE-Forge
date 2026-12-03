@@ -1,0 +1,1146 @@
+<title>FDE Forge Day 5</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lab-notebook column on graph paper, shared with Days 1–5 so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+/* Day 4 additions */
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:.86rem}
+.bar .lab{display:flex;flex-direction:column;min-width:0}
+.bar .lab small{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.bar .bt{height:18px;border:1px solid var(--line);border-radius:3px;background:var(--bg);overflow:hidden}
+.bar .bt div{height:100%;transition:width .25s}
+.bar .num{text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 80px}.bar .bt{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){.bar .bt div,.meter div{transition:none}}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:.88rem;min-width:0}
+.ctl input[type=range]{width:100%;accent-color:var(--cl)}
+.ctl input[type=number]{font:500 .9rem var(--mono);padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.verdict{font-family:var(--display);font-size:1.02rem}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fams button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0}
+.fams button small{font-family:var(--mono);font-size:.68rem;opacity:.8}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.path span{padding:6px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+.path span.you{background:var(--ams);border-color:var(--am)} .path span.gw{background:var(--ops);border-color:var(--op)}
+.path span.pv{background:var(--cls);border-color:var(--cl)} .path span.lo{background:var(--oks);border-color:var(--ok)}
+.path i{font-style:normal;color:var(--muted);font-family:var(--mono)}
+pre.code .hl{background:var(--ams);color:var(--ink);border-radius:2px}
+pre.code .chg{background:var(--oks);outline:1px solid var(--ok)}
+.mxwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media (max-width:720px){.mxwrap{grid-template-columns:1fr}}
+.mx{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;max-width:420px;width:100%}
+.mx .qd{position:absolute;width:50%;height:50%;padding:8px;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.mx .qd.tl{left:0;top:0;background:var(--oks)} .mx .qd.tr{right:0;top:0;background:var(--cls);text-align:right}
+.mx .qd.bl{left:0;bottom:0;display:flex;align-items:flex-end} .mx .qd.br{right:0;bottom:0;background:var(--bads);display:flex;align-items:flex-end;justify-content:flex-end}
+.mx .dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;color:#fff;font:600 .8rem var(--mono);display:flex;align-items:center;justify-content:center;transition:left .2s,top .2s;box-shadow:0 0 0 2px var(--surface)}
+@media (prefers-reduced-motion:reduce){.mx .dot{transition:none}}
+.mxax{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--muted);max-width:420px}
+.idea{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.idea .n{width:24px;height:24px;border-radius:50%;color:#fff;font:600 .78rem var(--mono);display:flex;align-items:center;justify-content:center}
+.idea .sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.idea label{font-size:.8rem;display:flex;flex-direction:column}
+.idea input{accent-color:var(--cl)}
+.step{padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.step.done{border-color:var(--cl)}
+.outcome{padding:12px 14px;border-radius:6px;background:var(--cls);border:1px solid var(--cl)}
+.outcome.stop{background:var(--ams);border-color:var(--am)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ladder>div{padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--bg)}
+.ladder>div+div{border-left:1px dashed var(--line)}
+.ladder>div.pick{background:var(--cls);outline:2px solid var(--cl);outline-offset:-2px}
+.ladder h3{font-size:.98rem}
+.ladder .ex{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+@media (max-width:680px){.ladder{grid-template-columns:1fr}.ladder>div+div{border-left:0;border-top:1px dashed var(--line)}}
+.ans{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;white-space:pre-wrap}
+
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:0}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 22px;display:flex;gap:10px 12px;align-items:baseline;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"+";font-family:var(--mono);color:var(--cl);width:1ch}
+details.sec[open]>summary::before{content:"–"}
+details.sec>summary h2{min-width:0;flex-basis:100%;font-size:1.3rem}
+summary:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.body{padding:0 22px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kind{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.k-talk{color:var(--op);background:var(--ops)} .k-guided{color:var(--cl);background:var(--cls)} .k-chal{color:var(--am);background:var(--ams)}
+.k-quiz{color:var(--ok);background:var(--oks)} .k-sim{color:var(--bad);background:var(--bads)} .k-check{color:var(--muted);background:var(--bg)}
+.topic{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.04em;padding:2px 9px;border-radius:99px;border:1px dashed var(--muted);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.88rem;color:var(--muted)}
+h3.ph{font-size:1.2rem} h4{font-family:var(--display);font-size:1rem;margin:0;line-height:1.25}
+.card .k{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.out{font-family:var(--mono);font-size:.8rem;border:1px dashed var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+pre.code{margin:0;padding:12px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-size:.8rem;line-height:1.55;overflow-x:auto;white-space:pre}
+.stages{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:.78rem}
+.stages span{padding:3px 9px;border-radius:4px;background:var(--cls);color:var(--cl);border:1px solid var(--cl)}
+.stages i{color:var(--muted);font-style:normal}
+.st{font-family:var(--mono);font-size:.7rem;padding:1px 6px;border-radius:3px;background:var(--cls);color:var(--cl);white-space:nowrap}
+td code,li code{overflow-wrap:anywhere}
+
+.k-show{color:var(--op);background:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+code,pre,.out,.mono,.num{font-variant-ligatures:none}
+details.recap{border:1px dashed var(--cl);border-radius:6px;padding:10px 14px;background:var(--bg)}
+details.recap>summary{color:var(--cl)}
+button.ti{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border-radius:50%;border:1px solid var(--cl);background:var(--cls);color:var(--cl);font:italic 700 .72rem/1 Georgia,serif;vertical-align:middle;cursor:pointer;text-transform:none;letter-spacing:0}
+button.ti[aria-expanded=true]{background:var(--cl);color:var(--surface)}
+.tipbox{position:fixed;z-index:50;width:min(340px,calc(100vw - 32px));padding:10px 12px;border:1px solid var(--cl);border-left:4px solid var(--cl);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);background:var(--surface);color:var(--ink);font:400 .85rem/1.5 var(--mono);text-transform:none;letter-spacing:0;white-space:normal}
+.tipbox[hidden]{display:none}
+.stagelink{cursor:pointer}
+.flow{display:flex;flex-direction:column;gap:4px}
+.fstep{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.fstep.fnext{border-style:dashed;border-color:var(--cl)}
+.fh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.fy{font-size:.92rem} .fy b{color:var(--ok)} .fn{font-size:.92rem} .fn b{color:var(--bad)}
+.fg{font-size:.85rem;font-family:var(--mono);color:var(--am)}
+.farrow{text-align:center;color:var(--muted);font-family:var(--mono);line-height:1}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">FDE Forge · Day 5 · Tokenization and embeddings · Wed 2 Dec · full day</div>
+    <h1>Day 5: build a search engine for the store documents</h1>
+    <p>Store managers ask questions. The answers sit in 3 Rossmann documents and a data dictionary. Today you build, in code, a search that finds the right paragraph, shows where it came from, and shows how much text it sends.</p>
+    <p>Open one section at a time. Every lab says what you end with, what to run and what you should see.</p>
+    <div class="legend"><span class="kind k-talk">Talk</span><span>trainer explains</span><span class="kind k-guided">Guided lab</span><span>trainer shows each step, then you repeat it</span><span class="kind k-chal">Challenge</span><span>pairs work alone; the trainer gives hints only</span><span class="kind k-quiz">Quiz</span><span>read and answer; do not run anything</span><span class="kind k-sim">Show &amp; tell</span><span>teams demo to the room</span><span class="kind k-check">Checkpoint</span><span>tests pass</span></div>
+    <p class="fb">Tap the strip to open the flow map: what each stage enables and what it does not.</p>
+    <div class="stages stagelink" aria-label="Today's stages" role="link" tabindex="0" data-go="tflow"><span>S1 Load</span><i>→</i><span>S2 Count tokens</span><i>→</i><span>S3 Chunk</span><i>→</i><span>S4 Embed</span><i>→</i><span>S5 Index</span><i>→</i><span>S6 Search</span><i>→</i><span>S7 Measure</span></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#t0">Plan</a><a href="#t1">Client brief</a><a href="#t2">Talk 1</a><a href="#t6">Talk 2</a><a href="#t7">Challenge B</a><a href="#t8">Talk 3</a><a href="#t9">Lab C</a><a href="#t11">Talk 4</a><a href="#t12">Challenge</a><a href="#t13">Capstone</a><a href="#t14">Search demo</a><a href="#t15">Final tests + quiz</a><a href="#tflow">Flow map</a><a href="#t16">Glossary</a>
+    </nav>
+  </header>
+
+  <!-- ============================================================ t0 -->
+  <details class="sec" id="t0" open>
+    <summary><span class="eyebrow">Overview</span><h2>The plan: what the Day 5 TOC asks for, and when we do it</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Day 5 TOC item</th><th>Where on this page</th></tr>
+        <tr><td><b>Topics:</b> tokenizers, token budgets</td><td>Talk 1 (tokens, plus the budget in one line). Challenge B step B0 counts the tokens of our documents. Cost per token was Day 4; Day 7 builds the cost calculator.</td></tr>
+        <tr><td><b>Topics:</b> embedding models, vector similarity</td><td>Talk 2 and Challenge B</td></tr>
+        <tr><td><b>Topics:</b> FAISS indexing, semantic search</td><td>Talk 3 and Lab C</td></tr>
+        <tr><td><b>Guided lab:</b> tokenize store SOPs, promotion rules and the data dictionary; generate embeddings; build a FAISS index; cosine-similarity search</td><td>Labs B and C</td></tr>
+        <tr><td><b>Challenge:</b> tune chunk size and top-k for best answers on 25 test questions</td><td>Talk 4 and the Challenge</td></tr>
+        <tr><td><b>Capstone increment:</b> semantic search over Rossmann store SOPs, promotion rules and data dictionary</td><td>Capstone and Search demo</td></tr>
+        <tr><td><b>Checkpoint:</b> lab commit, search demo</td><td>Tests at the end of each lab, Search demo, final test run. No separate commit time.</td></tr>
+      </table></div>
+      <div class="part">Wednesday 2 December</div>
+      <div class="scroll"><table>
+        <tr><th>Time</th><th>Block</th><th>You finish with</th></tr>
+        <tr><td class="num">9:30–9:45</td><td><b>Talk</b>: Day 4 recap and the client brief</td><td>The problem in one sentence</td></tr>
+        <tr><td class="num">9:45–10:00</td><td><b>Talk 1</b>: tokens, and why we can't send everything</td><td>Why token counts differ</td></tr>
+        <tr><td class="num">10:00–10:20</td><td><b>Talk 2</b>: embeddings and vector similarity</td><td>Cosine worked by hand</td></tr>
+        <tr><td class="num">10:20–11:00</td><td><b>Challenge B</b>: S1 Load, S3 Chunk, S4 Embed</td><td>Documents loaded, chunks made</td></tr>
+        <tr><td class="num">11:00–11:15</td><td>Break</td><td></td></tr>
+        <tr><td class="num">11:15–12:15</td><td><b>Challenge B</b> continued</td><td>Chunks, and the traps seen live</td></tr>
+        <tr><td class="num">12:15–12:30</td><td><b>Challenge B</b> catch-up</td><td>Everyone at <code>S1, S3, S4</code> passing</td></tr>
+        <tr><td class="num">12:30–1:30</td><td>Lunch</td><td></td></tr>
+        <tr><td class="num">1:30–1:50</td><td><b>Talk 3</b>: FAISS and semantic search</td><td>What an index is</td></tr>
+        <tr><td class="num">1:50–3:00</td><td><b>Lab C</b>: S5 Index, S6 Search</td><td>A working search command</td></tr>
+        <tr><td class="num">3:00–3:15</td><td>Break</td><td></td></tr>
+        <tr><td class="num">3:15–3:30</td><td><b>Talk 4</b>: measuring search</td><td>hit@k, and the 25% rule</td></tr>
+        <tr><td class="num">3:30–4:45</td><td><b>Challenge</b>: tune chunk size and top-k (pairs)</td><td><code>results/writeup.md</code></td></tr>
+        <tr><td class="num">4:45–5:15</td><td><b>Capstone</b>: the search command, with your setting</td><td><code>config/search_config.json</code></td></tr>
+        <tr><td class="num">5:15–5:45</td><td><b>Show &amp; tell</b>: search demo, 6 teams × 5 min</td><td>Your demo, live</td></tr>
+        <tr><td class="num">5:45–6:00</td><td><b>Checkpoint + Quiz</b>, then Day 6 preview</td><td><code>19 passed</code></td></tr>
+      </table></div>
+      <div class="problem"><b>Before 9:30</b>
+        <ol>
+          <li>Unzip <code>day5-starter.zip</code> (from the trainer). Open the <code>day5-starter</code> folder in VS Code.</li>
+          <li>In the VS Code terminal, run these 4 lines, one at a time:
+            <pre class="code">python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m pytest -q</pre>
+            Expected last line: <code>15 failed, 1 passed, 3 errors</code>. That is right: nothing is built yet. The 1 that passes is the token counter, which is given.</li>
+          <li>The install takes 3 to 8 minutes. It brings PyTorch, which is about 200 MB. Start it early.</li>
+        </ol>
+      </div>
+      <div class="card"><div class="k">The two embedders in the starter</div>
+        <p><b>toy</b>: counts words. No download. The tests use it, because it always gives the same numbers.</p>
+        <p><b>minilm</b>: the real embedding model <code>all-MiniLM-L6-v2</code>. Its first use downloads about 90 MB.</p>
+        <p>The lab runs most programs with both. If the MiniLM download fails on your laptop, add <code>--embedder toy</code> to the command and carry on.</p>
+      </div>
+      <p class="not"><b>Pairs:</b> keep your Day 4 pair. Non-CS learners sit with a buddy who has coded before. Teams of 5 form for the search demo at 5:15.</p>
+      <p class="not"><b>Copilot:</b> you may use Copilot Chat. Use plain-English prompts, for example "Explain the selected code line by line." The file <code>.github/copilot-instructions.md</code> tells Copilot which files it may change.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t1 -->
+  <details class="sec" id="t1">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:30 · 15 min</span><span class="topic">Topic: Semantic search (client brief)</span><h2>Day 4 recap and today's client brief</h2></summary>
+    <div class="body">
+      <div class="part">Day 4 in 3 lines</div>
+      <ul>
+        <li>Models differ in size, training, packaging and terms. You choose a tier for a task.</li>
+        <li>You pay per token, in and out. 100,350 questions a month is the Rossmann volume.</li>
+        <li>A small benchmark on your own questions beats a public leaderboard.</li>
+      </ul>
+      <div class="part">The client brief</div>
+      <div class="problem"><b>Rossmann's head of store operations</b>
+        <span>"My 1,115 store managers ask the same questions every week. Can I run a promo on a public holiday? Who approves Sunday opening? What does Assortment c mean? The answers are in our SOPs, our promotion rules and the data dictionary. Nobody reads them. Build me something that finds the answer and shows where it came from."</span>
+      </div>
+      <p><b>Data dictionary:</b> a document that explains every column in a dataset: its name, what it means and its allowed values. Example: <code>Assortment</code> is the store's range of products: a = basic, b = extra, c = extended.</p>
+      <h3 class="ph">Why the simple answers fail</h3>
+      <div class="scroll"><table>
+        <tr><th>Simple answer</th><th>Why it fails</th></tr>
+        <tr><td><b>Ctrl+F (keyword search)</b></td><td>Managers use their own words. "A rival shop opened nearby" never matches the SOP line "report a new competitor". Same meaning, no shared words.</td></tr>
+        <tr><td><b>Paste every document into the LLM with each question</b></td><td>Every question then pays for every page. With a real library of about 2,000 pages, that is about 1 million tokens per question. Day 4 showed what that costs.</td></tr>
+      </table></div>
+      <h3 class="ph">What we build today</h3>
+      <p>A <b>semantic search</b>: it finds the paragraphs closest in <b>meaning</b> to the question. It returns the top few paragraphs with their source. Seven stages in <code>src/search_lab.py</code>. S2 is given; you write the others:</p>
+      <div class="stages"><span>S1 Load</span><i>→</i><span>S2 Count tokens</span><i>→</i><span>S3 Chunk</span><i>→</i><span>S4 Embed</span><i>→</i><span>S5 Index</span><i>→</i><span>S6 Search</span><i>→</i><span>S7 Measure</span></div>
+      <div class="scroll"><table>
+        <tr><th>Stage</th><th>Purpose</th><th>If you skip it</th></tr>
+        <tr><td><span class="st">S1 Load</span></td><td>Read the 4 documents into memory.</td><td>Nothing to search.</td></tr>
+        <tr><td><span class="st">S2 Count tokens</span></td><td>Know how much text you send. Given: you run it, you do not write it.</td><td>Surprise bills, and text cut off at the model's limit.</td></tr>
+        <tr><td><span class="st">S3 Chunk</span></td><td>Cut documents into paragraph-sized pieces.</td><td>Search can only return whole documents.</td></tr>
+        <tr><td><span class="st">S4 Embed</span></td><td>Turn each piece into numbers that capture meaning.</td><td>Back to keyword matching.</td></tr>
+        <tr><td><span class="st">S5 Index</span></td><td>Store the numbers so the closest ones are found fast.</td><td>Every question compares against every piece, slowly.</td></tr>
+        <tr><td><span class="st">S6 Search</span></td><td>Return the top k pieces for a question.</td><td>No answer for the manager.</td></tr>
+        <tr><td><span class="st">S7 Measure</span></td><td>Score the search on 25 test questions.</td><td>"It looks good" is the only evidence.</td></tr>
+      </table></div>
+      <p class="not"><b>What today does NOT do:</b> write the answer. Search finds the paragraphs. An LLM writing an answer from them is RAG, which Sprint 2 builds. Day 6 writes the prompt for it.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t2 -->
+  <details class="sec" id="t2">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:45 · 15 min</span><span class="topic">Topic: Tokenizers · token budgets</span><h2>Talk 1: tokens, and why we can't send everything</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>The client asks: "Why not paste all our documents into every question?" The answer is counted in <b>tokens</b>, not words. So we need to know how big our documents are in tokens.</span>
+      </div>
+      <p class="fb">Day 3 recap (2 min): the model never sees letters or words. It sees token IDs, and each ID gets an embedding. Today we look at how text is cut into those tokens.</p>
+      <h3 class="ph">What a token is <button type="button" class="ti" data-k="token" aria-label="Show formula">i</button></h3>
+      <ul>
+        <li>A token is a piece of text from the model's fixed list, its <b>vocabulary</b>. A vocabulary has about 30,000 to 200,000 pieces.</li>
+        <li>Common words are one token. Rare words are split into several pieces.</li>
+        <li>Each piece has an ID number. The model reads the list of IDs.</li>
+        <li>Rule of thumb for English: <b>1 token ≈ 4 characters ≈ ¾ of a word</b>.</li>
+      </ul>
+      <h4>Tiny worked example: BPE, one merge at a time</h4>
+      <p><b>BPE</b> <button type="button" class="ti" data-k="bpe" aria-label="Show formula">i</button> (byte-pair encoding) builds the vocabulary. Start with single letters. Find the pair of neighbours that appears most often. Join it into one new piece. Repeat. <code>_</code> marks a space.</p>
+      <p>Text: <code>low lower lowest newer newest</code>. Press <b>Next merge</b>.</p>
+      <div class="row"><button id="bpeNext">Next merge</button><button id="bpeReset">Start again</button></div>
+      <div class="out" id="bpeOut" aria-live="polite"></div>
+      <p class="fb">The trainer runs <code>python -m src.tokens --bpe</code> on the projector. It prints these exact lines. You only watch: you do not code BPE.</p>
+      <ul>
+        <li>The real tokenizer did this on billions of words, up to its vocabulary size. Then the list is frozen.</li>
+        <li>At run time, new text is cut using the frozen list. Nothing is learned while you use it.</li>
+      </ul>
+      <h3 class="ph">Why token counts differ</h3>
+      <div class="scroll"><table>
+        <tr><th>Text</th><th>What happens</th><th>Why it matters</th></tr>
+        <tr><td><code>CompetitionOpenSinceYear</code></td><td>Splits into several pieces</td><td>Column names cost more than they look</td></tr>
+        <tr><td><code>13,264.75 euros</code></td><td>Numbers split into small digit groups</td><td>Tables of numbers are token-heavy</td></tr>
+        <tr><td>Tamil or Hindi text</td><td>Often 3 to 5 times more tokens than English</td><td>Same message, higher cost</td></tr>
+        <tr><td>Same text, two vendors</td><td>Counts differ, often by 10 to 25%</td><td>Count with the tokenizer of the model you call</td></tr>
+      </table></div>
+      <div class="analogy">
+        <span><b>Analogy:</b> a tokenizer is like a set of rubber stamps. Common words have their own stamp. Rare words are stamped letter group by letter group.</span>
+        <span class="breaks"><b>Where it breaks:</b> each model brand owns a different stamp set. The same sentence costs a different number of stamps with each one.</span>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Purpose of knowing tokens</th><th>If you skip it</th></tr>
+        <tr><td>Predict cost and stay under the model's limit (its <b>context window</b>)</td><td>The bill surprises the client, or text is silently cut off</td></tr>
+      </table></div>
+      <h3 class="ph">Token budget, in one line</h3>
+      <div class="scroll"><table>
+        <tr><th>What we send per question</th><th>Tokens</th></tr>
+        <tr><td>All 4 of today's documents + the question</td><td class="num">about 1,695</td></tr>
+        <tr><td>Only the top 3 chunks + the question</td><td class="num">about 480</td></tr>
+      </table></div>
+      <p>Sending everything uses about 3.5 times more tokens, for every question. A real library of about 2,000 pages would be about 1 million tokens per question. That gap is why we build search. Day 4 turned tokens into money; Day 7 builds the cost calculator.</p>
+      <p class="not"><b>What a tokenizer does NOT do:</b> understand meaning. It only cuts text. Meaning comes later, from embeddings (refer Talk 2).</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t6 -->
+  <details class="sec" id="t6">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">10:00 · 20 min</span><span class="topic">Topic: Embedding models · vector similarity</span><h2>Talk 2: turning meaning into numbers you can compare</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>A manager types: "A rival shop opened nearby. Who do I tell?" The SOP says: "Report a new competitor to the regional analyst within one week." They share no useful words. Ctrl+F finds nothing. We need a way to compare <b>meaning</b>.</span>
+      </div>
+      <h3 class="ph">What an embedding is</h3>
+      <ul>
+        <li>An <b>embedding model</b> reads a text and returns a fixed list of numbers, a <b>vector</b> <button type="button" class="ti" data-k="vector" aria-label="Show formula">i</button>. MiniLM returns 384 numbers for any text.</li>
+        <li>It was trained so that texts with similar meaning get similar vectors.</li>
+        <li>Each number is not a readable "feature". Only the direction of the whole vector matters.</li>
+        <li>A <b>matrix</b> <button type="button" class="ti" data-k="matrix" aria-label="Show formula">i</button> is many vectors stacked as rows. Example: in Challenge B, our 4 documents are cut into 33 pieces (chunks). One vector per chunk gives a matrix of 33 rows × 384 numbers.</li>
+      </ul>
+      <p class="fb">Day 3 link: inside a Transformer, every token gets an embedding. A text embedding model squeezes the whole text into one vector.</p>
+      <h4>Tiny worked example: 3 chunks × 4 numbers</h4>
+      <p>Pretend vectors have only 4 numbers. The numbers below are made up to show the method.</p>
+      <div class="scroll"><table>
+        <tr><th>Text</th><th>Vector</th><th>Length <button type="button" class="ti" data-k="length" aria-label="Show formula">i</button></th><th>Dot with question <button type="button" class="ti" data-k="dot" aria-label="Show formula">i</button></th><th>Cosine <button type="button" class="ti" data-k="cosine" aria-label="Show formula">i</button></th></tr>
+        <tr><td><b>Question:</b> "A rival shop opened nearby"</td><td class="num">[0.9, 0.1, 0.0, 0.4]</td><td class="num">0.990</td><td></td><td></td></tr>
+        <tr><td>Chunk 1: "report a new competitor…"</td><td class="num">[0.8, 0.0, 0.1, 0.6]</td><td class="num">1.005</td><td class="num">0.72+0+0+0.24 = 0.96</td><td class="num"><b>0.965</b></td></tr>
+        <tr><td>Chunk 2: "tills are counted at closing…"</td><td class="num">[0.0, 0.9, 0.3, 0.1]</td><td class="num">0.954</td><td class="num">0+0.09+0+0.04 = 0.13</td><td class="num">0.138</td></tr>
+        <tr><td>Chunk 3: "sales dip after a competitor opens"</td><td class="num">[0.6, 0.2, 0.0, 0.3]</td><td class="num">0.700</td><td class="num">0.54+0.02+0+0.12 = 0.68</td><td class="num">0.981</td></tr>
+      </table></div>
+      <p><b>Cosine</b> <button type="button" class="ti" data-k="cosine" aria-label="Show formula">i</button> = dot ÷ (length × length). Example, chunk 1: 0.96 ÷ (0.990 × 1.005) = <b>0.965</b>.</p>
+      <p><b>Length</b> <button type="button" class="ti" data-k="length" aria-label="Show formula">i</button> of a vector = square each number in the vector, add those squares, then take the square root. Question vector [0.9, 0.1, 0.0, 0.4]: 0.81 + 0.01 + 0.00 + 0.16 = 0.98, and √0.98 = <b>0.990</b>.</p>
+      <p>Chunk 3 scores highest even though chunk 1 holds the actual rule. Search finds <b>related</b> text, not always the <b>answer</b>. That is why we return the top k, not only the top 1.</p>
+      <h4>Try it: change the numbers</h4>
+      <div class="grid2">
+        <div class="ctl"><label for="cA">Vector A (4 numbers, commas)</label><input type="text" id="cA" value="0.9, 0.1, 0.0, 0.4" class="mono" style="padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)"></div>
+        <div class="ctl"><label for="cB">Vector B</label><input type="text" id="cB" value="0.8, 0.0, 0.1, 0.6" class="mono" style="padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)"></div>
+      </div>
+      <p class="verdict" id="cOut" aria-live="polite"></p>
+      <p class="fb">Try B = A × 2. Then try B = A × −1. Then make B all zeros except one number.</p>
+      <h3 class="ph">Three ways to compare vectors</h3>
+      <div class="scroll"><table>
+        <tr><th>Measure</th><th>What it looks at</th><th>When</th></tr>
+        <tr><td><b>Cosine</b> <button type="button" class="ti" data-k="cosine" aria-label="Show formula">i</button></td><td>Angle only. 1 = same direction, 0 = unrelated, −1 = opposite.</td><td>The default for text.</td></tr>
+        <tr><td><b>Dot product</b> <button type="button" class="ti" data-k="dot" aria-label="Show formula">i</button></td><td>Angle and length.</td><td>Equals cosine when every vector has length 1. Today's embedders do this.</td></tr>
+        <tr><td><b>Distance</b> <button type="button" class="ti" data-k="distance" aria-label="Show formula">i</button></td><td>Straight-line gap. Smaller = closer.</td><td>Same ranking as cosine on length-1 vectors.</td></tr>
+      </table></div>
+      <h4>Example: distance</h4>
+      <p><b>Distance</b> <button type="button" class="ti" data-k="distance" aria-label="Show formula">i</button> = subtract the two vectors number by number, square each difference, add them, then take the square root. It is the length of the gap between the two points.</p>
+      <div class="scroll"><table>
+        <tr><th>Question vs</th><th>Differences (question − chunk)</th><th>Squares</th><th>Sum</th><th>Distance</th></tr>
+        <tr><td>Chunk 1</td><td class="num">0.1, 0.1, −0.1, −0.2</td><td class="num">0.01, 0.01, 0.01, 0.04</td><td class="num">0.07</td><td class="num"><b>0.265</b></td></tr>
+        <tr><td>Chunk 2</td><td class="num">0.9, −0.8, −0.3, 0.3</td><td class="num">0.81, 0.64, 0.09, 0.09</td><td class="num">1.63</td><td class="num">1.277</td></tr>
+        <tr><td>Chunk 3</td><td class="num">0.3, −0.1, 0.0, 0.1</td><td class="num">0.09, 0.01, 0.00, 0.01</td><td class="num">0.11</td><td class="num">0.332</td></tr>
+      </table></div>
+      <p>Distance puts chunk 1 closest. Cosine put chunk 3 first. They disagree because chunk 3 is a shorter vector (length 0.700), and distance counts length as well as direction.</p>
+      <p>A vector has a <b>direction</b> and a <b>length</b>. For text, the meaning is in the direction. Raw distance also counts the length gap, so the short chunk 3 looks far away even though it points the same way as the question.</p>
+      <p><b>Scale to length 1</b> <button type="button" class="ti" data-k="unit" aria-label="Show formula">i</button> means: divide every number in the vector by the vector's length. The direction stays the same; the length becomes 1. Do this to every vector, and only direction is left to compare.</p>
+      <div class="scroll"><table>
+        <tr><th></th><th>Chunk 1</th><th>Chunk 2</th><th>Chunk 3</th><th>Closest</th></tr>
+        <tr><td>Cosine (higher = closer)</td><td class="num">0.965</td><td class="num">0.138</td><td class="num"><b>0.981</b></td><td>Chunk 3</td></tr>
+        <tr><td>Raw distance (smaller = closer)</td><td class="num"><b>0.265</b></td><td class="num">1.277</td><td class="num">0.332</td><td>Chunk 1</td></tr>
+        <tr><td>Distance after scaling to length 1</td><td class="num">0.265</td><td class="num">1.313</td><td class="num"><b>0.193</b></td><td>Chunk 3</td></tr>
+      </table></div>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Takeaway</div>
+        <p>For text, compare direction: use cosine, or scale every vector to length 1 first. After scaling, cosine, dot product and distance all give the same order. Our embedders scale every vector, so today we use the dot product.</p>
+        <p>By score, chunk 3 wins. By meaning, chunk 1 holds the actual rule. Search finds <b>related</b> text, not always the <b>answer</b>, so we return the top k (here k = 3) and the manager sees both.</p>
+      </div>
+      <h3 class="ph">Choosing an embedding model</h3>
+      <ul>
+        <li>Use the <b>same model</b> for chunks and questions. Vectors from two models cannot be compared.</li>
+        <li>Check its <b>input limit</b>. MiniLM reads at most 256 word pieces. Longer text is silently cut and never embedded. So chunks must be shorter than that: today's chunks are at most 80 words, about 100 to 110 pieces. This is the embedding model's own limit. It is separate from the context window of the model that writes answers (Day 3).</li>
+        <li>Check its <b>languages</b>. MiniLM is English only. Tamil notes need a multilingual model.</li>
+        <li>Hosted options (Gemini, OpenAI) send your text to a vendor. That is a data-policy question: may this text leave the client's network? Day 4 covered it.</li>
+      </ul>
+      <div class="analogy">
+        <span><b>Analogy:</b> an embedding is a map pin. Texts about promotions sit in one area of the map. Texts about staff rotas sit in another. Search looks for the nearest pins.</span>
+        <span class="breaks"><b>Where it breaks:</b> the map has 384 directions, not 2. "Near" can also mean "same topic but opposite meaning", as the negation trap in Challenge B shows.</span>
+      </div>
+      <h3 class="ph">Known traps</h3>
+      <div class="scroll"><table>
+        <tr><th>Trap</th><th>Example</th><th>Fix</th></tr>
+        <tr><td>Negation</td><td>"Promo lifted sales" vs "did not lift sales" score very close</td><td>Let the LLM read the text; don't trust the score alone</td></tr>
+        <tr><td>Exact IDs</td><td>Store 1017 vs 1071 look almost the same</td><td>Keyword search or a store filter for IDs</td></tr>
+        <tr><td>Wrong language</td><td>Tamil text in an English-only model</td><td>A multilingual model</td></tr>
+      </table></div>
+    </div>
+  </details>
+
+  <!-- ============================================================ t7 -->
+  <details class="sec" id="t7">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">10:20 · 40 min, then 11:15 · 75 min</span><span class="topic">Topic: Loading · chunking · embeddings · vector similarity</span><h2>Challenge B: load the documents, cut them into chunks and compare meanings</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Your code loads the 4 documents and cuts them into 33 chunks. You know how many tokens each document is. Your cosine function compares any two texts. You have seen, with real numbers, where the toy embedder fails and where MiniLM fails.</p>
+      </div>
+      <div class="card"><div class="k">What you do</div>
+        <p>Replace 3 lines in <code>src/search_lab.py</code>. Run the given program <code>src/tokens.py</code> once. Then run the given program <code>src/explore.py</code> with both embedders and compare.</p>
+        <div class="stages"><span>S1 Load</span><i>→</i><span>S2 Count tokens (given)</span><i>→</i><span>S3 Chunk</span><i>→</i><span>S4 Embed</span></div>
+      </div>
+      <h3 class="ph">Why chunk at all</h3>
+      <ul>
+        <li>One vector for a whole document blurs every topic in it together.</li>
+        <li>The manager needs one paragraph, not a whole SOP.</li>
+        <li>Each chunk must still make sense alone. So every chunk starts with <code>Title &gt; Section:</code>.</li>
+      </ul>
+      <h4>Try it: see the windows <button type="button" class="ti" data-k="overlap" aria-label="Show formula">i</button></h4>
+      <p>The "Staff planning" section of the Store Operations SOP has 45 words. Move the sliders.</p>
+      <div class="grid2">
+        <div class="ctl"><label for="wSize">Chunk size: <b class="num" id="wSizeOut"></b> words</label><input type="range" id="wSize" min="5" max="50" value="20"></div>
+        <div class="ctl"><label for="wOv">Overlap: <b class="num" id="wOvOut"></b> words</label><input type="range" id="wOv" min="0" max="15" value="5"></div>
+      </div>
+      <div class="out" id="wOut" aria-live="polite"></div>
+      <h3 class="ph">Steps</h3>
+      <div class="card" style="border-color:var(--cl)"><div class="k">Your task</div>
+        <p>Complete the functions named in the table, in <code>src/search_lab.py</code>. The docstring above each function (the text in triple quotes) is the spec. Each function you complete ends with the line <code>raise NotImplementedError(...)</code>: that one line is what you replace. If a function has no such line, it is already done or given. The tests decide when you are done.</p>
+        <p>You may use Copilot Chat. Write your own prompt, then check its code against the docstring and the tests.</p>
+        <p class="fb">Run every command from the <code>day5-starter</code> folder (the one that holds <code>src</code>, <code>tests</code> and <code>data</code>), exactly as written, with <code>python -m</code>. <code>python search.py</code> gives "No module named 'src'".</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>Your task</th><th>Run</th><th>Expected</th></tr>
+        <tr><td><span class="st">S1 Load</span><br><b>B0</b></td><td>Complete <code>load_docs()</code>. Then run <code>python -m src.tokens</code> (expected output below the table).</td><td><code>python -m pytest -q -k s1</code></td><td><code>2 passed, 17 deselected</code></td></tr>
+        <tr><td><span class="st">S3 Chunk</span><br><b>B1</b></td><td>Complete <code>make_windows()</code>.</td><td><code>python -m pytest -q -k s3</code></td><td><code>5 passed, 14 deselected</code></td></tr>
+        <tr><td><span class="st">S3 Chunk</span><br><b>B2</b></td><td>Read only: <code>split_sections()</code>, <code>chunk_doc()</code> and <code>chunk_all()</code> in <code>src/search_lab.py</code>. Find where they call your <code>make_windows()</code>.</td><td><pre class="code">python -c "from src.search_lab import *; d=load_docs(); print(len(chunk_all(d, 80, 15, True)), len(chunk_all(d, 80, 15, False)))"</pre></td><td><code>33 17</code></td></tr>
+        <tr><td><span class="st">S4 Embed</span><br><b>B3</b></td><td>Complete <code>cosine()</code>.</td><td><code>python -m pytest -q -k s4</code></td><td><code>2 passed, 17 deselected</code></td></tr>
+        <tr><td><span class="st">S4 Embed</span><br><b>B4</b></td><td>Read only: <code>ToyEmbedder.embed()</code> in <code>src/embedders.py</code>. Find how a word becomes a bucket number.</td><td><code>python -m src.explore --embedder toy</code></td><td>The output below</td></tr>
+        <tr><td><span class="st">S4 Embed</span><br><b>B5</b></td><td>Same program, real model. Compare with B4.</td><td><code>python -m src.explore --embedder minilm</code></td><td>The same 5 pairs and the line <code>embedder: minilm, 384 numbers per text</code>. Write down the 5 cosine numbers.</td></tr>
+      </table></div>
+      <p>Expected output of <code>python -m src.tokens</code> after B0:</p>
+      <div class="out">document                              words  chars est tokens  tiktoken
+data_dictionary.md                      349   2086        522       n/a
+promo_rules.md                          264   1605        402       n/a
+sop_competition_and_reporting.md        200   1219        305       n/a
+sop_store_operations.md                 290   1741        436       n/a
+TOTAL                                                    1665       n/a
+
+Tokens sent to the model per question (input only)
+  A. send all 4 documents :  1,695 tokens
+  B. send top 3 chunks    :    480 tokens</div>
+      <p class="fb">The <code>tiktoken</code> column shows a number per document if your laptop can download its vocabulary file. Otherwise it shows <code>n/a</code>. Both are fine. Every other number must match exactly.</p>
+      <p>Expected output of B4:</p>
+      <div class="out">embedder: toy, 256 numbers per text
+
+P1 question vs the rule          cosine = 0.243
+   A: Can I run a promotion on a public holiday?
+   B: A store must not run a store-level Promo on a state holiday unless the regional manager approves it
+P2 question vs unrelated rule    cosine = 0.000
+   A: Can I run a promotion on a public holiday?
+   B: Tills are counted at closing by two staff members
+P3 same meaning, new words       cosine = 0.000
+   A: Who do I tell when a rival shop opens nearby?
+   B: Report a new competitor to the regional analyst within one week
+P4 negation trap                 cosine = 0.816
+   A: Promo days lifted sales
+   B: Promo days did not lift sales
+P5 store ID trap                 cosine = 0.800
+   A: Sales of store 1017 last week
+   B: Sales of store 1071 last week</div>
+      <h3 class="ph">Check questions</h3>
+      <ol>
+        <li><b>B-Q0.</b> In the <code>python -m src.tokens</code> output, which document has the most estimated tokens, and how many?</li>
+        <li><b>B-Q1.</b> With 10 words, size 4 and overlap 1, where does each window start? (This is the test in <code>tests/test_search_lab.py</code> lines 60–64.)</li>
+        <li><b>B-Q2.</b> Step B2 printed <code>33 17</code>. Why does splitting on headings give more chunks than one fixed window, at the same size?</li>
+        <li><b>B-Q3.</b> In B4, pair P3 scores 0.000 with the toy embedder. Why? Which line of <code>src/embedders.py</code> explains it?</li>
+        <li><b>B-Q4.</b> In B5 (MiniLM), is P3 higher or lower than P2? What does that tell the client about Ctrl+F?</li>
+        <li><b>B-Q5.</b> In B5, look at P4 (negation) and P5 (store ID). Which embedder handles each trap better, toy or MiniLM?</li>
+      </ol>
+      <div class="card"><div class="k">How it runs</div>
+        <p>Pairs work alone; the trainer gives hints only. Before the break, aim for B0 and B1. After the break: B2 to B5. 12:15 to 12:30 is catch-up time: finish any step, or help the pair next to you. For B4 and B5, pairs read out their numbers and the trainer writes both columns on the board. The first MiniLM run downloads the model: start B5 as soon as B3 passes.</p>
+      </div>
+      <div class="card"><div class="k">Hints you may ask for</div>
+        <p>One hint per step: B0, B1, B3 and B4. Ask for a step's hint only after 5 minutes stuck. The trainer gives one hint per request.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- ============================================================ t8 -->
+  <details class="sec" id="t8">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">1:30 · 20 min</span><span class="topic">Topic: FAISS indexing · semantic search</span><h2>Talk 3: find the nearest vectors, fast</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>Today we have 33 chunks. A real Rossmann library could have 1 million. Comparing a question to 1 million vectors of 384 numbers is 384 million multiplications, for every question. We need a structure that finds the nearest vectors fast. That structure is an <b>index</b>.</span>
+      </div>
+      <h3 class="ph">What FAISS is</h3>
+      <ul>
+        <li><b>FAISS</b> is a free library from Meta. It stores vectors and finds the nearest ones to a query vector.</li>
+        <li>You give it a matrix of vectors. It gives each row an ID: 0, 1, 2…</li>
+        <li>You ask: "the 3 nearest to this vector". It returns 3 scores and 3 IDs.</li>
+        <li>It stores <b>numbers only</b>. You keep the chunk text and its <b>source</b> yourself, in a list with the same order. The source is where the chunk came from: the file name and the section, for example <code>sop_competition_and_reporting.md &gt; New competitor nearby</code>.</li>
+      </ul>
+      <h4>Tiny worked example: what the index returns</h4>
+      <p>Use the 3 chunks from Talk 2, scaled to length 1 so the index score is the cosine. Ask for k = 2. This k is the <b>top-k</b> setting: how many nearest results you want back. In the lab it comes from <code>top_k</code> in <code>config/search_config.json</code>. Open the recap below if you need the numbers.</p>
+      <details class="recap">
+        <summary>Recap from Talk 2: the question, the 3 chunks and their cosines</summary>
+        <div class="scroll"><table>
+          <tr><th>ID</th><th>Text</th><th>Vector</th><th>Scaled to length 1 <button type="button" class="ti" data-k="unit" aria-label="Show formula">i</button></th><th>Cosine with the question <button type="button" class="ti" data-k="cosine" aria-label="Show formula">i</button></th></tr>
+          <tr><td></td><td><b>Question:</b> "A rival shop opened nearby"</td><td class="num">[0.9, 0.1, 0.0, 0.4]</td><td class="num">[0.909, 0.101, 0.0, 0.404]</td><td></td></tr>
+          <tr><td class="num">0</td><td>Chunk 1: "report a new competitor…"</td><td class="num">[0.8, 0.0, 0.1, 0.6]</td><td class="num">[0.796, 0.0, 0.100, 0.597]</td><td class="num">0.965</td></tr>
+          <tr><td class="num">1</td><td>Chunk 2: "tills are counted at closing…"</td><td class="num">[0.0, 0.9, 0.3, 0.1]</td><td class="num">[0.0, 0.943, 0.314, 0.105]</td><td class="num">0.138</td></tr>
+          <tr><td class="num">2</td><td>Chunk 3: "sales dip after a competitor opens"</td><td class="num">[0.6, 0.2, 0.0, 0.3]</td><td class="num">[0.857, 0.286, 0.0, 0.429]</td><td class="num">0.981</td></tr>
+        </table></div>
+        <ul>
+          <li><b>Scaled to length 1:</b> divide every number in the vector by the vector's length. Chunk 1 is [0.8, 0.0, 0.1, 0.6] and its length is 1.005. So: 0.8 ÷ 1.005 = 0.796, 0.0 ÷ 1.005 = 0.0, 0.1 ÷ 1.005 = 0.100, 0.6 ÷ 1.005 = 0.597. Result: [0.796, 0.0, 0.100, 0.597]. Same direction, length now 1.</li>
+          <li><b>Cosine:</b> on length-1 vectors it is just the dot product. Chunk 1: 0.909 × 0.796 + 0.101 × 0 + 0 × 0.100 + 0.404 × 0.597 = 0.965.</li>
+          <li>FAISS numbers the chunks from 0, in the order you add them. So chunk 1 is ID 0 and chunk 3 is ID 2.</li>
+        </ul>
+      </details>
+      <div class="out">scores = [[0.981, 0.965]]
+ids    = [[2, 0]]</div>
+      <p>k = 2, so FAISS returns 2 scores and 2 IDs, best first. It returns IDs, not the vectors themselves. ID 2 is chunk 3 and ID 0 is chunk 1. FAISS gives back only these IDs. Your <code>chunks</code> list turns each ID back into the chunk's text and its source (file name and section), so the manager sees the paragraph and where it came from. That is your S6 function in Lab C.</p>
+      <h3 class="ph">Two kinds of index</h3>
+      <div class="scroll"><table>
+        <tr><th>Index</th><th>How it works</th><th>Exact?</th><th>Use when</th></tr>
+        <tr><td><code>IndexFlatIP</code> <button type="button" class="ti" data-k="flat" aria-label="Show formula">i</button></td><td>Compares the question with every vector. IP = inner product, which is cosine for length-1 vectors.</td><td>Yes: always finds the true nearest</td><td>Up to about 100,000 vectors. Today.</td></tr>
+        <tr><td><code>IndexIVFFlat</code> <button type="button" class="ti" data-k="ivf" aria-label="Show formula">i</button></td><td>Groups vectors into clusters first. Searches only the few nearest clusters.</td><td>No: can miss a close vector in a skipped cluster</td><td>Millions of vectors</td></tr>
+      </table></div>
+      <p>Worked numbers for IVF: 1,000,000 vectors in 1,000 clusters, about 1,000 each. Search the 10 nearest clusters: about 10,000 comparisons instead of 1,000,000. That is 100 times less work, for a small risk of a miss.</p>
+      <div class="analogy">
+        <span><b>Analogy:</b> a flat index reads every book on the shelf. IVF first walks to the right aisles, then reads only those shelves.</span>
+        <span class="breaks"><b>Where it breaks:</b> a book shelved in the wrong aisle is never found. Library staff would fix that; IVF never does.</span>
+      </div>
+      <h3 class="ph">FAISS vs a vector database</h3>
+      <div class="scroll"><table>
+        <tr><th></th><th>FAISS</th><th>Vector database (Day 18)</th></tr>
+        <tr><td>What it is</td><td>A library inside your Python program</td><td>A separate server</td></tr>
+        <tr><td>Stores text and metadata</td><td>No, you keep them</td><td>Yes</td></tr>
+        <tr><td>Add or delete while running</td><td>Limited</td><td>Yes</td></tr>
+        <tr><td>Good for</td><td>Labs, small apps, speed</td><td>Production with many users</td></tr>
+      </table></div>
+      <h3 class="ph">Keyword, semantic or both</h3>
+      <div class="scroll"><table>
+        <tr><th>Question</th><th>Best search</th></tr>
+        <tr><td>"Sales of store 1017"</td><td>Keyword: an exact ID</td></tr>
+        <tr><td>"A rival shop opened nearby"</td><td>Semantic: different words, same meaning</td></tr>
+        <tr><td>"Promo2 rules for store 1017"</td><td><b>Hybrid</b>: both, with the results merged (Day 19)</td></tr>
+      </table></div>
+      <p class="not"><b>What search does NOT do:</b> (1) It does not answer the question. It returns paragraphs. (2) It does not know when nothing matches. It always returns k results, even for "What is the manager's salary?". The capstone adds a fix (refer Capstone).</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t9 -->
+  <details class="sec" id="t9">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">1:50 · 70 min</span><span class="topic">Topic: FAISS indexing · semantic search</span><h2>Lab C: build the index and a working search command</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>One command answers a store manager's question with the top 3 paragraphs, their scores, their source file and section, and the tokens an LLM would receive.</p>
+      </div>
+      <div class="card"><div class="k">What you do</div>
+        <ol>
+          <li><b>Before you start:</b> Challenge B must pass (B0, B1, B3). Lab C uses those functions.</li>
+          <li><b>Write 2 functions</b> in <code>src/search_lab.py</code>, the file you edit: C1 <code>build_index()</code> and C2 <code>search()</code>. The trainer types each one on the projector first.</li>
+          <li><b>Do not edit</b> <code>src/search.py</code>. It is the given program that runs your functions. From the <code>day5-starter</code> folder, run it exactly as shown in "Run it end to end": <code>python -m src.search "your question" --embedder toy</code></li>
+          <li><b>What <code>src/search.py</code> does:</b> it reads the settings in <code>config/search_config.json</code>, calls your functions in order (load → chunk → embed → index → search), prints the top 3 paragraphs with their source, and saves the index in <code>artifacts/</code>.</li>
+        </ol>
+        <div class="stages"><span>S1 Load</span><i>→</i><span>S3 Chunk</span><i>→</i><span>S4 Embed</span><i>→</i><span>S5 Index</span><i>→</i><span>S6 Search</span></div>
+      </div>
+      <h3 class="ph">Steps</h3>
+      <div class="card" style="border-color:var(--cl)"><div class="k">How to do each step</div>
+        <p>The "What the code must do" column describes the Python you type into one function. It is not a Copilot prompt.</p>
+        <ol>
+          <li>Open <code>src/search_lab.py</code>. Press <b>Ctrl+G</b> and type the last line number in the "File and lines" column. You land on a line that says <code>raise NotImplementedError(...)</code>.</li>
+          <li>Delete that one line. Keep the docstring (the text in triple quotes) above it.</li>
+          <li>Type the code in its place, indented 4 spaces. Or select the whole function and paste the step's Copilot prompt from the box under the table into Copilot Chat. Check Copilot's code does what the docstring says.</li>
+          <li>Save with <b>Ctrl+S</b>. Run the step's test command in the terminal. When it shows the expected line, the step is done.</li>
+        </ol>
+        <p class="fb">Stuck for more than 2 minutes? Open "Show the code (only if stuck)" under the table and copy it.</p>
+        <p class="fb">Run every command from the <code>day5-starter</code> folder (the one that holds <code>src</code>, <code>tests</code> and <code>data</code>), exactly as written, with <code>python -m</code>. <code>python search.py</code> gives "No module named 'src'".</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>File and lines</th><th>What the code must do</th><th>Run</th><th>Expected</th></tr>
+        <tr><td><span class="st">S5 Index</span><br><b>C1</b></td><td><code>src/search_lab.py</code> lines 113–119, <code>build_index()</code></td><td>Make <code>faiss.IndexFlatIP(</code>number of columns<code>)</code>. Add the vectors. Return the index. 3 lines.</td><td><code>python -m pytest -q -k s5</code></td><td><code>1 passed, 18 deselected</code></td></tr>
+        <tr><td><span class="st">S6 Search</span><br><b>C2</b></td><td>lines 125–133, <code>search()</code></td><td>Embed the question. Ask the index for min(k, total) results. Build one dict per result: rank (from 1), score (3 decimals), source, section, text.</td><td><code>python -m pytest -q -k s6</code></td><td><code>3 passed, 16 deselected</code></td></tr>
+        <tr><td><span class="st">S6 Search</span><br><b>C3</b></td><td>Read only: <code>src/pipeline.py</code> lines 16–20, <code>build()</code></td><td>Nothing. Find where your S1, S3, S4 and S5 are called, in order.</td><td colspan="2">No run</td></tr>
+      </table></div>
+      <details class="recap">
+        <summary>Show the code (only if stuck)</summary>
+<p><b>C1 build_index()</b> · Copilot prompt: <i>"Write the body of build_index() from its docstring. Replace only the raise NotImplementedError line. Change nothing else."</i></p>
+<pre class="code">    index = faiss.IndexFlatIP(vectors.shape[1])
+    index.add(np.asarray(vectors, dtype=&quot;float32&quot;))
+    return index</pre>
+<p><b>C2 search()</b> · Copilot prompt: <i>"Write the body of search() from its docstring. Replace only the raise NotImplementedError line. Change nothing else."</i></p>
+<pre class="code">    qvec = embedder.embed([question])
+    k = min(k, index.ntotal)
+    scores, ids = index.search(qvec, k)
+    hits = []
+    for rank, (score, i) in enumerate(zip(scores[0], ids[0]), start=1):
+        chunk = chunks[int(i)]
+        hits.append(
+            {
+                &quot;rank&quot;: rank,
+                &quot;score&quot;: round(float(score), 3),
+                &quot;source&quot;: chunk[&quot;source&quot;],
+                &quot;section&quot;: chunk[&quot;section&quot;],
+                &quot;text&quot;: chunk[&quot;text&quot;],
+            }
+        )
+    return hits</pre>
+      </details>
+      <h3 class="ph">Run it end to end</h3>
+      <ol>
+        <li>Toy embedder first. It needs no download, so everyone gets the same output:
+          <pre class="code">python -m src.search "Who approves Sunday opening?" --embedder toy</pre>
+          Expected output:
+          <div class="out">Q: Who approves Sunday opening?
+settings: embedder=toy, chunk=80 words, overlap=15, headings=True, k=3, min_score=0.0  (33 chunks in the index)
+1. 0.379  [sop_store_operations.md &gt; Opening hours]
+   Store Operations SOP 4.2 &gt; Opening hours: Stores open from 08:00 to 20:00 Monday to Saturday. Stores are closed on Sundays by default. Sunday opening 
+2. 0.340  [data_dictionary.md &gt; Open]
+   Data Dictionary: Rossmann sales data &gt; Open: An indicator for whether the store was open: 0 means closed, 1 means open.
+3. 0.212  [sop_competition_and_reporting.md &gt; New competitor nearby]
+   Competition and Reporting SOP 6.1 &gt; New competitor nearby: If a rival store opens within 2 km, report a new competitor to the regional analyst within 
+tokens an LLM would receive (estimate): 186</div></li>
+        <li>The same question with the real model:
+          <pre class="code">python -m src.search "Who approves Sunday opening?"</pre>
+          Expected: the same layout, with <code>embedder=minilm</code> in the settings line and <code>(33 chunks in the index)</code>. Scores differ from toy. Write down the top source and section.</li>
+        <li>Now a question with no shared words:
+          <pre class="code">python -m src.search "My sales dropped after a new shop opened down the road. What do I do?" --embedder toy
+python -m src.search "My sales dropped after a new shop opened down the road. What do I do?"</pre>
+          Expected toy output:
+          <div class="out">Q: My sales dropped after a new shop opened down the road. What do I do?
+settings: embedder=toy, chunk=80 words, overlap=15, headings=True, k=3, min_score=0.0  (33 chunks in the index)
+1. 0.346  [sop_competition_and_reporting.md &gt; New competitor nearby]
+   Competition and Reporting SOP 6.1 &gt; New competitor nearby: If a rival store opens within 2 km, report a new competitor to the regional analyst within 
+2. 0.287  [data_dictionary.md &gt; Sales]
+   Data Dictionary: Rossmann sales data &gt; Sales: The turnover of a store on a given day, in euros. Sales is the target the forecast predicts. Days with O
+3. 0.277  [data_dictionary.md &gt; Open]
+   Data Dictionary: Rossmann sales data &gt; Open: An indicator for whether the store was open: 0 means closed, 1 means open.
+tokens an LLM would receive (estimate): 157</div></li>
+        <li><b>Client question:</b> "A manager's sales fell after a rival opened. Which SOP section should they read, and who must they tell?" Answer from your MiniLM output, naming the file and section. One pair reads it out.</li>
+      </ol>
+      <h3 class="ph">Check questions</h3>
+      <ol>
+        <li><b>C-Q1.</b> Why must <code>search()</code> embed the question with the same embedder as the chunks?</li>
+        <li><b>C-Q2.</b> In the toy output for the Sunday question, which chunk is rank 2, and why is it wrong for the manager?</li>
+        <li><b>C-Q3.</b> Open <code>tests/test_search_lab.py</code> lines 144–146. Why does asking for k = 500 return only 33 results?</li>
+        <li><b>C-Q4.</b> After the run, which 2 files are in <code>artifacts/</code>? Why do you need both of them to search later?</li>
+      </ol>
+      <div class="card"><div class="k">How it runs</div>
+        <p>The trainer writes C1 and C2 on the projector, then you repeat. Everyone runs step 1 of the end-to-end check together, and compares with the expected output.</p>
+        <p>Copilot prompt you may use: "Write the body of search() from its docstring. Change only this function."</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- ============================================================ t11 -->
+  <details class="sec" id="t11">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">3:15 · 15 min</span><span class="topic">Topic: Measuring search</span><h2>Talk 4: turn "looks good" into a number</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>The client asks: "How good is your search?" Saying "it looked right on 3 questions" is not evidence. You need a fixed test set and a score.</span>
+      </div>
+      <h3 class="ph">Why measure at all</h3>
+      <p>Search has knobs: chunk size, overlap, split on headings or not, k, and the embedder. Every choice changes which paragraphs come back. Without a measure, you pick by trying 2 or 3 questions. That is a guess, and the client cannot check it.</p>
+      <p>Measuring turns the guess into one number per setting:</p>
+      <ol>
+        <li>Take 25 real manager questions. Each has a phrase from its correct answer.</li>
+        <li>Run search on all 25 with one setting.</li>
+        <li>Count how many have the answer in the top k. That share is <b>hit@k</b>.</li>
+      </ol>
+      <div class="scroll"><table>
+        <tr><th>Setting (toy embedder, k = 3, from the Challenge's first run)</th><th>hit@3</th></tr>
+        <tr><td>20-word chunks</td><td class="num">44%</td></tr>
+        <tr><td>40-word chunks</td><td class="num">72%</td></tr>
+        <tr><td>40-word chunks, split on headings</td><td class="num">80%</td></tr>
+      </table></div>
+      <p>Now you pick the best setting with evidence, and you can tell the client: "it finds the right paragraph 8 times out of 10".</p>
+      <h3 class="ph">The test set</h3>
+      <ul>
+        <li><code>data/eval/questions.json</code> holds 25 questions, written the way managers talk.</li>
+        <li>Each has a <code>must_contain</code> phrase: a short piece of the sentence that answers it.</li>
+        <li>The test set does not say which file or section holds the answer. It only gives the phrase.</li>
+      </ul>
+      <h4>Hit at rank r: where does the answer first appear?</h4>
+      <p>Search returns results in order: rank 1, rank 2, rank 3… Go down the list. The first result whose text contains the phrase gives the question's <b>rank</b>. If the phrase is in result 2, the rank is 2. If no result contains it, the question is a <b>miss</b> (rank None).</p>
+      <div class="scroll"><table>
+        <tr><th>Example: Q01</th><th></th></tr>
+        <tr><td>Question</td><td>"Can I put on a promotion on a bank holiday?"</td></tr>
+        <tr><td>Phrase (<code>must_contain</code>)</td><td>"unless the regional manager approves it in writing"</td></tr>
+        <tr><td>Rank 1 result</td><td><code>promo_rules.md &gt; Holidays and promotions</code>: "A store must not run a store-level Promo on a state holiday <b>unless the regional manager approves it in writing</b>."</td></tr>
+        <tr><td>Result</td><td>The phrase is in result 1, so Q01 is a <b>hit at rank 1</b>.</td></tr>
+      </table></div>
+      <p class="fb">Checking a phrase, not a file name, keeps the test working when you change the chunk size: the sentence is the same whichever chunk it lands in. To find where a phrase lives, search the <code>data/docs</code> folder with Ctrl+Shift+F.</p>
+      <h4>Tiny worked example: hit@k</h4>
+      <p><b>hit@k</b> <button type="button" class="ti" data-k="hitk" aria-label="Show formula">i</button> = the share of questions whose answer is in the top k results. Here are the answer ranks for 4 questions: <code>[1, 3, None, 2]</code>. None means "not in the top 10".</p>
+      <div class="scroll"><table>
+        <tr><th>k</th><th>Hits (rank ≤ k)</th><th>hit@k</th></tr>
+        <tr><td class="num">1</td><td>only the 1</td><td class="num">1 ÷ 4 = 25%</td></tr>
+        <tr><td class="num">2</td><td>1 and 2</td><td class="num">2 ÷ 4 = 50%</td></tr>
+        <tr><td class="num">3</td><td>1, 2 and 3</td><td class="num">3 ÷ 4 = 75%</td></tr>
+      </table></div>
+      <h3 class="ph">The trade-off</h3>
+      <div class="scroll"><table>
+        <tr><th>Setting</th><th>Raise it and…</th><th>The cost</th></tr>
+        <tr><td><b>Chunk size</b></td><td>each chunk holds more context, so answers are less often cut in half</td><td>more tokens per chunk; blurrier vectors; MiniLM cuts text past 256 word pieces</td></tr>
+        <tr><td><b>Top-k</b> <button type="button" class="ti" data-k="topk" aria-label="Show formula">i</button></td><td>more chances to include the answer</td><td>more tokens sent to the LLM, and more noise for it to read</td></tr>
+        <tr><td><b>Overlap</b></td><td>fewer answers split across two chunks</td><td>more chunks, more repeated text</td></tr>
+      </table></div>
+      <h4>Example: overlap</h4>
+      <p><b>Overlap</b> = how many words at the end of one chunk are repeated at the start of the next. The "Staff planning" section of the Store Operations SOP has 45 words. Cut it into 20-word chunks:</p>
+      <div class="scroll"><table>
+        <tr><th></th><th>Overlap 0</th><th>Overlap 5</th></tr>
+        <tr><td>Chunk 2 ends with</td><td>"…New staff must shadow an experienced colleague"</td><td>"…400 expected customers. New staff"</td></tr>
+        <tr><td>Chunk 3</td><td>"for their first three shifts."</td><td>"400 expected customers. <b>New staff must shadow an experienced colleague for their first three shifts.</b>"</td></tr>
+        <tr><td>The "new staff" rule</td><td>Cut in half: no chunk holds all of it</td><td>Whole, inside chunk 3</td></tr>
+      </table></div>
+      <p>With overlap 0, a search for "How many shifts does a new hire shadow?" may find chunk 3, which says "three shifts" but not who or what. With overlap 5, chunk 3 holds the whole rule. The cost: the 5 repeated words are stored and sent twice.</p>
+      <h3 class="ph">The 25% rule <button type="button" class="ti" data-k="share" aria-label="Show formula">i</button></h3>
+      <p>There is a trap: a bigger k always looks better. If k returns every chunk, hit@k is 100%, but you are sending the whole library again. That is the "paste everything" problem from Talk 1 in disguise. Our library is tiny (about 1,700 tokens), so this happens fast.</p>
+      <p>So the rule is: a setting may send <b>at most a quarter of all the text</b> per question. The tuning program marks settings that break it with <code>*</code>, and they don't count.</p>
+      <div class="scroll"><table>
+        <tr><th>Setting (toy embedder)</th><th>hit@3</th><th>Share of all text sent</th><th>Allowed?</th></tr>
+        <tr><td>300-word chunks, k = 3</td><td class="num">96%</td><td class="num">about 60%</td><td><b>No (<code>*</code>)</b>. It is nearly sending everything.</td></tr>
+        <tr><td>40-word chunks, k = 3</td><td class="num">72%</td><td class="num">about 9%</td><td><b>Yes</b>. This is real search.</td></tr>
+      </table></div>
+      <p>The 96% looks great but is fake: it is stuffing. The 25% is our classroom bar, not an industry standard. We need it only because our library is so small. In a real 2,000-page library, the top 3 chunks are a tiny share anyway.</p>
+      <p class="not"><b>What hit@k does NOT measure:</b> whether the final answer is right. It only checks that the right paragraph was found. Answer quality is measured in Sprint 2 (Day 20).</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t12 -->
+  <details class="sec" id="t12">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">3:30 · 75 min</span><span class="topic">Topic: Tuning chunk size and top-k</span><h2>Challenge: tune chunk size and top-k on 25 test questions</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>A tuning table in <code>results/tuning.csv</code>, one chosen setting, and a 5-line write-up in <code>results/writeup.md</code> that defends it with numbers.</p>
+      </div>
+      <div class="card"><div class="k">What you do</div>
+        <p>Pairs work alone; the trainer gives hints only. First write the 2 measuring functions (S7). Then run the given program <code>src/tune.py</code>, read its table, and choose.</p>
+        <div class="stages"><span>S7 Measure</span></div>
+      </div>
+      <h3 class="ph">Part 1 · Write the measure (15 min)</h3>
+      <div class="card" style="border-color:var(--cl)"><div class="k">Your task</div>
+        <p>Complete the functions named in the table, in <code>src/search_lab.py</code>. The docstring above each function (the text in triple quotes) is the spec. Each function you complete ends with the line <code>raise NotImplementedError(...)</code>: that one line is what you replace. If a function has no such line, it is already done or given. The tests decide when you are done.</p>
+        <p>You may use Copilot Chat. Write your own prompt, then check its code against the docstring and the tests.</p>
+        <p class="fb">Run every command from the <code>day5-starter</code> folder (the one that holds <code>src</code>, <code>tests</code> and <code>data</code>), exactly as written, with <code>python -m</code>. <code>python search.py</code> gives "No module named 'src'".</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>Your task</th><th>Run</th><th>Expected</th></tr>
+        <tr><td><span class="st">S7 Measure</span><br><b>T1</b></td><td>Complete <code>first_hit_rank()</code>.</td><td rowspan="2"><code>python -m pytest -q -k s7</code></td><td rowspan="2"><code>2 passed, 17 deselected</code></td></tr>
+        <tr><td><span class="st">S7 Measure</span><br><b>T2</b></td><td>Complete <code>hit_rate()</code>.</td></tr>
+      </table></div>
+      <h3 class="ph">Part 2 · Run the grid (20 min)</h3>
+      <p>The program tries 5 chunk sizes × 4 values of k, with 20% overlap.</p>
+      <ol>
+        <li>Toy embedder first. Check your S7 is right against this exact output:
+          <pre class="code">python -m src.tune --embedder toy</pre>
+          <div class="out">embedder=toy, fixed window, overlap=20% of size, 25 questions
+
+size chunks avg tok | hit@1  tok/q | hit@3  tok/q | hit@5  tok/q | hit@10 tok/q
+-------------------------------------------------------------------------------
+  20     67      40 |   28%     40 |   44%    120 |   48%    199 |   56%    399
+  40     33      70 |   36%     70 |   72%    209 |   80%    349 |   92%*   698
+  80     17     124 |   48%    124 |   68%    372 |   96%*   621 |  100%*  1241
+ 150     10     198 |   60%    198 |   92%*   594 |  100%*   990 |  100%*  1981
+ 300      5     350 |   72%    350 |   96%*  1049 |  100%*  1749 |  100%*  1749
+
+* = sends more than 25% of all the text per question. That is stuffing, not search.
+saved results/tuning.csv</div></li>
+        <li>Now the real model, three ways. Save each table (copy it into your write-up notes):
+          <pre class="code">python -m src.tune --embedder minilm
+python -m src.tune --embedder minilm --by-section
+python -m src.tune --embedder minilm --overlap 0</pre></li>
+        <li>For your best setting, list the misses. Example for 40 words, k = 3, split on headings:
+          <pre class="code">python -m src.tune --embedder minilm --by-section --misses 40 3</pre></li>
+      </ol>
+      <p class="fb">Each run overwrites <code>results/tuning.csv</code>. Run your chosen variant last, so the file matches your write-up.</p>
+      <h3 class="ph">Part 3 · Choose and write it up (40 min)</h3>
+      <p>Rules for choosing:</p>
+      <ul>
+        <li>No cell marked <code>*</code>. It sends more than 25% of the text.</li>
+        <li>Among the rest, pick high hit@k at low tokens per question. Say what you traded.</li>
+      </ul>
+      <p>Fill every <code>TODO</code> in <code>results/writeup.md</code>:</p>
+      <ol>
+        <li>Chosen setting (chunk words, overlap, headings yes/no, k) and its hit@k.</li>
+        <li>Tokens per question, and the monthly Haiku cost for 100,350 questions. Use the Day 4 sum: tokens × questions × price ÷ 1,000,000.</li>
+        <li>One question that still misses, its ID, and why (wording gap, answer split across chunks, negation, ID).</li>
+        <li>The <code>min_score</code> you will use for "No good match" (you set it in the capstone, refer Capstone), and the salary question's score.</li>
+        <li>One change you would try next, and why.</li>
+      </ol>
+      <h3 class="ph">Run it end to end</h3>
+      <pre class="code">python -m pytest -q -k s7
+python -m src.tune --embedder minilm --by-section</pre>
+      <p>Expected: <code>2 passed, 17 deselected</code>, then a table of 5 rows ending with <code>saved results/tuning.csv</code>.</p>
+      <p><b>Client question:</b> "What setting do you recommend, how often does it find the right paragraph, and what does it cost per month?" Your write-up lines 1 and 2 answer it.</p>
+      <div class="card"><div class="k">Hints you may ask for</div>
+        <p>Hint 1: the 25% rule. Hint 2: why big chunks stop helping MiniLM. Hint 3: what <code>--by-section</code> changes. The trainer gives one hint per request.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- ============================================================ t13 -->
+  <details class="sec" id="t13">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">4:45 · 30 min</span><span class="topic">Topic: Capstone · semantic search</span><h2>Capstone: the search command, with your setting and a "no good match" rule</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>The capstone increment: <code>python -m src.search "question"</code> searches the SOPs, promotion rules and data dictionary with your tuned setting. It shows sources. It says "No good match" when the documents can't answer.</p>
+      </div>
+      <h3 class="ph">Steps</h3>
+      <div class="card" style="border-color:var(--cl)"><div class="k">Your task</div>
+        <p>Complete the functions named in the table, in <code>src/search_lab.py</code>. The docstring above each function (the text in triple quotes) is the spec. Each function you complete ends with the line <code>raise NotImplementedError(...)</code>: that one line is what you replace. If a function has no such line, it is already done or given. The tests decide when you are done.</p>
+        <p>You may use Copilot Chat. Write your own prompt, then check its code against the docstring and the tests.</p>
+        <p class="fb">Run every command from the <code>day5-starter</code> folder (the one that holds <code>src</code>, <code>tests</code> and <code>data</code>), exactly as written, with <code>python -m</code>. <code>python search.py</code> gives "No module named 'src'".</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>File</th><th>Your task</th><th>Run</th><th>Expected</th></tr>
+        <tr><td><b>K1</b></td><td><code>src/search_lab.py</code></td><td>Complete <code>is_confident()</code>.</td><td><code>python -m pytest -q -k test_c1_is_confident</code></td><td><code>1 passed, 18 deselected</code></td></tr>
+        <tr><td><b>K2</b></td><td><code>config/search_config.json</code></td><td>Put in your chosen <code>chunk_words</code>, <code>overlap_words</code>, <code>split_on_headings</code> and <code>top_k</code>.</td><td colspan="2">No run yet</td></tr>
+        <tr><td><b>K3</b></td><td>Terminal</td><td>Find the salary question's top score: run the command below with <code>min_score</code> still 0.0.</td><td><pre class="code">python -m src.search "What is the store manager's salary?"</pre></td><td>3 results, none about salary. Note the top score.</td></tr>
+        <tr><td><b>K4</b></td><td><code>config/search_config.json</code></td><td>Set <code>min_score</code> just above the salary score. Then check your 25 questions still pass the bar: re-run 3 of them.</td><td><code>python -m pytest -q -k test_c1</code></td><td><code>3 passed, 16 deselected</code> once the write-up is filled</td></tr>
+      </table></div>
+      <h3 class="ph">Run it end to end</h3>
+      <pre class="code">python -m src.search "What is the store manager's salary?"
+python -m src.search "Can I put on a promotion on a bank holiday?"</pre>
+      <p>Expected: the first prints one line that starts <code>No good match in the store documents (top score</code>. The second prints your k results. With the toy embedder, <code>promo_rules.md &gt; Holidays and promotions</code> is rank 1. With MiniLM, check that it is in your top k. If it is not, your <code>min_score</code> or setting needs another look.</p>
+      <p><b>Client question:</b> "What happens when a manager asks something the documents don't cover?" Answer from the first command's output.</p>
+      <p class="not"><b>Trade-off to say out loud:</b> a high <code>min_score</code> blocks wrong answers but also blocks some real questions. Say which of the 25 your bar would block.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t14 -->
+  <details class="sec" id="t14">
+    <summary><span class="kind k-sim">Show &amp; tell</span><span class="eyebrow">5:15 · 30 min</span><span class="topic">Topic: Capstone · search demo</span><h2>Search demo: 6 teams × 5 minutes</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Each team shows its search live and defends its setting with numbers. This is the Day 5 checkpoint "Search demo".</p>
+      </div>
+      <p>Teams of 5 (3 pairs join). Pick one laptop and one setting.</p>
+      <div class="scroll"><table>
+        <tr><th>Minute</th><th>Show</th></tr>
+        <tr><td class="num">0–1</td><td>Your setting and its hit@k, from <code>results/writeup.md</code> line 1</td></tr>
+        <tr><td class="num">1–3</td><td>Live: 3 questions. One from the test set. One your team wrote, in your own words. The salary question.</td></tr>
+        <tr><td class="num">3–4</td><td>One miss from your tuning run, and why it misses</td></tr>
+        <tr><td class="num">4–5</td><td>Tokens per question and monthly cost; one question from the room</td></tr>
+      </table></div>
+      <p class="fb">The room scores each team on one line: did the sources shown actually answer the question?</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t15 -->
+  <details class="sec" id="t15">
+    <summary><span class="kind k-check">Checkpoint</span><span class="kind k-quiz">Quiz</span><span class="eyebrow">5:45 · 15 min</span><span class="topic">Topic: All Day 5 topics</span><h2>Final test run, quiz and Day 6 preview</h2></summary>
+    <div class="body">
+      <div class="part">Final test run</div>
+      <pre class="code">python -m pytest -q</pre>
+      <p>Expected last line of the tests: <code>19 passed</code>.</p>
+      <div class="part">Your Day 5 checklist</div>
+      <div class="todo" id="todo"></div>
+      <div class="stats" id="todoScore"></div>
+      <div class="part">Quiz (8 min). Read and answer. Do not run anything.</div>
+      <div id="quizBox"></div>
+      <div class="stats" id="quizScore"></div>
+      <div class="part">Day 6 preview</div>
+      <p>Tomorrow you write the prompt that turns today's top 3 paragraphs into an answer. It must cite the source, like <code>[promo_rules.md &gt; Holidays and promotions]</code>, and refuse when the documents don't cover the question. Your <code>min_score</code> rule is the first half of that refusal.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ tflow -->
+  <details class="sec" id="tflow">
+    <summary><span class="eyebrow">Reference</span><span class="topic">Topic: All Day 5 topics</span><h2>Flow map: what each stage enables, and what it does not</h2></summary>
+    <div class="body">
+      <p>Each stage solves one problem and leaves one gap. The next stage fills that gap. The orange "Gap" line in each box is the reason the next stage exists.</p>
+      <div class="flow">
+        <div class="fstep"><div class="fh"><span class="st">S1 Load</span><code>files → text</code></div>
+          <div class="fy"><b>Enables:</b> all 4 documents in memory, in a fixed order.</div>
+          <div class="fn"><b>Does not:</b> know how big they are, or what they mean.</div>
+          <div class="fg">Gap → how much will sending them cost?</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">S2 Count tokens</span><code>text → token count</code></div>
+          <div class="fy"><b>Enables:</b> cost and limit planning. A tokenizer also turns text into the token IDs a model reads.</div>
+          <div class="fn"><b>Does not:</b> understand meaning. Counts differ between model families.</div>
+          <div class="fg">Gap → sending whole documents is too costly. We need smaller pieces.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">S3 Chunk</span><code>document → paragraph pieces + source</code></div>
+          <div class="fy"><b>Enables:</b> return one paragraph, with its file and section, instead of a whole document.</div>
+          <div class="fn"><b>Does not:</b> know which piece answers a question. Can cut an answer in half; overlap reduces this.</div>
+          <div class="fg">Gap → how do we compare a question with each piece by meaning?</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">S4 Embed</span><code>text → token IDs → one vector (384 numbers)</code></div>
+          <div class="fy"><b>Enables:</b> compare meaning with cosine. "Rival shop" lands near "competitor".</div>
+          <div class="fn"><b>Does not:</b> search. Comparing with every vector is slow at a million chunks. Weak on negation and exact IDs.</div>
+          <div class="fg">Gap → we need to find the nearest vectors fast.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">S5 Index (FAISS)</span><code>vectors → searchable structure</code></div>
+          <div class="fy"><b>Enables:</b> find the nearest vectors fast. Returns scores and ID numbers.</div>
+          <div class="fn"><b>Does not:</b> store text or source. Your chunks list does that.</div>
+          <div class="fg">Gap → turn IDs into paragraphs the manager can read.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">S6 Search</span><code>question → top-k chunks + scores + sources</code></div>
+          <div class="fy"><b>Enables:</b> the k most relevant paragraphs and where they came from. This is semantic search.</div>
+          <div class="fn"><b>Does not:</b> write an answer. Does not know when nothing matches: it always returns k results.</div>
+          <div class="fg">Gap → is it any good? Which chunk size and k?</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">S7 Measure</span><code>25 questions → hit@k</code></div>
+          <div class="fy"><b>Enables:</b> evidence. Pick chunk size and k with numbers, not opinion.</div>
+          <div class="fn"><b>Does not:</b> judge the final answer. It only checks the right paragraph was found.</div>
+          <div class="fg">Gap → what happens when the documents cannot answer?</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">Capstone min_score</span><code>top score → answer or "No good match"</code></div>
+          <div class="fy"><b>Enables:</b> say "No good match" instead of showing unrelated paragraphs.</div>
+          <div class="fn"><b>Does not:</b> separate perfectly. A high bar also blocks some real questions.</div>
+          <div class="fg">Gap → someone must read the paragraphs and write the answer.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep fnext"><div class="fh"><span class="st">Next</span><code>top-k chunks → answer with citations</code></div>
+          <div class="fy"><b>Day 6:</b> a prompt makes the LLM answer only from the chunks, cite the source, and refuse when they don't cover the question.</div>
+          <div class="fy"><b>Sprint 2:</b> full RAG with a vector store (Day 18), hybrid search for IDs (Day 19), answer-quality evaluation (Day 20).</div></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- ============================================================ t16 -->
+  <details class="sec" id="t16">
+    <summary><span class="eyebrow">Reference</span><h2>Glossary: words from today</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Word</th><th>Meaning</th></tr>
+        <tr><td>Token</td><td>A piece of text from a model's vocabulary. About 4 English characters.</td></tr>
+        <tr><td>Tokenizer</td><td>The program that cuts text into tokens. Each model family has its own.</td></tr>
+        <tr><td>BPE</td><td>Byte-pair encoding. Builds a vocabulary by joining the most common neighbour pairs, again and again.</td></tr>
+        <tr><td>Context window</td><td>The most tokens one model call can hold, input and output together.</td></tr>
+        <tr><td>Token budget</td><td>The tokens, and so the money, you plan to spend per question.</td></tr>
+        <tr><td>Embedding</td><td>A fixed-length list of numbers for a text. Similar meaning gives similar numbers.</td></tr>
+        <tr><td>Vector</td><td>A list of numbers. Matrix: many vectors stacked as rows.</td></tr>
+        <tr><td>Cosine similarity</td><td>dot ÷ (length × length). 1 = same direction, 0 = unrelated.</td></tr>
+        <tr><td>Chunk</td><td>A paragraph-sized piece of a document, searched on its own.</td></tr>
+        <tr><td>Overlap</td><td>Words repeated at the start of the next chunk, so answers are not cut in half.</td></tr>
+        <tr><td>Index</td><td>A structure that finds the nearest vectors fast.</td></tr>
+        <tr><td>FAISS</td><td>A free library for vector indexes. Stores numbers only.</td></tr>
+        <tr><td>Flat index</td><td>Compares with every vector. Exact.</td></tr>
+        <tr><td>IVF index</td><td>Searches only the nearest clusters. Faster, may miss.</td></tr>
+        <tr><td>Semantic search</td><td>Search by meaning, using embeddings.</td></tr>
+        <tr><td>Hybrid search</td><td>Keyword and semantic search together, results merged.</td></tr>
+        <tr><td>Top-k</td><td>How many results search returns.</td></tr>
+        <tr><td>hit@k</td><td>Share of test questions whose answer is in the top k results.</td></tr>
+        <tr><td>min_score</td><td>The lowest top score you accept before saying "No good match".</td></tr>
+        <tr><td>UAT-locked</td><td>A file the client has signed off. Do not edit it.</td></tr>
+      </table></div>
+    </div>
+  </details>
+</div>
+
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // ---- BPE stepper (lines copied from python -m src.tokens --bpe) ----
+  const BPE=["start      29 pieces: l o w _ l o w e r _ l o w e s t _ n e w e r _ n e w e s t", "merge 1: w+e    25 pieces: l o w _ l o we r _ l o we s t _ n e we r _ n e we s t", "merge 2: l+o    22 pieces: lo w _ lo we r _ lo we s t _ n e we r _ n e we s t", "merge 3: _+lo   20 pieces: lo w _lo we r _lo we s t _ n e we r _ n e we s t", "merge 4: _lo+we   18 pieces: lo w _lowe r _lowe s t _ n e we r _ n e we s t", "merge 5: s+t    16 pieces: lo w _lowe r _lowe st _ n e we r _ n e we st", "merge 6: _+n    14 pieces: lo w _lowe r _lowe st _n e we r _n e we st"];
+  let bi=1;
+  function bpeShow(){ $('bpeOut').textContent=BPE.slice(0,bi).join('\n'); $('bpeNext').disabled=bi>=BPE.length; }
+  $('bpeNext').onclick=()=>{ if(bi<BPE.length){bi++;bpeShow();} };
+  $('bpeReset').onclick=()=>{ bi=1;bpeShow(); };
+  bpeShow();
+
+  // ---- cosine playground ----
+  function parse(s){ return s.split(',').map(x=>parseFloat(x.trim())).filter(x=>!isNaN(x)); }
+  function cos(){
+    const a=parse($('cA').value), b=parse($('cB').value);
+    if(a.length!==b.length||!a.length){ $('cOut').textContent='Give both vectors the same number of values.'; return; }
+    const dot=a.reduce((s,x,i)=>s+x*b[i],0), la=Math.hypot(...a), lb=Math.hypot(...b);
+    if(!la||!lb){ $('cOut').textContent='A vector of all zeros has no direction, so cosine is undefined.'; return; }
+    const c=dot/(la*lb);
+    const word=c>0.9?'very similar':c>0.5?'related':c>-0.1?'unrelated':'opposite';
+    $('cOut').textContent=`dot = ${dot.toFixed(3)} · lengths = ${la.toFixed(3)} × ${lb.toFixed(3)} · cosine = ${c.toFixed(3)} (${word})`;
+  }
+  ['cA','cB'].forEach(id=>$(id).addEventListener('input',cos)); cos();
+
+  // ---- chunk windows on "Staff planning" ----
+  const W="Staff rosters are published 14 days in advance in the scheduling tool. Changes after publication need the employee's agreement. On Promo days, roster at least one extra cashier for every 400 expected customers. New staff must shadow an experienced colleague for their first three shifts.".split(' ');
+  function windows(){
+    let size=+$('wSize').value, ov=+$('wOv').value;
+    $('wSizeOut').textContent=size; $('wOvOut').textContent=ov;
+    if(ov>=size){ $('wOut').textContent='Overlap must be smaller than the chunk size. make_windows() raises ValueError here.'; return; }
+    const step=size-ov, out=[];
+    for(let st=0; st<W.length; st+=step){ out.push(W.slice(st,st+size)); if(st+size>=W.length) break; }
+    const ans="one extra cashier for every 400 expected customers";
+    const lines=out.map((w,i)=>{ const t=w.join(' '); return `chunk ${i+1} (${w.length} words)${t.includes(ans)?'  ← holds the whole cashier rule':''}\n  ${t}`; });
+    const whole=out.some(w=>w.join(' ').includes(ans));
+    $('wOut').textContent=`${out.length} chunks, step ${step} words\n\n`+lines.join('\n\n')+(whole?'':'\n\nNo chunk holds the whole cashier rule: it is cut in half. Try more overlap.');
+  }
+  ['wSize','wOv'].forEach(id=>$(id).addEventListener('input',windows)); windows();
+
+
+  // ---- info icons: formula / meaning next to the term ----
+  const TIPS={
+    token:'Token: a piece of text from the model\'s vocabulary. About 4 English characters, or ¾ of a word.',
+    bpe:'BPE: repeat → find the most common neighbour pair → join it into one piece. Stop at the vocabulary size.',
+    ctx:'Context window = the most tokens one call can hold: instructions + documents + question + answer.',
+    cost:'Cost ($) = tokens per question × questions × price per 1M tokens ÷ 1,000,000',
+    vector:'Vector = a list of numbers, e.g. [0.9, 0.1, 0.0, 0.4]. MiniLM makes 384 numbers per text.',
+    matrix:'Matrix = many vectors stacked as rows. 33 chunks × 384 numbers = a 33 × 384 matrix.',
+    length:'Length of v = √(v1² + v2² + … + vn²). Square each number in the vector, add them, take the square root. [0.9, 0.1, 0.0, 0.4] → √0.98 = 0.990',
+    dot:'Dot(a, b) = a1×b1 + a2×b2 + … + an×bn. Multiply matching numbers, then add.',
+    cosine:'Cosine(a, b) = dot(a, b) ÷ (length(a) × length(b)). 1 = same direction, 0 = unrelated, −1 = opposite.',
+    distance:'Distance(a, b) = √((a1−b1)² + (a2−b2)² + … + (an−bn)²). Subtract matching numbers, square, add, square root. Smaller = closer.',
+    unit:'Scale to length 1: divide every number in the vector by its length. [0.8, 0.0, 0.1, 0.6] ÷ 1.005 = [0.796, 0.0, 0.100, 0.597]. Direction stays the same.',
+    overlap:'Step = chunk size − overlap. Each new chunk starts "step" words after the last one. Overlap must be smaller than size.',
+    flat:'Flat index: compare the question with every vector. Work = number of vectors. Always exact.',
+    ivf:'IVF: group vectors into clusters. Search only the nearest few. Work ≈ clusters searched × vectors per cluster. 10 × 1,000 = 10,000 instead of 1,000,000.',
+    hitk:'hit@k = (questions whose answer is at rank k or better) ÷ (all questions)',
+    topk:'Top-k = how many results search returns. Tokens sent ≈ k × tokens per chunk.',
+    share:'Share sent = tokens sent per question ÷ tokens in all chunks. Allowed only if ≤ 25%.'
+  };
+  const tip=document.createElement('div'); tip.className='tipbox'; tip.hidden=true; tip.setAttribute('role','tooltip'); document.body.appendChild(tip);
+  let cur=null;
+  function closeTip(){ tip.hidden=true; if(cur) cur.setAttribute('aria-expanded','false'); cur=null; }
+  function openTip(b){
+    if(cur&&cur!==b) closeTip(); cur=b; b.setAttribute('aria-expanded','true');
+    tip.textContent=TIPS[b.dataset.k]||''; tip.hidden=false;
+    const r=b.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight, vw=document.documentElement.clientWidth;
+    tip.style.left=Math.max(16,Math.min(r.left-8, vw-16-w))+'px';
+    tip.style.top=(r.bottom+8+h>window.innerHeight && r.top-8-h>0 ? r.top-8-h : r.bottom+8)+'px';
+  }
+  document.querySelectorAll('button.ti').forEach(b=>{
+    b.setAttribute('aria-expanded','false');
+    b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); cur===b ? closeTip() : openTip(b); });
+  });
+  document.addEventListener('click',e=>{ if(cur && !tip.contains(e.target)) closeTip(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeTip(); });
+  window.addEventListener('scroll',()=>{ if(cur){ const r=cur.getBoundingClientRect(); if(r.bottom<0||r.top>window.innerHeight) closeTip(); else openTip(cur); } },{passive:true}); window.addEventListener('resize',closeTip);
+
+  // ---- checklist ----
+  const TD=[
+    ['Before 9:30','Starter unzipped, packages installed, pytest shows 15 failed, 1 passed, 3 errors'],
+    ['Challenge B','S1, S3 and S4 pass; python -m src.tokens matches; explore run with toy and with minilm; 5 cosine numbers noted'],
+    ['Lab C','S5 and S6 pass; search answers the Sunday and competitor questions'],
+    ['Challenge','S7 passes; tuning run with minilm; writeup.md filled'],
+    ['Capstone','is_confident written; config set; salary question says No good match'],
+    ['Search demo','Team demoed 3 questions live'],
+    ['Final test run','19 passed']
+  ];
+  let st={}; try{st=JSON.parse(localStorage.getItem('d5todo')||'{}')}catch(e){st={}}
+  function score(){ const d=TD.filter((t,i)=>st[i]).length; $('todoScore').innerHTML=`<span>done <b>${d} / ${TD.length}</b></span>`; }
+  $('todo').innerHTML=TD.map((t,i)=>`<label for="td${i}"><input type="checkbox" id="td${i}" ${st[i]?'checked':''}><span><span class="who">${esc(t[0])}</span><br>${esc(t[1])}</span></label>`).join('');
+  TD.forEach((t,i)=>$('td'+i).onchange=e=>{ st[i]=e.target.checked; try{localStorage.setItem('d5todo',JSON.stringify(st))}catch(err){} score(); });
+  score();
+
+  // ---- quiz ----
+  const Q=[
+    {t:'Tokenizers',q:'Roughly how many tokens is 400 characters of English text?',o:['40','100','400','1,600'],a:1,e:'About 4 characters per token: 400 ÷ 4 = 100.'},
+    {t:'Tokenizers',q:'Why can the same text give different token counts on Claude and on Gemini?',o:['One of them counts wrongly','Each model family has its own vocabulary, so it cuts text differently','Gemini counts words, Claude counts letters','Counts only differ for code'],a:1,e:'Each tokenizer has its own frozen vocabulary. Count with the tokenizer of the model you will call.'},
+    {t:'Token budgets',q:'Sending all 4 documents is about 1,695 tokens per question. Sending the top 3 chunks is about 480. Roughly how many times more input does sending everything use?',o:['About the same','About 3.5 times','About 35 times','About 350 times'],a:1,e:'1,695 ÷ 480 ≈ 3.5. With a real 2,000-page library the gap grows to about 2,000 times. That is why we build search.'},
+    {t:'Embeddings',q:'What must be the same for the chunks and the question?',o:['Their length in words','The embedding model','The file they come from','Nothing'],a:1,e:'Vectors from different models live in different spaces and cannot be compared.'},
+    {t:'Vector similarity',q:'Two vectors point in exactly the same direction, but one is twice as long. Their cosine is…',o:['0.5','1.0','2.0','0'],a:1,e:'Cosine looks at the angle only. Same direction gives 1.0.'},
+    {t:'Vector similarity',q:'"Promo days lifted sales" and "Promo days did not lift sales" get a very high cosine. This is…',o:['A bug in FAISS','The negation trap: same topic, opposite meaning','Proof they mean the same','A tokenizer error'],a:1,e:'Embeddings capture topic strongly and negation weakly. Let the LLM read the text.'},
+    {t:'FAISS indexing',q:'What does a FAISS index store?',o:['The chunk text and its source','Vectors only; you keep the text in a list with the same order','The answers to questions','The tokenizer vocabulary'],a:1,e:'FAISS returns IDs and scores. Your chunks list turns IDs back into text and source.'},
+    {t:'FAISS indexing',q:'When would you choose IndexIVFFlat over IndexFlatIP?',o:['Always, it is exact','With millions of vectors, accepting a small chance of a miss','With 33 chunks','When vectors are not length 1'],a:1,e:'IVF searches only nearby clusters: much faster on big collections, but not exact.'},
+    {t:'Semantic search',q:'A manager asks "What is my salary?" The documents never mention salary. Search with k = 3 returns…',o:['Nothing','3 chunks anyway, the least bad ones','An error','The word "salary"'],a:1,e:'Search always returns k results. A min_score rule is how you say "No good match".'},
+    {t:'Tuning',q:'With 5 big chunks, k = 5 hits 100% of questions. Why reject this setting?',o:['It is too slow','It sends the whole corpus: stuffing, not search','hit@5 is not a real measure','The tokenizer breaks'],a:1,e:'That is why today’s rule allows at most 25% of the text per question.'},
+    {t:'Attention vs FAISS',q:'Attention (Q, K, V) and FAISS both score vectors with a dot product. What is the key difference?',o:['They are the same thing with two names','Attention blends all tokens by weight, inside the model; FAISS picks the top k chunks, outside the model','FAISS runs inside every Transformer layer','Attention only looks at the 3 nearest tokens'],a:1,e:'Same maths, different job. Attention mixes every token in the context, weighted by score. FAISS picks the nearest few chunks from storage and ignores the rest.'},
+    {t:'Attention vs FAISS',q:'Search puts 3 paragraphs and the question into the prompt. What happens next?',o:['A separate module first interprets the question','FAISS writes the answer','The same Transformer reads it all with attention and predicts the answer one token at a time','The model retrains on the 3 paragraphs'],a:2,e:'The question is just more tokens in the context. FAISS chose what goes in; attention decides which of those words matter for each next token.'},
+    {t:'Attention vs FAISS',q:'Which of these changes the model itself?',o:['Semantic search','A better prompt','RAG','Fine-tuning'],a:3,e:'Search, prompts and RAG only change what the model sees. Fine-tuning (Day 22) changes its weights.'}
+  ];
+  const box=$('quizBox'); let qs=0,qa=0;
+  Q.forEach((it,qx)=>{
+    const d=document.createElement('div'); d.className='q';
+    d.innerHTML=`<span class="tag" style="align-self:flex-start">Day 5 · ${esc(it.t)}</span><b>${qx+1}. ${esc(it.q)}</b>`;
+    const fb=document.createElement('div'); fb.className='fb';
+    it.o.forEach((o,oi)=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; qa++;
+        if(oi===it.a){ b.classList.add('right'); qs++; fb.textContent='Correct. '+it.e; }
+        else { b.classList.add('wrong'); d.querySelectorAll('.opt')[it.a].classList.add('right'); fb.textContent='Not quite. '+it.e; }
+        $('quizScore').innerHTML=`<span>score <b>${qs} / ${qa}</b></span>${qa===Q.length?'<span>Done. Ask about any question you missed.</span>':''}`; };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d);
+  });
+})();
+</script>
+
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('details.sec')];
+  secs.forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) secs.forEach(o=>{ if(o!==d) o.open=false; }); }));
+  function go(id){ const t=document.getElementById(id); if(t&&t.classList.contains('sec')){ t.open=true; t.scrollIntoView({block:'start'}); } }
+  document.querySelectorAll('nav.toc a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); go(a.getAttribute('href').slice(1)); }));
+  window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  document.querySelectorAll('[data-go]').forEach(el=>{ const f=()=>go(el.dataset.go); el.addEventListener('click',f); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); f(); } }); });
+  if(location.hash) go(location.hash.slice(1));
+})();
+</script>
