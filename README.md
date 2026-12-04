@@ -19,7 +19,7 @@ Your own lab work goes in your own lab repo, not here.
 | 3 | Mon 30 Nov + Tue 1 Dec | Day 2 recap, Copilot, data prep with Copilot, Transformers | [day3-morning.html](day03/day3-morning.html), [day3-transformers.html](day03/day3-transformers.html) | [day3-starter.zip](day03/day3-starter.zip) (unzip and work there; it has its own git history), [day3-transformer-lab.ipynb](day03/day3-transformer-lab.ipynb) (open in Google Colab) |
 | 4 | Tue 1 Dec (afternoon) | GenAI landscape, model access, enterprise adoption | [day4-afternoon.html](day04/day4-afternoon.html) | [day4-starter.zip](day04/day4-starter.zip) (unzip and work there; it has its own git history), [day4-benchmark-lab.ipynb](day04/day4-benchmark-lab.ipynb) (open in Google Colab) |
 | 5 | Wed 2 Dec | Tokenization, embeddings, FAISS, semantic search | [day5-learner.html](day05/day5-learner.html) | [day5-starter.zip](day05/day5-starter.zip) (unzip and work there; it has its own git history). Finished early? [Stretch assignments](day05/day5-stretch.html) |
-| 6 | Thu 3 Dec | Prompt engineering, Copilot scope and review | (shared in class) | [day6-starter.zip](day06/day6-starter.zip) (unzip and work there; it has its own git history). Finished early? [Stretch assignments](day06/day6-stretch.html) |
+| 6 | Thu 3 Dec | Prompt engineering, Copilot scope and review | (shared in class) | [day6-starter.zip](day06/day6-starter.zip) (unzip and work there; it has its own git history), or browse it in [day6-starter/](day06/day6-starter/). Finished early? [Stretch assignments](day06/day6-stretch.html) |
 
 ## Run a lab's tests
 ```
