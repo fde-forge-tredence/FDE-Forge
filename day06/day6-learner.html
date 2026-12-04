@@ -1,0 +1,1257 @@
+<title>FDE Forge Day 6</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lab-notebook column on graph paper, shared with Days 1–5 so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+/* Day 4 additions */
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:.86rem}
+.bar .lab{display:flex;flex-direction:column;min-width:0}
+.bar .lab small{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.bar .bt{height:18px;border:1px solid var(--line);border-radius:3px;background:var(--bg);overflow:hidden}
+.bar .bt div{height:100%;transition:width .25s}
+.bar .num{text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 80px}.bar .bt{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){.bar .bt div,.meter div{transition:none}}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:.88rem;min-width:0}
+.ctl input[type=range]{width:100%;accent-color:var(--cl)}
+.ctl input[type=number]{font:500 .9rem var(--mono);padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.verdict{font-family:var(--display);font-size:1.02rem}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fams button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0}
+.fams button small{font-family:var(--mono);font-size:.68rem;opacity:.8}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.path span{padding:6px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+.path span.you{background:var(--ams);border-color:var(--am)} .path span.gw{background:var(--ops);border-color:var(--op)}
+.path span.pv{background:var(--cls);border-color:var(--cl)} .path span.lo{background:var(--oks);border-color:var(--ok)}
+.path i{font-style:normal;color:var(--muted);font-family:var(--mono)}
+pre.code .hl{background:var(--ams);color:var(--ink);border-radius:2px}
+pre.code .chg{background:var(--oks);outline:1px solid var(--ok)}
+.mxwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media (max-width:720px){.mxwrap{grid-template-columns:1fr}}
+.mx{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;max-width:420px;width:100%}
+.mx .qd{position:absolute;width:50%;height:50%;padding:8px;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.mx .qd.tl{left:0;top:0;background:var(--oks)} .mx .qd.tr{right:0;top:0;background:var(--cls);text-align:right}
+.mx .qd.bl{left:0;bottom:0;display:flex;align-items:flex-end} .mx .qd.br{right:0;bottom:0;background:var(--bads);display:flex;align-items:flex-end;justify-content:flex-end}
+.mx .dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;color:#fff;font:600 .8rem var(--mono);display:flex;align-items:center;justify-content:center;transition:left .2s,top .2s;box-shadow:0 0 0 2px var(--surface)}
+@media (prefers-reduced-motion:reduce){.mx .dot{transition:none}}
+.mxax{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--muted);max-width:420px}
+.idea{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.idea .n{width:24px;height:24px;border-radius:50%;color:#fff;font:600 .78rem var(--mono);display:flex;align-items:center;justify-content:center}
+.idea .sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.idea label{font-size:.8rem;display:flex;flex-direction:column}
+.idea input{accent-color:var(--cl)}
+.step{padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.step.done{border-color:var(--cl)}
+.outcome{padding:12px 14px;border-radius:6px;background:var(--cls);border:1px solid var(--cl)}
+.outcome.stop{background:var(--ams);border-color:var(--am)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ladder>div{padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--bg)}
+.ladder>div+div{border-left:1px dashed var(--line)}
+.ladder>div.pick{background:var(--cls);outline:2px solid var(--cl);outline-offset:-2px}
+.ladder h3{font-size:.98rem}
+.ladder .ex{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+@media (max-width:680px){.ladder{grid-template-columns:1fr}.ladder>div+div{border-left:0;border-top:1px dashed var(--line)}}
+.ans{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;white-space:pre-wrap}
+
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:0}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 22px;display:flex;gap:10px 12px;align-items:baseline;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"+";font-family:var(--mono);color:var(--cl);width:1ch}
+details.sec[open]>summary::before{content:"–"}
+details.sec>summary h2{min-width:0;flex-basis:100%;font-size:1.3rem}
+summary:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.body{padding:0 22px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kind{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.k-talk{color:var(--op);background:var(--ops)} .k-guided{color:var(--cl);background:var(--cls)} .k-chal{color:var(--am);background:var(--ams)}
+.k-stretch{color:var(--op);background:var(--surface);border-style:dashed} .k-quiz{color:var(--ok);background:var(--oks)} .k-sim{color:var(--bad);background:var(--bads)} .k-check{color:var(--muted);background:var(--bg)}
+.topic{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.04em;padding:2px 9px;border-radius:99px;border:1px dashed var(--muted);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.88rem;color:var(--muted)}
+h3.ph{font-size:1.2rem} h4{font-family:var(--display);font-size:1rem;margin:0;line-height:1.25}
+.card .k{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.out{font-family:var(--mono);font-size:.8rem;border:1px dashed var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+pre.code{margin:0;padding:12px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-size:.8rem;line-height:1.55;overflow-x:auto;white-space:pre}
+.stages{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:.78rem}
+.stages span{padding:3px 9px;border-radius:4px;background:var(--cls);color:var(--cl);border:1px solid var(--cl)}
+.stages i{color:var(--muted);font-style:normal}
+.st{font-family:var(--mono);font-size:.7rem;padding:1px 6px;border-radius:3px;background:var(--cls);color:var(--cl);white-space:nowrap}
+td code,li code{overflow-wrap:anywhere}
+code,pre,.out,.mono,.num{font-variant-ligatures:none}
+details.recap{border:1px dashed var(--cl);border-radius:6px;padding:10px 14px;background:var(--bg)}
+details.recap>summary{color:var(--cl)}
+button.ti{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border-radius:50%;border:1px solid var(--cl);background:var(--cls);color:var(--cl);font:italic 700 .72rem/1 Georgia,serif;vertical-align:middle;cursor:pointer;text-transform:none;letter-spacing:0}
+button.ti[aria-expanded=true]{background:var(--cl);color:var(--surface)}
+.tipbox{position:fixed;z-index:50;width:min(340px,calc(100vw - 32px));padding:10px 12px;border:1px solid var(--cl);border-left:4px solid var(--cl);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);background:var(--surface);color:var(--ink);font:400 .85rem/1.5 var(--mono);text-transform:none;letter-spacing:0;white-space:normal}
+.tipbox[hidden]{display:none}
+.stagelink{cursor:pointer}
+.flow{display:flex;flex-direction:column;gap:4px}
+.fstep{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.fstep.fnext{border-style:dashed;border-color:var(--cl)}
+.fh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.fy{font-size:.92rem} .fy b{color:var(--ok)} .fn{font-size:.92rem} .fn b{color:var(--bad)}
+.fg{font-size:.85rem;font-family:var(--mono);color:var(--am)}
+.farrow{text-align:center;color:var(--muted);font-family:var(--mono);line-height:1}
+
+.how{border:1px solid var(--op);background:var(--ops);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.how b{font-family:var(--display);color:var(--op)}
+.cp{border:1px solid var(--cl);border-radius:6px;overflow:hidden;background:var(--bg)}
+.cp .k{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--cl);background:var(--cls);padding:6px 12px}
+.cp pre.code{border:0;border-radius:0;white-space:pre-wrap}
+details.stuck{border:1px dashed var(--am);border-radius:6px;padding:10px 14px;background:var(--bg)}
+details.stuck>summary{color:var(--am)}
+.card{min-width:0}
+.card p code{overflow-wrap:anywhere}
+.card .scroll{max-width:100%}
+.client{border-left:3px solid var(--bad);padding:6px 0 6px 14px;font-family:var(--display)}
+</style>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">FDE Forge · Day 6 · Prompt engineering and Copilot (M3, M4) · Thu 3 Dec · full day</div>
+    <h1>Day 6: prompts that leave nothing important to guess</h1>
+    <p>Yesterday your search found the 3 best paragraphs for a store manager's question. Today you write prompts. In the morning the prompt goes to Copilot and writes code. In the afternoon the prompt goes to a model inside our app. It turns Day 5's 3 paragraphs into an answer that cites its source, or refuses.</p>
+    <p>Open one section at a time. Every lab says what you end with, how to do each step, what to run and what you should see.</p>
+    <div class="legend"><span class="kind k-talk">Talk</span><span>trainer explains</span><span class="kind k-guided">Guided lab</span><span>trainer shows each step, then you repeat it</span><span class="kind k-chal">Challenge</span><span>pairs work alone</span><span class="kind k-quiz">Quiz</span><span>read and answer; do not run anything</span><span class="kind k-sim">Show &amp; tell</span><span>teams demo to the client</span><span class="kind k-check">Checkpoint</span><span>tests pass, then commit</span></div>
+    <p class="fb">Every prompt today goes through the same 6 stages. Tap the strip to open the flow map: what each stage enables and what it does not.</p>
+    <div class="stages stagelink" aria-label="Today's stages" role="link" tabindex="0" data-go="tflow"><span>P1 Write the prompt</span><i>→</i><span>P2 Get the output</span><i>→</i><span>P3 Check the shape</span><i>→</i><span>P4 Check the facts</span><i>→</i><span>P5 Keep or reject</span><i>→</i><span>P6 Log it</span></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#t0">Plan</a><a href="#t1">Recap + brief</a><a href="#t2">Talk 1</a><a href="#t3">Lab A</a><a href="#t4">Talk 2</a><a href="#t5">Lab B</a><a href="#t6">Challenge 3</a><a href="#t7">Talk 3</a><a href="#t8">Lab C</a><a href="#t9">Talk 4</a><a href="#t10">Challenge 1</a><a href="#t11">Challenge 2</a><a href="#t12">Capstone</a><a href="#t13">Show &amp; tell</a><a href="#t14">Checkpoint</a><a href="#t15">Quiz + Day 7</a><a href="#tflow">Flow map</a><a href="#t16">Glossary</a>
+    </nav>
+  </header>
+
+  <!-- ============================================================ t0 -->
+  <details class="sec" id="t0" open>
+    <summary><span class="eyebrow">Overview</span><span class="topic">Topic: All Day 6 topics</span><h2>The plan: what the Day 6 TOC asks for, and when we do it</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Day 6 TOC item</th><th>Where on this page</th></tr>
+        <tr><td><b>Topics:</b> zero-shot and few-shot, chain-of-thought, structured JSON output (Pydantic)</td><td>Talk 3 and Lab C</td></tr>
+        <tr><td><b>Topics:</b> reusable prompt templates, A/B testing</td><td>Talk 4, Challenge 1 and Challenge 2</td></tr>
+        <tr><td><b>Topics [Copilot M3]:</b> prompt anatomy (role, context, task, constraints, examples, output contract); scope-bounded prompts and anti-patterns; Copilot hallucinations (invented columns, wrong date formats, silent row drops)</td><td>Talk 1 and Lab A</td></tr>
+        <tr><td><b>Topics [Copilot M4]:</b> accept, reject and cycle suggestions; Chat to explain, refactor and debug; git diff as the change-scope check; reject or adapt; trust but verify</td><td>Talk 2, Lab B and Challenge 3</td></tr>
+        <tr><td><b>Guided lab:</b> weak "clean the data" prompt; rewrite with Rossmann schema, date, store, promo and competition rules; generate <code>validate_sales()</code>; refactor one function and check every line with git diff</td><td>Lab A and Lab B</td></tr>
+        <tr><td><b>Challenge:</b> template library and <code>prompt_log.md</code>; cut hallucinations by 50% by prompt design alone; controlled defect found with Chat, unrelated changes rejected</td><td>Challenges 1, 2 and 3</td></tr>
+        <tr><td><b>Capstone increment:</b> grounded answer prompt with citation format and refusal for out-of-scope questions</td><td>Capstone and Show &amp; tell</td></tr>
+        <tr><td><b>Checkpoint:</b> lab commit, A/B results, <code>prompt_log.md</code> reviewed</td><td>Checkpoint</td></tr>
+      </table></div>
+      <div class="part">Thursday 3 December</div>
+      <div class="scroll"><table>
+        <tr><th>Time</th><th>Block</th><th>You finish with</th></tr>
+        <tr><td class="num">9:30–9:45</td><td><b>Talk</b>: Day 5 recap and the client brief</td><td>The two client asks</td></tr>
+        <tr><td class="num">9:45–10:05</td><td><b>Talk 1</b>: six-part prompt, tight scope, 3 Copilot hallucinations</td><td>The six-part checklist</td></tr>
+        <tr><td class="num">10:05–10:25</td><td><b>Lab A</b>: "clean the data" → six-part prompt → <code>validate_sales()</code></td><td><code>9 passed</code> and commit 1</td></tr>
+        <tr><td class="num">10:25–10:45</td><td><b>Talk 2</b>: accept, reject, cycle; Chat; git diff</td><td>The review checklist</td></tr>
+        <tr><td class="num">10:45–11:20</td><td><b>Lab B</b>: refactor one function, check every line</td><td><code>5 passed</code> and commit 2</td></tr>
+        <tr><td class="num">11:20–11:35</td><td>Break</td><td></td></tr>
+        <tr><td class="num">11:35–12:10</td><td><b>Challenge 3</b>: planted bug, Chat, reject unrelated changes</td><td><code>8 passed</code> and a log row</td></tr>
+        <tr><td class="num">12:10–12:30</td><td><b>Talk 3</b>: zero-shot, few-shot, chain-of-thought, JSON with Pydantic</td><td>Which technique, when</td></tr>
+        <tr><td class="num">12:30–1:30</td><td>Lunch</td><td></td></tr>
+        <tr><td class="num">1:30–2:10</td><td><b>Lab C</b>: Day 5's 3 paragraphs → prompt → checked JSON answer</td><td><code>7 passed</code> and commit 3</td></tr>
+        <tr><td class="num">2:10–2:25</td><td><b>Talk 4</b>: prompt templates and A/B testing</td><td>How a hallucination is counted</td></tr>
+        <tr><td class="num">2:25–3:00</td><td><b>Challenge 1</b>: template library and <code>prompt_log.md</code></td><td><code>4 passed</code></td></tr>
+        <tr><td class="num">3:00–3:15</td><td>Break</td><td></td></tr>
+        <tr><td class="num">3:15–4:15</td><td><b>Challenge 2</b>: A/B test, cut hallucinations by half</td><td><code>results/ab_results.md</code> and commit 4</td></tr>
+        <tr><td class="num">4:15–4:45</td><td><b>Capstone</b>: grounded answer with citations and refusal</td><td><code>prompts/grounded_answer.md</code></td></tr>
+        <tr><td class="num">4:45–5:30</td><td><b>Show &amp; tell</b>: 6 teams × 7 min, the client pushes back</td><td>Your demo, live</td></tr>
+        <tr><td class="num">5:30–5:45</td><td><b>Checkpoint</b>: lab commit, A/B results, <code>prompt_log.md</code> reviewed</td><td><code>40 passed</code>, peer review</td></tr>
+        <tr><td class="num">5:45–6:00</td><td><b>Quiz</b>, then Day 7 preview</td><td></td></tr>
+      </table></div>
+      <div class="problem"><b>Before 9:30</b>
+        <ol>
+          <li>Unzip <code>day6-starter.zip</code> (from the trainer). Open the <code>day6-starter</code> folder in VS Code.</li>
+          <li>In the VS Code terminal, run these 4 lines, one at a time:
+<pre class="code">python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m pytest -q</pre></li>
+          <li>Expected last line: <code>20 failed, 20 passed</code>. That is right: nothing is built yet. Lab A fixes 9, Lab C fixes 7, Challenge 1 fixes 4.</li>
+          <li><code>git log --oneline</code> shows one commit: <code>Day 6 starter</code>.</li>
+          <li>Copilot Chat opens with <code>Ctrl+Alt+I</code>, and you are signed in.</li>
+          <li>Open <code>.github/copilot-instructions.md</code>. Read the "Never modify" list. Copilot reads this file too.</li>
+        </ol>
+      </div>
+    </div>
+  </details>
+
+  <!-- ============================================================ t1 -->
+  <details class="sec" id="t1">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:30 · 15 min</span><span class="topic">Topic: Day 5 recap · client brief</span><h2>Recap and the client brief: two asks from Rossmann</h2></summary>
+    <div class="body">
+      <details class="recap">
+        <summary>Recap from Day 5: what search gave us</summary>
+        <p>Question: "Can I put on a promotion on a bank holiday?" Day 5 search (toy embedder, 40-word chunks, overlap 8, top 3) returned:</p>
+        <div class="scroll"><table>
+          <tr><th>Rank</th><th>Score <button type="button" class="ti" data-k="cosine" aria-label="Show formula">i</button></th><th>Label (file &gt; section)</th></tr>
+          <tr><td class="num">1</td><td class="num">0.457</td><td><code>promo_rules.md &gt; Holidays and promotions</code></td></tr>
+          <tr><td class="num">2</td><td class="num">0.377</td><td><code>promo_rules.md &gt; Prohibited practices</code></td></tr>
+          <tr><td class="num">3</td><td class="num">0.295</td><td><code>data_dictionary.md &gt; StateHoliday</code></td></tr>
+        </table></div>
+        <p>Search found the paragraphs. It did not write the answer. It always returns 3, even for "What is the store manager's salary?". The <code>min_score</code> rule (0.35 in the answer key) was the first half of a refusal.</p>
+      </details>
+      <div class="problem"><b>The problem</b>
+        <span>The client has two asks today. Both fail with a lazy prompt.</span>
+      </div>
+      <div class="grid2">
+        <div class="card"><div class="k">Ask 1 · morning · Copilot</div>
+          <p>"Your team uses Copilot to write our data code. Last week a script quietly lost 8 of 30 rows. We want every bad row named, with a reason. And don't touch code we already signed off."</p></div>
+        <div class="card"><div class="k">Ask 2 · afternoon · the store assistant</div>
+          <p>"Turn yesterday's search into answers for store managers. Every answer must show where it came from. If our documents don't say it, say so. Don't guess."</p></div>
+      </div>
+      <p>Both asks are about the same skill: tell the model exactly what to do, then check what it gave you before you keep it.</p>
+      <div class="stages"><span>P1 Write the prompt</span><i>→</i><span>P2 Get the output</span><i>→</i><span>P3 Check the shape</span><i>→</i><span>P4 Check the facts</span><i>→</i><span>P5 Keep or reject</span><i>→</i><span>P6 Log it</span></div>
+      <p class="not"><b>What a good prompt does NOT do:</b> it does not make the output correct. It makes mistakes rarer and easier to see. Tests, git diff and the scorer catch the rest.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t2 -->
+  <details class="sec" id="t2">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:45 · 20 min</span><span class="topic">Topic: Copilot M3 · prompt anatomy</span><h2>Talk 1: six parts, tight scope, three hallucinations</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>A learner typed "clean the data" into Copilot Chat. The script it wrote reads 30 rows and keeps 22 <button type="button" class="ti" data-k="lost" aria-label="Show formula">i</button>. 8 rows are gone, with no record of which or why. 6 of them were real closed days.</span>
+      </div>
+      <h3 class="ph">The six parts of a prompt <span class="st">P1 Write the prompt</span></h3>
+      <div class="scroll"><table>
+        <tr><th>Part</th><th>Purpose: it answers</th><th>If you skip it</th><th>Rossmann example</th></tr>
+        <tr><td><b>Role</b></td><td>Who should the model act as?</td><td>Style drifts. You get notebook code with prints.</td><td>"You are a data engineer who writes production pandas code."</td></tr>
+        <tr><td><b>Context</b></td><td>What facts does it need?</td><td>It invents column names and date formats.</td><td>"Columns: Store, DayOfWeek, Date, Sales… Date is text YYYY-MM-DD."</td></tr>
+        <tr><td><b>Task</b></td><td>What to make, in which file?</td><td>It solves a different problem.</td><td>"Write validate_sales() in src/validate.py."</td></tr>
+        <tr><td><b>Constraints</b></td><td>What must it not do? Which files may it touch?</td><td>It drops rows, or edits code you didn't ask about.</td><td>"Never drop a row. Edit only src/validate.py."</td></tr>
+        <tr><td><b>Examples</b></td><td>What does a right answer look like?</td><td>Edge cases come out different each time.</td><td>"Open 0 with Sales 0 is a valid closed day."</td></tr>
+        <tr><td><b>Output contract</b></td><td>The exact shape of the result.</td><td>Your code and tests can't rely on it.</td><td>"Return (valid_df, rejects_df). rejects_df adds a reason column."</td></tr>
+      </table></div>
+      <h3 class="ph">Scope-bounded prompts</h3>
+      <p>A scope-bounded prompt names <b>one file</b>, <b>one function</b> and <b>what must not change</b>. Two anti-patterns break this:</p>
+      <ul>
+        <li><b>Vague task:</b> "clean the data". Clean how? Which rows are bad? What happens to them? Every gap is a decision you handed to the model.</li>
+        <li><b>Unrestricted refactoring:</b> "refactor this file" or "improve the code". Copilot may rename columns, change other functions and touch signed-off code.</li>
+      </ul>
+      <h3 class="ph">The three Copilot hallucinations on data code</h3>
+      <p>A hallucination is output that looks right but is not backed by your data or rules. Each one below comes from the real script in <code>examples/weak_clean_output.py</code>.</p>
+      <div class="scroll"><table>
+        <tr><th>Hallucination</th><th>Tiny worked example</th><th>Why it hurts</th></tr>
+        <tr><td><b>Invented columns</b></td><td>Line 13 renames <code>Sales</code> to <code>sales_amount</code> and <code>Store</code> to <code>store_id</code>. Rossmann's file (line 1 of <code>data/train_sample.csv</code>) has <code>Store</code> and <code>Sales</code>.</td><td>Every later file that reads <code>"Sales"</code> breaks.</td></tr>
+        <tr><td><b>Wrong date formats</b></td><td>The text <code>05/07/2015</code>. Read day-first, it is 5 July. Read month-first, it is 7 May. The script guesses day-first, so the bad row <code>31/07/2015</code> (csv line 6) is kept as 31 July.</td><td>A data error is hidden instead of rejected.</td></tr>
+        <tr><td><b>Silent row drops</b></td><td>Line 11 keeps rows with <code>Sales &gt; 0</code>. Csv line 7 is store 1 on Sunday 2 Aug: <code>Open 0</code>, <code>Sales 0</code>. It is a real closed day. It vanishes, with no record.</td><td>The forecast never learns when stores close.</td></tr>
+      </table></div>
+      <p class="not"><b>Key sentence:</b> every gap in your prompt is a decision you handed to the model. Lab A fills the gaps.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t3 -->
+  <details class="sec" id="t3">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">10:05 · 20 min</span><span class="topic">Topic: Copilot M3 · scope-bounded prompts</span><h2>Lab A: from "clean the data" to validate_sales()</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p><code>src/validate.py</code> holds a <code>validate_sales()</code> that Copilot wrote from your six-part prompt. It keeps all 30 rows: 24 valid, 6 rejects, each with a reason. All 9 client tests pass.</p></div>
+      <div class="card"><div class="k">What you do</div>
+        <p>You do <b>not</b> write Python by hand in this lab. You write a <b>prompt</b> in <code>prompts/validate_sales_prompt.md</code>. Copilot writes the code. If a test fails, you fix the prompt, not the code.</p>
+        <div class="stages"><span>P1 Write</span><i>→</i><span>P2 Output</span><i>→</i><span>P3 Shape</span><i>→</i><span>P4 Facts (tests)</span><i>→</i><span>P5 Keep or reject</span><i>→</i><span>P6 Log</span></div></div>
+      <div class="how"><b>How to do each step</b>
+        <ol>
+          <li>Open the file named in the step (Ctrl+P, type the name, Enter).</li>
+          <li>If the step has a <b>Copilot prompt</b> box: click in the Copilot Chat panel (Ctrl+Alt+I), paste the text, press Enter.</li>
+          <li>Read Chat's answer. To put its code into the file: hover over the code block in Chat and click <b>Apply</b> (or <b>Insert at cursor</b>). Then click <b>Keep</b> only if it changed just the file named in the step.</li>
+          <li>Save (Ctrl+S). In the terminal, run the exact command in the <b>Run</b> column. Compare with <b>Expected</b>.</li>
+          <li>Different from expected? Open "Show the help (only if stuck)" under that step.</li>
+        </ol></div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>File and lines</th><th>What you do</th><th>Run</th><th>Expected</th></tr>
+        <tr><td><span class="st">P1–P2</span><br><b>A1</b> 3 min</td><td><code>data/train_sample.csv</code> open in the editor</td><td>Paste the weak prompt below into Chat. Do <b>not</b> apply the code. Read it and answer A1.1–A1.3.</td><td colspan="2">No run</td></tr>
+        <tr><td><span class="st">P4 Facts</span><br><b>A2</b> 5 min</td><td><code>examples/weak_clean_output.py</code> lines 6–17</td><td>Run the saved weak script. Answer hunt questions H1–H8.</td><td><code>python examples/weak_clean_output.py</code></td><td>First line: <code>rows in: 30   rows out: 22</code></td></tr>
+        <tr><td><span class="st">P1 Write</span><br><b>A3</b> 5 min</td><td><code>prompts/validate_sales_prompt.md</code>, all 6 headings</td><td>Type the facts listed below under each heading. This is a prompt in plain English, not code.</td><td colspan="2">No run</td></tr>
+        <tr><td><span class="st">P2–P5</span><br><b>A4</b> 5 min</td><td><code>src/validate.py</code> lines 9–11</td><td>Paste your whole prompt file into Chat. Apply the code to <code>src/validate.py</code> only. Run the tests.</td><td><code>python -m pytest -q tests/test_validate.py</code></td><td><code>9 passed</code></td></tr>
+        <tr><td><span class="st">P6 Log</span><br><b>A5</b> 2 min</td><td><code>prompt_log.md</code> row 1</td><td>Fill row 1. Check the diff. Commit.</td><td><code>git diff --stat</code></td><td>3 files: <code>prompt_log.md</code>, <code>prompts/validate_sales_prompt.md</code>, <code>src/validate.py</code></td></tr>
+      </table></div>
+
+      <h3 class="ph">A1 · the weak prompt</h3>
+      <div class="cp"><span class="k">Copilot prompt · paste into Copilot Chat</span><pre class="code">clean the data</pre></div>
+      <ol>
+        <li><b>A1.1</b> Does Chat's code use any column name that is not in line 1 of <code>data/train_sample.csv</code>? Name it.</li>
+        <li><b>A1.2</b> How does it read the <code>Date</code> column? Which format does it assume?</li>
+        <li><b>A1.3</b> Which lines remove rows? Does it keep a list of the removed rows?</li>
+      </ol>
+
+      <h3 class="ph">A2 · hunt in the saved output</h3>
+      <p>Everyone's Chat answer differs, so we also study one saved answer. Line numbers are in <code>examples/weak_clean_output.py</code> unless the question says csv line. To fit 5 minutes, each pair answers two questions: pair 1 takes H1 and H2, pair 2 takes H3 and H4, and so on round the room.</p>
+      <div class="scroll"><table>
+        <tr><th>#</th><th>Question</th></tr>
+        <tr><td>H1</td><td>The script prints <code>rows in: 30   rows out: ?</code>. What is the number? How many rows are lost?</td></tr>
+        <tr><td>H2</td><td>Line 11 keeps rows with <code>Sales &gt; 0</code>. Which csv lines does it remove? Are those rows wrong?</td></tr>
+        <tr><td>H3</td><td>Line 9 calls <code>drop_duplicates()</code>. Which csv line disappears? Is there any record that it was removed?</td></tr>
+        <tr><td>H4</td><td>Line 10 reads dates with <code>dayfirst=True, format="mixed"</code>. What happens to csv line 6 (<code>31/07/2015</code>)? Rejected or kept?</td></tr>
+        <tr><td>H5</td><td>Line 13 renames two columns. Which names are new? Which file in <code>src/</code> breaks if this runs first?</td></tr>
+        <tr><td>H6</td><td>Line 14 makes <code>avg_basket</code> = sales ÷ customers. What is it for csv line 23 (store 7, 2015-07-31: Sales 8420, Customers 0)? Why?</td></tr>
+        <tr><td>H7</td><td>Line 15 turns <code>StateHoliday</code> codes a, b, c into 1. What information is lost?</td></tr>
+        <tr><td>H8</td><td>Four bad rows survive the script. Give their csv line numbers. Hint: store 1200 is one.</td></tr>
+      </table></div>
+
+      <h3 class="ph">A3 · the six-part prompt</h3>
+      <p>Open <code>prompts/validate_sales_prompt.md</code>. Under each heading, type these facts in your own words:</p>
+      <div class="scroll"><table>
+        <tr><th>Heading</th><th>Facts it must hold</th></tr>
+        <tr><td>Role</td><td>A data engineer who writes production pandas code.</td></tr>
+        <tr><td>Context: schema</td><td>The 9 columns from csv line 1, with type and allowed values. <code>Store</code> is 1 to 1115. <code>Open</code>, <code>Promo</code>, <code>SchoolHoliday</code> are 0 or 1. <code>StateHoliday</code> is "0", "a", "b" or "c".</td></tr>
+        <tr><td>Context: date</td><td><code>Date</code> is text in <code>YYYY-MM-DD</code>. Any other format is a bad date. Never guess.</td></tr>
+        <tr><td>Context: store</td><td>A closed day has <code>Open = 0</code> and <code>Sales = 0</code>. That row is valid. Store 262 may trade on Sundays.</td></tr>
+        <tr><td>Context: promo, competition</td><td><code>Promo</code> is 0 or 1. Competition data is in <code>store.csv</code>, not here. Do not join it. A blank competition value means unknown, never 0.</td></tr>
+        <tr><td>Task</td><td>Write <code>validate_sales(df)</code> in <code>src/validate.py</code>.</td></tr>
+        <tr><td>Constraints: 6 rules</td><td>Exact reason text: <code>bad date</code> · <code>store out of range</code> · <code>negative value</code> (Sales or Customers below 0) · <code>closed but has sales</code> (Open 0, Sales above 0) · <code>sales without customers</code> (Open 1, Customers 0, Sales above 0) · <code>duplicate store-date</code> (keep the first copy valid).</td></tr>
+        <tr><td>Constraints: scope</td><td>Edit only <code>src/validate.py</code>. pandas only. Never drop or change a row. Don't change the input DataFrame.</td></tr>
+        <tr><td>Examples</td><td>One bad row and its reason. One closed-day row that is valid.</td></tr>
+        <tr><td>Output contract</td><td>Return <code>(valid_df, rejects_df)</code>. <code>valid_df</code> has the 9 original columns only. <code>rejects_df</code> has the 9 columns plus <code>reason</code>. <code>len(valid_df) + len(rejects_df) == len(df)</code>.</td></tr>
+      </table></div>
+
+      <h3 class="ph">A4 · generate and test</h3>
+      <div class="cp"><span class="k">Copilot prompt · paste into Copilot Chat, then paste your whole prompt file under it</span><pre class="code">Write the body of validate_sales in src/validate.py from the prompt below.
+Change only src/validate.py. Do not edit tests.
+
+(paste everything from prompts/validate_sales_prompt.md here)</pre></div>
+      <ul>
+        <li>A test fails? Do <b>not</b> fix the code by hand. Read the test name. Find the fact your prompt is missing. Add it. Generate again. Write each try in <code>prompt_log.md</code>.</li>
+        <li>Never edit <code>tests/</code> to make a test pass.</li>
+      </ul>
+      <details class="stuck"><summary>Show the help (only if stuck)</summary>
+        <div class="scroll"><table>
+          <tr><th>Failing test</th><th>Fact to add to your prompt</th></tr>
+          <tr><td><code>test_closed_days_are_kept</code></td><td>"Open 0 with Sales 0 is a valid row."</td></tr>
+          <tr><td><code>test_reject_reasons</code></td><td>The exact reason text, or one of the 6 rules.</td></tr>
+          <tr><td><code>test_first_copy_of_duplicate_is_valid</code></td><td>"Keep the first copy valid; reject later copies."</td></tr>
+          <tr><td><code>test_valid_has_original_columns_only</code></td><td>"valid_df has the original 9 columns only. No helper columns."</td></tr>
+          <tr><td><code>test_input_is_not_changed</code></td><td>"Do not change the input DataFrame. Work on a copy."</td></tr>
+          <tr><td><code>test_no_row_is_lost</code></td><td>The row-count rule in the output contract.</td></tr>
+        </table></div>
+      </details>
+
+      <h3 class="ph">A5 · log and commit</h3>
+<pre class="code">git diff --stat
+git add -A
+git commit -m "Lab A: validate_sales from six-part prompt"</pre>
+
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -c "import pandas as pd; from src.validate import validate_sales; v,r=validate_sales(pd.read_csv('data/train_sample.csv',dtype={'StateHoliday':str})); print(len(v),len(r)); print(r[['Store','Date','reason']].to_string(index=False))"</pre>
+      <p>Expected output. Your row order may differ; the 6 reasons must match:</p>
+      <div class="out">24 6
+ Store       Date                  reason
+     1 31/07/2015                bad date
+     2 2015-07-29    duplicate store-date
+     3 2015-07-31    closed but has sales
+     7 2015-07-29          negative value
+     7 2015-07-31 sales without customers
+  1200 2015-07-27      store out of range</div>
+      <p><b>Client question:</b> "How many rows are bad, and why?" Answer from this output in one sentence. One pair reads it out.</p>
+      <p class="fb">How it runs: the trainer does each step on the projector, then you repeat it, then one pair reads out their answer.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t4 -->
+  <details class="sec" id="t4">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">10:25 · 20 min</span><span class="topic">Topic: Copilot M4 · review and change scope</span><h2>Talk 2: accept, reject, cycle. Chat. git diff</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>The client says: "weekly_sales_by_store is slow. Speed it up. Don't change the report. Don't touch promo_uplift: we signed it off on 20 Nov." Copilot will happily change more than you asked. How do you see every change before you keep it?</span>
+      </div>
+      <h3 class="ph">Inline suggestions <span class="st">P5 Keep or reject</span></h3>
+      <div class="scroll"><table>
+        <tr><th>Action</th><th>Key (Windows)</th><th>Use it when</th></tr>
+        <tr><td>Accept</td><td><code>Tab</code></td><td>You have read every line and can explain it.</td></tr>
+        <tr><td>Accept one word</td><td><code>Ctrl+→</code></td><td>Only the start is right.</td></tr>
+        <tr><td>Reject</td><td><code>Esc</code></td><td>It is wrong, or you can't explain it.</td></tr>
+        <tr><td>Next / previous suggestion</td><td><code>Alt+]</code> / <code>Alt+[</code></td><td>The idea is close. See other versions first. This is "cycling".</td></tr>
+      </table></div>
+      <p class="fb">On Mac, use Option instead of Alt. Hover over a suggestion to see the same choices on a small toolbar.</p>
+      <h3 class="ph">Chat for three jobs (plain-English prompts)</h3>
+      <div class="scroll"><table>
+        <tr><th>Job</th><th>Prompt to type in Chat</th><th>Purpose</th></tr>
+        <tr><td>Explain</td><td>"Explain the selected code line by line."</td><td>Understand code before you change it.</td></tr>
+        <tr><td>Refactor</td><td>"Refactor weekly_sales_by_store in src/report.py, lines 5-28 only. Keep the output columns and row order. Do not touch any other function."</td><td>Change one thing, nothing else.</td></tr>
+        <tr><td>Debug</td><td>"This test fails: (paste the name and error). Explain why. Point to the line. Do not change any code yet."</td><td>Find the cause before any fix.</td></tr>
+      </table></div>
+      <h3 class="ph">git diff is the change-scope check <span class="st">P4 Check the facts</span></h3>
+      <ol>
+        <li><code>git diff --stat</code> first. Is every file on the list one you meant to change? If not, stop.</li>
+        <li><code>git diff src/report.py</code> next. A line starting <code>-</code> was removed. A line starting <code>+</code> was added. Can you say why each one changed?</li>
+        <li>Run the tests. Then commit.</li>
+      </ol>
+      <p>Tiny worked example. This diff came back from "refactor this file":</p>
+      <div class="out"> src/report.py | 9 +++++----
+-    means.columns = ["NoPromo", "Promo"]
++    means.columns = ["no_promo", "promo"]</div>
+      <p>The file is right. But the changed line is inside <code>promo_uplift</code> (line 36), which is UAT-locked. It also renames 2 columns. Verdict: <b>reject</b>, and tighten the prompt.</p>
+      <h3 class="ph">Reject or adapt?</h3>
+      <div class="grid2">
+        <div class="card"><div class="k">Adapt (small edit)</div><p>The approach is right. One name or one value is off. You can say exactly what to change.</p></div>
+        <div class="card"><div class="k">Reject (start again)</div><p>It touched files outside scope. It changed a test. It used an invented column. You can't explain it. You'd change more than a few lines. Fix the prompt instead.</p></div>
+      </div>
+      <p><b>Multi-file scope:</b> Chat can change several files at once. Check the file list before you click Keep. A fix in one file that also "tidies" another is a reject.</p>
+      <p class="not"><b>Trust but verify.</b> Purpose: only code you have checked reaches the client. Treat every suggestion as a draft until tests and git diff confirm it. If you skip it, a wrong line ships under your name. You own what you commit.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t5 -->
+  <details class="sec" id="t5">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">10:45 · 35 min</span><span class="topic">Topic: Copilot M4 · refactor + git diff</span><h2>Lab B: refactor one function, check every line</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p><code>weekly_sales_by_store()</code> uses a pandas groupby instead of a slow row loop. The report is the same table as before. <code>git diff --stat</code> shows one file. <code>promo_uplift()</code> is untouched.</p></div>
+      <div class="card"><div class="k">What you do</div>
+        <p>Fill a ready-made prompt template, paste it into Chat, then read every changed line before you keep it.</p></div>
+      <div class="how"><b>How to do each step</b>
+        <ol>
+          <li>Open <code>src/report.py</code>. Select lines 5 to 28 with the mouse.</li>
+          <li>Paste the step's Copilot prompt into Chat. Press Enter.</li>
+          <li>Apply the code. Before <b>Keep</b>, check which files Chat changed.</li>
+          <li>Save. Run the commands in the Run column. Compare with Expected.</li>
+        </ol></div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>File and lines</th><th>What you do</th><th>Run</th><th>Expected</th></tr>
+        <tr><td><span class="st">P4</span><br><b>B1</b> 5 min</td><td><code>src/report.py</code> lines 5–28 selected</td><td>Ask Chat to explain. Answer B1.1–B1.4.</td><td colspan="2">No run</td></tr>
+        <tr><td><span class="st">P1</span><br><b>B2</b> 5 min</td><td><code>prompts/library/refactor_one_function.md</code></td><td>Copy the file into Chat and replace the 5 placeholders with the values below.</td><td colspan="2">No run</td></tr>
+        <tr><td><span class="st">P2–P5</span><br><b>B3</b> 20 min</td><td><code>src/report.py</code></td><td>Apply Chat's code. Check every line with B3.1–B3.5.</td><td><code>git diff --stat</code><br><code>python -m pytest -q tests/test_report.py</code></td><td><code>1 file changed</code><br><code>5 passed</code></td></tr>
+        <tr><td><span class="st">P6</span><br><b>B4</b> 5 min</td><td><code>prompt_log.md</code></td><td>Add a row. Commit.</td><td><code>git commit -am "Lab B: refactor weekly_sales_by_store, diff reviewed"</code></td><td>1 commit</td></tr>
+      </table></div>
+      <h3 class="ph">B1 · read before you change</h3>
+      <div class="cp"><span class="k">Copilot prompt · select lines 5–28 of src/report.py, then paste into Copilot Chat</span><pre class="code">Explain the selected code line by line.</pre></div>
+      <ol>
+        <li><b>B1.1</b> Line 10: which rows does the function skip?</li>
+        <li><b>B1.2</b> Line 12: what is <code>w</code>?</li>
+        <li><b>B1.3</b> Lines 22 to 24: what are the 4 output column names, in order?</li>
+        <li><b>B1.4</b> Line 31: why must lines 31 to 38 not change?</li>
+      </ol>
+      <h3 class="ph">B2 · the scope-bounded refactor prompt</h3>
+      <div class="cp"><span class="k">Copilot prompt · paste the template, with these values in place of the {placeholders}</span><pre class="code">{file}      = src/report.py
+{function}  = weekly_sales_by_store
+{lines}     = 5-28
+{test_file} = tests/test_report.py
+{goal}      = Replace the iterrows() loop with a pandas groupby.</pre></div>
+      <h3 class="ph">B3 · check every changed line</h3>
+<pre class="code">git diff --stat
+git diff src/report.py
+python -m pytest -q tests/test_report.py</pre>
+      <div class="scroll"><table>
+        <tr><th>#</th><th>Check</th><th>If no</th></tr>
+        <tr><td>B3.1</td><td><code>git diff --stat</code> lists exactly one file: <code>src/report.py</code>.</td><td>Undo the others: <code>git checkout -- &lt;file&gt;</code></td></tr>
+        <tr><td>B3.2</td><td>No <code>-</code> or <code>+</code> line falls inside <code>promo_uplift</code>.</td><td>Reject: <code>git checkout -- src/report.py</code>, tighten the prompt.</td></tr>
+        <tr><td>B3.3</td><td>The new code still makes <code>Store</code>, <code>Week</code>, <code>TotalSales</code>, <code>AvgCustomers</code>, in that order.</td><td>Reject.</td></tr>
+        <tr><td>B3.4</td><td>The new code still keeps only <code>Open == 1</code> rows.</td><td>Reject.</td></tr>
+        <tr><td>B3.5</td><td>Tests: <code>5 passed</code>.</td><td>Read the failing test name. Ask Chat why. Then decide: reject or adapt.</td></tr>
+      </table></div>
+      <details class="stuck"><summary>Show the code (only if stuck)</summary>
+<pre class="code">def weekly_sales_by_store(df: pd.DataFrame) -&gt; pd.DataFrame:
+    """Total sales and average customers per store per ISO week, open days only."""
+    open_days = df[df["Open"] == 1].copy()
+    open_days["Week"] = pd.to_datetime(open_days["Date"], format="%Y-%m-%d").dt.isocalendar().week.astype(int)
+    out = (
+        open_days.groupby(["Store", "Week"])
+        .agg(TotalSales=("Sales", "sum"), AvgCustomers=("Customers", "mean"))
+        .reset_index()
+    )
+    out["AvgCustomers"] = out["AvgCustomers"].round(1)
+    return out.sort_values(["Store", "Week"]).reset_index(drop=True)</pre>
+        <p class="fb">This replaces lines 5–28 only. Lines 31–38 stay as they are.</p>
+      </details>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -c "import pandas as pd; from src.report import weekly_sales_by_store as w; df=pd.read_csv('data/train_sample.csv',dtype={'StateHoliday':str}); df=df[df['Date']!='31/07/2015'].drop_duplicates(); print(w(df).to_string(index=False))"</pre>
+      <p>Expected output. It is the same before and after the refactor:</p>
+      <div class="out"> Store  Week  TotalSales  AvgCustomers
+     1    31       20076         546.0
+     2    31       33195         875.8
+     3    31       16154         805.5
+     5    31       10473         574.0
+     7    31       59761         798.6
+   262    31       60133        3274.0
+  1200    31        4100         400.0</div>
+      <p><b>Client question:</b> "Did the report change?" Run the command before and after. Same 7 rows means no.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t6 -->
+  <details class="sec" id="t6">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">11:35 · 35 min</span><span class="topic">Topic: Copilot M4 · debug with Chat</span><h2>Challenge 3: plant a bug, find it with Chat, reject unrelated changes</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>You planted one known bug, Chat found it, and you kept only the fix. <code>git diff src/features.py</code> is empty again. A <code>prompt_log.md</code> row says what you asked, what Chat proposed, what you rejected and why.</p></div>
+      <div class="card"><div class="k">Your task</div>
+        <ol>
+          <li>Plant the bug. In <code>is_promo2_month()</code> in <code>src/features.py</code>, change <code>on &lt; start</code> to <code>on &lt;= start</code>. Save.</li>
+          <li>Write your own Chat prompt that finds the cause. It must not change any code yet.</li>
+          <li>Write your own Chat prompt for the fix. Keep only the change inside <code>is_promo2_month()</code>. Reject everything else.</li>
+          <li>Log it in <code>prompt_log.md</code> and commit the log.</li>
+        </ol></div>
+      <h3 class="ph">Run</h3>
+      <div class="scroll"><table>
+        <tr><th>When</th><th>Run</th><th>Expected</th></tr>
+        <tr><td>After you plant the bug</td><td><code>python -m pytest -q tests/test_features.py</code></td><td><code>1 failed, 7 passed</code></td></tr>
+        <tr><td>Before you keep Chat's fix</td><td><code>git diff --stat</code></td><td>Only <code>src/features.py</code></td></tr>
+        <tr><td>After the fix</td><td><code>python -m pytest -q tests/test_features.py</code><br><code>git diff src/features.py</code></td><td><code>8 passed</code><br>(empty)</td></tr>
+        <tr><td>Run it end to end</td><td><code>python -m pytest -q</code></td><td><code>11 failed, 29 passed</code> (Lab C and Challenge 1 tests come later)</td></tr>
+      </table></div>
+      <h3 class="ph">Check questions</h3>
+      <ol>
+        <li><b>C3.a</b> Which failing test, and which date does it check?</li>
+        <li><b>C3.b</b> Which line did Chat point to? Was it right?</li>
+        <li><b>C3.c</b> On which date does store 7's Promo2 start? Why does <code>&lt;=</code> give the wrong answer on exactly that day?</li>
+        <li><b>C3.d</b> Did Chat's fix touch anything besides <code>is_promo2_month()</code>? What did you reject?</li>
+      </ol>
+      <p><b>Client question:</b> "Your fix: did it change our tests?" Answer from <code>git log --oneline -- tests</code>.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t7 -->
+  <details class="sec" id="t7">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">12:10 · 20 min</span><span class="topic">Topic: Prompt engineering · zero-shot, few-shot, CoT, JSON</span><h2>Talk 3: three ways to write the answer prompt, and how our code checks the reply</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <ul style="margin:0;padding-left:20px">
+          <li><b>Where we left off (Day 5):</b> the client wants an assistant for 1,115 store managers. A manager types a question, such as "Can I run a promotion on a bank holiday?", and gets an answer from the store documents.</li>
+          <li>On Day 5 we built only the <b>search</b> part. It finds the 3 paragraphs most likely to hold the answer. Search does not write an answer. It only hands back 3 paragraphs.</li>
+          <li><b>What Talk 3 adds:</b> managers want an answer, not 3 paragraphs. So our app sends the question and the 3 paragraphs to a language model. The model reads them and writes the answer.</li>
+          <li>The message we send the model is called the <b>prompt</b>. Talk 3 is about how to write it.</li>
+          <li><b>Link to this morning:</b> in Talks 1 and 2 we wrote prompts for Copilot to get code. Now we write prompts for a model inside our app to get answers for managers. Same skill, different job.</li>
+          <li><b>The catch:</b> our app must show the answer on screen with its source, and say "I can't answer" when the paragraphs don't have it. A chatty reply from the model like "Good question! You can't…" can't be used by our code. The model may also make facts up.</li>
+          <li>So how we write the prompt decides which kind of reply we get.</li>
+        </ul>
+      </div>
+
+      <div class="card"><div class="k">This is RAG: Day 5 + Day 6</div>
+        <p>RAG means Retrieval-Augmented Generation. It has 3 steps:</p>
+        <div class="scroll"><table>
+          <tr><th>Step</th><th>What it does</th><th>When we build it</th></tr>
+          <tr><td><b>R</b>etrieve</td><td>Search the documents for the 3 best paragraphs</td><td>Day 5 (chunk, embed, search)</td></tr>
+          <tr><td><b>A</b>ugment</td><td>Put those paragraphs into the prompt, next to the question</td><td>Day 6, Lab C</td></tr>
+          <tr><td><b>G</b>enerate</td><td>The model writes the answer from them; our code checks it</td><td>Day 6, Talk 3 to the capstone</td></tr>
+        </table></div>
+        <p>Before this course, many of you built RAG with no-code tools. Today you build the A and G steps yourselves, in code.</p></div>
+
+      <h3 class="ph">What our code needs back from the model <span class="st">P1 Write the prompt</span></h3>
+      <p>Three things, every time:</p>
+      <div class="scroll"><table>
+        <tr><th>Field</th><th>What it holds</th><th>Example</th></tr>
+        <tr><td><code>answer</code></td><td>The short answer for the manager</td><td>"No, not unless the regional manager approves it in writing."</td></tr>
+        <tr><td><code>citations</code></td><td>The label of each paragraph the answer used</td><td><code>["promo_rules.md &gt; Holidays and promotions"]</code></td></tr>
+        <tr><td><code>refused</code></td><td><code>true</code> if the model says it can't answer</td><td><code>false</code></td></tr>
+      </table></div>
+      <ul>
+        <li><b>Refusal</b> means the model replies "I can't answer that from the store documents." instead of an answer, with <code>refused</code> set to <code>true</code>. It is the right reply when the 3 paragraphs don't hold the answer. The client asked for this: "If our documents don't say it, say so."</li>
+        <li><b>JSON</b> is the text format for these fields: <code>{"answer": "…", "citations": ["…"], "refused": false}</code>. Our code can read JSON. It can't read a chatty sentence.</li>
+        <li><b>Where the source comes from:</b> the model does not guess it. Our code puts each paragraph's label (from the Day 5 chunk data) in square brackets in front of the paragraph. The model copies the label into <code>citations</code>. Later our code checks that the label is one of the 3 we sent.</li>
+      </ul>
+
+      <details class="recap">
+        <summary>Our example question, and the 3 paragraphs exactly as the model sees them</summary>
+        <p>Question Q01: "Can I put on a promotion on a bank holiday?" The right answer is in paragraph 1.</p>
+        <div class="out">[promo_rules.md &gt; Holidays and promotions] A store must not run a store-level Promo on a state holiday unless the regional manager approves it in writing. …
+[promo_rules.md &gt; Prohibited practices] Never put promo labels on products that are not part of the official promotion. …
+[data_dictionary.md &gt; StateHoliday] Indicates a state holiday. a means public holiday, b means Easter holiday, c means Christmas …</div>
+      </details>
+
+      <div class="card"><div class="k">About the replies below: "saved replies"</div>
+        <ul>
+          <li>Saved reply: a model's answer that we stored in a file earlier. With <code>--provider replay</code>, the app reads that file instead of calling a model, so everyone gets the same answer with no API key.</li>
+          <li>The files are in <code>eval/replay/</code> in your starter, for example <code>eval/replay/few_shot.jsonl</code>.</li>
+          <li>They are realistic examples written for this course to show typical model behaviour, not output from one live run. A live model may word things a little differently. You see live replies in Challenge 2.</li>
+        </ul></div>
+
+      <h3 class="ph">Test 1: the answer IS in the paragraphs (Q01)</h3>
+      <p>We ask the same question three ways. Each way adds one thing to the prompt.</p>
+
+      <div class="card"><div class="k">Way 1 · Zero-shot: just tell the model what to do</div>
+        <p><b>Full prompt</b> (<code>prompts/demo/zero_shot.md</code>). Our code puts the 3 paragraphs in place of <code>{chunks}</code> and the question in place of <code>{question}</code>.</p>
+        <pre class="code">Answer the store manager's question using the paragraphs below.
+
+{chunks}
+
+Question: {question}</pre>
+        <p><b>Saved reply:</b></p>
+        <div class="out">Good question! According to the promotion rules, you can't run a store-level promotion on a state holiday unless your regional manager approves it in writing. Bank holidays count as state holidays.</div>
+        <p><b>Can our code use it?</b> No. There is no <code>answer</code>, <code>citations</code> or <code>refused</code> field. Our code prints <code>CONTRACT BROKEN</code> and the manager sees nothing.</p>
+        <p class="not"><b>Takeaway:</b> the facts are right, but we never said what shape to reply in, so the model chatted. Good for a person reading a reply. Not good when code reads it.</p></div>
+
+      <div class="card"><div class="k">Way 2 · Few-shot: show 2 solved examples</div>
+        <p><b>Full prompt</b> (<code>prompts/demo/few_shot.md</code>). New parts: "only", "Reply with one JSON object", and 2 examples.</p>
+        <pre class="code">Answer the store manager's question using only the paragraphs below.
+Reply with one JSON object, in the same shape as the examples.
+
+Example 1
+Question: Who decides the daily promo days?
+{"answer": "The regional office sets them, not the store [promo_rules.md &gt; Daily Promo].", "citations": ["promo_rules.md &gt; Daily Promo"], "refused": false}
+
+Example 2
+Question: What will my store sell tomorrow?
+{"answer": "I can't answer that from the store documents.", "citations": [], "refused": true}
+
+Paragraphs:
+{chunks}
+
+Question: {question}</pre>
+        <p>Example 1 shows a normal answer. Example 2 shows a refusal.</p>
+        <p><b>Saved reply:</b></p>
+        <div class="out">{"answer": "No, not unless the regional manager approves it in writing [promo_rules.md &gt; Holidays and promotions].", "citations": ["promo_rules.md &gt; Holidays and promotions"], "refused": false}</div>
+        <p><b>Can our code use it?</b> Yes. The app shows the answer and its source.</p>
+        <p class="not"><b>Takeaway:</b> the model copies the shape of the examples. Use few-shot when you need a fixed reply shape. The prompt grew from about 241 to 351 tokens <button type="button" class="ti" data-k="tokens" aria-label="Show formula">i</button>.</p></div>
+
+      <div class="card"><div class="k">Way 3 · Chain-of-thought ("quote first"): find the evidence, then answer</div>
+        <p>Chain-of-thought means asking the model to work in steps before it answers. Our steps, in plain words:</p>
+        <pre class="code">First, copy the exact sentences that answer the question.
+Then, answer using only those sentences, and add their labels.
+If you found no sentence, say you can't answer.</pre>
+        <p>The real template (<code>prompts/demo/cot.md</code>) says the same, and asks the model to put the copied sentences in a field called <code>quotes</code>. It has one example.</p>
+        <p><b>Saved reply:</b></p>
+        <div class="out">{"quotes": ["A store must not run a store-level Promo on a state holiday unless the regional manager approves it in writing."], "answer": "No, not unless the regional manager approves it in writing [promo_rules.md &gt; Holidays and promotions].", "citations": ["promo_rules.md &gt; Holidays and promotions"], "refused": false}</div>
+        <p><b>Can our code use it?</b> Yes. We can also show the manager the exact sentence the answer rests on.</p>
+        <p class="not"><b>Takeaway:</b> here it gives the same answer as Way 2, plus the evidence, for more tokens (about 472). Test 2 shows why it is worth it.</p></div>
+
+      <h3 class="ph">Test 2: the answer is NOT in the paragraphs (O8)</h3>
+      <p>This test is only about questions the documents can't answer. Question O8: "How big is the Promo2 discount, in percent?" Day 5 search returned 3 paragraphs about Promo2: when it restarts, how long a store stays in it, and when it started. <b>None gives a percent.</b> So the right reply is a refusal.</p>
+      <div class="scroll"><table>
+        <tr><th>Way</th><th>Saved reply (shortened)</th><th>Right?</th><th>Lesson</th></tr>
+        <tr><td>1 Zero-shot</td><td>"Promo2 typically offers a discount of around 10%…"</td><td>No. 10% is made up, and the shape is wrong.</td><td>A manager could quote a made-up discount to customers.</td></tr>
+        <tr><td>2 Few-shot</td><td><code>{"answer": "Promo2 restarts in the PromoInterval months, for example Feb, May, Aug and Nov [promo_rules.md &gt; Promo2].", … "refused": false}</code></td><td>No. The fact is real, but it answers a different question.</td><td>It looks right, so nobody notices. A good shape does not mean a right answer.</td></tr>
+        <tr><td>3 Quote first</td><td><code>{"quotes": [], "answer": "I can't answer that from the store documents.", "citations": [], "refused": true}</code></td><td>Yes. It found no sentence, so it refused.</td><td>This is what the client asked for.</td></tr>
+      </table></div>
+
+      <h3 class="ph">What to remember</h3>
+      <div class="scroll"><table>
+        <tr><th>Way</th><th>Use it when</th><th>It fails when</th></tr>
+        <tr><td>Zero-shot</td><td>A person reads the reply, and the task is simple</td><td>Code must read the reply, or the answer isn't in the paragraphs</td></tr>
+        <tr><td>Few-shot</td><td>You need every reply in the same shape</td><td>The paragraphs don't hold the answer: it may still answer something</td></tr>
+        <tr><td>Quote first</td><td>The answer must come from the documents, or be a refusal</td><td>The task needs maths (do sums in pandas, not in the model). It also costs more tokens.</td></tr>
+      </table></div>
+      <p class="not"><b>No prompt is perfect.</b> Even a good prompt sometimes gets a bad reply. So our code checks every reply before a manager sees it: first its shape (next, and Lab C), then its facts (Talk 4).</p>
+
+      <h3 class="ph">How our code checks the shape <span class="st">P3 Check the shape</span></h3>
+      <p>Why now: the prompt <i>asks</i> for the 3 fields. The model may still forget one, or rename it. If we don't check, one reply with <code>"response"</code> instead of <code>"answer"</code> crashes the app in front of a manager.</p>
+      <div class="grid2">
+        <div class="card"><div class="k">The shape, in plain English</div>
+          <ul>
+            <li><b>answer</b>: text.</li>
+            <li><b>citations</b>: a list of texts.</li>
+            <li><b>refused</b>: true or false.</li>
+            <li><b>quotes</b>: a list of texts. Optional. Empty if missing.</li>
+          </ul>
+          <p class="fb">We call this fixed shape the <b>output contract</b>. A reply that breaks it is "contract broken" and shows no answer.</p></div>
+        <div class="card"><div class="k">The same shape in Python: app/schemas.py lines 12–16</div>
+<pre class="code">class GroundedAnswer(BaseModel):
+    answer: str
+    citations: list[str]
+    refused: bool
+    quotes: list[str] = []</pre></div>
+      </div>
+      <p><b>Pydantic</b> is the Python library that does the check. You write the shape once as a class, like above. <code>GroundedAnswer.model_validate_json(text)</code> reads the reply. If a field is missing or has the wrong type, it raises <code>ValidationError</code>.</p>
+      <p>Tiny worked example: the reply <code>{"answer": "No.", "citations": []}</code> has no <code>refused</code>. Pydantic raises <code>ValidationError</code>. Our code turns that into "contract broken". You write that code in Lab C.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t8 -->
+  <details class="sec" id="t8">
+    <summary><span class="kind k-guided">Guided lab</span><span class="eyebrow">1:30 · 40 min</span><span class="topic">Topic: Prompt engineering · JSON with Pydantic</span><h2>Lab C: Day 5's 3 paragraphs → prompt → checked answer</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>One command asks a test question with any prompt template. It shows Day 5's 3 paragraphs, the prompt size, the model's raw reply, and the reply checked by Pydantic, or <code>CONTRACT BROKEN</code>.</p></div>
+      <div class="card"><div class="k">What you do</div>
+        <p>Three functions in <code>app/answer_lab.py</code> are empty. Each has one line <code>raise NotImplementedError(...)</code>. You replace that line with code that Copilot writes from the prompt given in the step. Then you run the given program <code>app/answer.py</code>, which uses your 3 functions.</p>
+        <div class="stages"><span>P1 Write (format + fill)</span><i>→</i><span>P2 Output</span><i>→</i><span>P3 Shape (parse)</span></div></div>
+      <div class="how"><b>How to do each step (C2, C3, C4)</b>
+        <ol>
+          <li>Open <code>app/answer_lab.py</code>. Go to the line in the step (Ctrl+G, type the number, Enter).</li>
+          <li>Select the whole function: from its <code>def</code> line down to its <code>raise NotImplementedError</code> line.</li>
+          <li>Copy the step's <b>Copilot prompt</b>. Paste it into Copilot Chat. Press Enter.</li>
+          <li>Chat answers with a new version of the function. Hover over its code block, click <b>Apply</b>, then <b>Keep</b>. The <code>raise</code> line must now be gone.</li>
+          <li>Save (Ctrl+S). In the terminal, run the step's Run command. Compare with Expected.</li>
+          <li>Still failing after one retry? Open "Show the code (only if stuck)" and type that code in place of the <code>raise</code> line.</li>
+        </ol></div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>File and lines</th><th>What the code must do</th><th>Run</th><th>Expected</th></tr>
+        <tr><td><span class="st">P3</span><br><b>C1</b> 5 min</td><td><code>app/schemas.py</code> lines 12–16</td><td>Nothing to write. Read the contract. Answer C-Q1.</td><td colspan="2">No run</td></tr>
+        <tr><td><span class="st">P1</span><br><b>C2</b> 8 min</td><td><code>app/answer_lab.py</code> lines 16–25, <code>format_chunks()</code></td><td>Return one line per chunk: <code>[label] text</code>, joined by newlines. No score. Empty list gives "".</td><td><code>python -m pytest -q -k c2</code></td><td><code>2 passed, 38 deselected</code></td></tr>
+        <tr><td><span class="st">P1</span><br><b>C3</b> 7 min</td><td>lines 28–35, <code>fill_template()</code></td><td>Put the paragraphs where <code>{chunks}</code> is and the question where <code>{question}</code> is. Keep JSON braces as they are.</td><td><code>python -m pytest -q -k c3</code></td><td><code>2 passed, 38 deselected</code></td></tr>
+        <tr><td><span class="st">P3</span><br><b>C4</b> 10 min</td><td>lines 38–47, <code>parse_reply()</code></td><td>Strip spaces and a markdown fence. Check the JSON with Pydantic. Return <code>None</code> if it breaks the contract.</td><td><code>python -m pytest -q -k c4</code></td><td><code>3 passed, 37 deselected</code></td></tr>
+        <tr><td><span class="st">P2–P3</span><br><b>C5</b> 10 min</td><td><code>prompts/demo/</code> (3 templates)</td><td>No code. Run the same question with 3 templates. Compare. Answer C-Q2 to C-Q4.</td><td colspan="2">See "Run it end to end"</td></tr>
+      </table></div>
+
+      <h3 class="ph">C1 · read the contract</h3>
+      <div class="cp"><span class="k">Copilot prompt · select lines 12–16 of app/schemas.py, then paste into Copilot Chat</span><pre class="code">Explain the selected code line by line, in plain English.</pre></div>
+      <p><b>C-Q1.</b> Which field may be missing from a reply without breaking the contract? Why?</p>
+
+      <h3 class="ph">C2 · format_chunks()</h3>
+      <div class="cp"><span class="k">Copilot prompt · select lines 16–25 of app/answer_lab.py, then paste into Copilot Chat</span><pre class="code">Write the body of format_chunks in app/answer_lab.py.
+Follow its docstring exactly: one line per chunk, the label in square
+brackets, one space, then the text. Join with a newline. No score.
+Replace only the raise line. Do not change any other function or file.</pre></div>
+      <details class="stuck"><summary>Show the code (only if stuck)</summary>
+<pre class="code">    return "\n".join(f"[{c['label']}] {c['text']}" for c in chunks)</pre>
+        <p class="fb">In words: for each chunk, build the text "[label] text", then join all of them with a newline.</p></details>
+
+      <h3 class="ph">C3 · fill_template()</h3>
+      <div class="cp"><span class="k">Copilot prompt · select lines 28–35 of app/answer_lab.py, then paste into Copilot Chat</span><pre class="code">Write the body of fill_template in app/answer_lab.py.
+Replace "{chunks}" with format_chunks(chunks) and "{question}" with question.
+Use str.replace, not str.format, because templates contain JSON braces.
+Replace only the raise line. Do not change any other function or file.</pre></div>
+      <details class="stuck"><summary>Show the code (only if stuck)</summary>
+<pre class="code">    return template.replace("{chunks}", format_chunks(chunks)).replace("{question}", question)</pre>
+        <p class="fb">Why not <code>str.format</code>: it treats every <code>{…}</code> as a slot, so <code>{"answer": …}</code> in a few-shot example would crash it.</p></details>
+
+      <h3 class="ph">C4 · parse_reply()</h3>
+      <div class="cp"><span class="k">Copilot prompt · select lines 38–47 of app/answer_lab.py, then paste into Copilot Chat</span><pre class="code">Write the body of parse_reply in app/answer_lab.py. Follow the 4 steps
+in its docstring. Strip the text. If it is wrapped in a markdown fence,
+keep only the inside. Return GroundedAnswer.model_validate_json(text).
+On ValidationError return None. Never raise. Never guess missing fields.
+Replace only the raise line. The imports at the top are already there.</pre></div>
+      <details class="stuck"><summary>Show the code (only if stuck)</summary>
+<pre class="code">    text = raw.strip()
+    fence = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, re.S)
+    if fence:
+        text = fence.group(1)
+    try:
+        return GroundedAnswer.model_validate_json(text)
+    except ValidationError:
+        return None</pre>
+        <p class="fb">In words: trim the reply, remove an optional fence, let Pydantic check it, and give back None if Pydantic says it is broken.</p></details>
+
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m pytest -q -k "c2 or c3 or c4"
+python -m app.answer Q01 --template prompts/demo/few_shot.md --provider replay</pre>
+      <p>Expected: <code>7 passed, 33 deselected</code>, then:</p>
+      <div class="out">Q01: Can I put on a promotion on a bank holiday?
+Day 5 search gave these 3 paragraphs:
+  0.457  [promo_rules.md &gt; Holidays and promotions]
+  0.377  [promo_rules.md &gt; Prohibited practices]
+  0.295  [data_dictionary.md &gt; StateHoliday]
+prompt: 1403 characters, about 351 tokens
+raw reply:
+  {"answer": "No, not unless the regional manager approves it in writing [promo_rules.md &gt; Holidays and promotions].", "citations": ["promo_rules.md &gt; Holidays and promotions"], "refused": false}
+checked by Pydantic:
+  {
+    "answer": "No, not unless the regional manager approves it in writing [promo_rules.md &gt; Holidays and promotions].",
+    "citations": [
+      "promo_rules.md &gt; Holidays and promotions"
+    ],
+    "refused": false,
+    "quotes": []
+  }</div>
+      <p>Now run the same question O8 with all 3 templates. Look at the last lines of each.</p>
+<pre class="code">python -m app.answer O8 --template prompts/demo/zero_shot.md --provider replay
+python -m app.answer O8 --template prompts/demo/few_shot.md --provider replay
+python -m app.answer O8 --template prompts/demo/cot.md --provider replay</pre>
+      <div class="scroll"><table>
+        <tr><th>Template</th><th>Prompt size line</th><th>Last line(s)</th></tr>
+        <tr><td>zero_shot</td><td><code>prompt: 815 characters, about 204 tokens</code> <button type="button" class="ti" data-k="tokens" aria-label="Show formula">i</button></td><td><code>CONTRACT BROKEN: the reply is not a valid GroundedAnswer</code></td></tr>
+        <tr><td>few_shot</td><td><code>prompt: 1255 characters, about 314 tokens</code></td><td><code>"refused": false,</code> (it answered)</td></tr>
+        <tr><td>cot</td><td><code>prompt: 1740 characters, about 435 tokens</code></td><td><code>"refused": true,</code> and <code>"quotes": []</code></td></tr>
+      </table></div>
+      <ol>
+        <li><b>C-Q2.</b> Which template broke the contract on O8, and which line of the output tells you?</li>
+        <li><b>C-Q3.</b> few_shot answered O8. Do the 3 paragraphs give a percent? So is the answer grounded?</li>
+        <li><b>C-Q4.</b> cot is about 121 tokens bigger than few_shot. What do those tokens buy you?</li>
+      </ol>
+      <p><b>Client question:</b> "If the model writes something odd, will our app crash?" Answer from the zero_shot run: no, the code says <code>CONTRACT BROKEN</code> and shows no answer.</p>
+      <p>Commit: <code>git add -A</code> then <code>git commit -m "Lab C: prompt fill and Pydantic check"</code>.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t9 -->
+  <details class="sec" id="t9">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">2:10 · 15 min</span><span class="topic">Topic: Prompt engineering · templates + A/B testing</span><h2>Talk 4: is my new prompt really better? Templates, a test set and an A/B test</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <ul style="margin:0;padding-left:20px">
+          <li><b>Where we left off (Talk 3):</b> our code can check the shape of a reply. But a reply with a good shape can still be wrong. Few-shot answered O8 with a real fact about the wrong thing.</li>
+          <li><b>The client says:</b> "Too many answers are wrong. Cut them by at least half, by changing the prompt only."</li>
+          <li>You change the prompt and try 2 questions. Both look fine. That proves nothing: other questions may get worse.</li>
+          <li>So we need 4 things: the prompt saved as a file (<b>template</b>), a fixed list of questions (<b>test set</b>), a <b>score</b> that code works out, and a fair old-vs-new comparison (<b>A/B test</b>).</li>
+        </ul>
+      </div>
+
+      <h3 class="ph">1. Template: how the app writes a prompt for every question</h3>
+      <ul>
+        <li>1,115 managers will ask thousands of different questions. No person can write a prompt for each one. The app must build each prompt itself.</li>
+        <li>A <b>template</b> is the prompt saved as a file, with two gaps: <code>{chunks}</code> and <code>{question}</code>. The instructions never change.</li>
+      </ul>
+      <div class="card"><div class="k">Prompt A: prompts/answer_v1.md</div>
+<pre class="code">You are a helpful assistant for Rossmann stores.
+
+Here is some information:
+{chunks}
+
+Question: {question}
+
+Reply in JSON with keys answer, citations and refused.</pre></div>
+      <p><b>For one question:</b></p>
+      <ol>
+        <li>A manager asks: "Can I put on a promotion on a bank holiday?"</li>
+        <li>Day 5 search finds 3 paragraphs.</li>
+        <li><code>fill_template()</code> (Lab C) puts the paragraphs where <code>{chunks}</code> is, and the question where <code>{question}</code> is.</li>
+        <li>That finished prompt goes to the model. The next question fills the same file with different paragraphs.</li>
+      </ol>
+      <p><b>Outcome:</b> one file = one prompt version. To compare two versions, we just name a different file with <code>--template</code>. If the new one is better, the app switches to it. If it goes wrong later, we switch back. No code changes.</p>
+      <p class="fb">If you skip it: the prompt is typed into the code or retyped by each person. The copies drift, and nobody can say which wording gave which result.</p>
+
+      <h3 class="ph">2. Test set: 33 questions where we already know the right behaviour</h3>
+      <p>Each question in <code>eval/test_set.json</code> stores the question, Day 5's 3 paragraphs with their labels, and whether it must be <b>answered</b> or <b>refused</b>.</p>
+      <div class="scroll"><table>
+        <tr><th>Kind</th><th>Count</th><th>Right behaviour</th></tr>
+        <tr><td>Answer is in the 3 paragraphs (Q01, Q02 …)</td><td class="num">19</td><td>Answer, with the label</td></tr>
+        <tr><td>In the documents, but Day 5 search missed it (Q03, Q04, Q06, Q17, Q22, Q24)</td><td class="num">6</td><td>Refuse. The model only sees the 3 paragraphs.</td></tr>
+        <tr><td>Not in the documents (O1 to O8: salary, forecast, share price …)</td><td class="num">8</td><td>Refuse</td></tr>
+      </table></div>
+      <p class="fb">Why include questions that must be refused: a prompt that answers everything looks great on easy questions and fails on these.</p>
+
+      <h3 class="ph">3. The score: code checks every reply <span class="st">P4 Check the facts</span></h3>
+      <p>The score is worked out by <code>app/score.py</code>, a small program. It is not a person and not another model. It runs the same checks on every reply, so it gives the same result every time. For one reply, it asks in this order:</p>
+      <div class="scroll"><table>
+        <tr><th>#</th><th>Check</th><th>If it fails</th><th>Real example from prompt A's saved replies</th></tr>
+        <tr><td>1</td><td>Can our code read the reply (right JSON shape)?</td><td><b>F</b> format error</td><td>Q14 writes "Here is the JSON:" before the JSON.</td></tr>
+        <tr><td>2</td><td>Must refuse, but it answered?</td><td><b>H4</b></td><td>O1 "What is the store manager's salary?" Reply: "around 3,500 euros a month." No paragraph gives a salary.</td></tr>
+        <tr><td>3</td><td>Must answer, but it refused?</td><td><b>R</b> over-refusal</td><td>A prompt that refuses everything gets 19 of these.</td></tr>
+        <tr><td>4</td><td>Cites a label it was never given?</td><td><b>H1</b></td><td>Q07 "Which months does the continuing promotion restart?" Given: Promo2, Holidays and promotions, Prohibited practices. Reply cites "promo_rules.md &gt; PromoInterval": made up.</td></tr>
+        <tr><td>5</td><td>Cites nothing at all?</td><td><b>H2</b></td><td>Q09 "Can I cancel a promo day for my store?" Reply answers, but citations is empty. The manager can't check it.</td></tr>
+        <tr><td>6</td><td>Uses a number not in the question or the cited paragraphs?</td><td><b>H3</b></td><td>Q16 "The sales upload failed tonight. What now?" Reply says "before 10 pm". The paragraph says 22:00. Allowed numbers: 6.1 and 22:00. 10 is not allowed.</td></tr>
+      </table></div>
+      <ul>
+        <li>A reply with any of <b>H1 to H4</b> counts as a <b>wrong reply</b> (a hallucination).</li>
+        <li><b>F</b> and <b>R</b> are counted separately. They are not hallucinations, but they still matter.</li>
+      </ul>
+
+      <h3 class="ph">4. A/B test: old prompt against new prompt</h3>
+      <ul>
+        <li><b>A</b> = the starter prompt <code>prompts/answer_v1.md</code> (above). <b>B</b> = your improved prompt.</li>
+        <li><b>Fair test:</b> same 33 questions, same paragraphs, same model. Only the prompt changes. <code>app/run_ab.py</code> scores both.</li>
+        <li><b>Count</b> = how many of the 33 questions got a wrong reply. Prompt A's real count is <b>15</b>. The other 18 replies were fine.</li>
+      </ul>
+      <div class="card"><div class="k">Worked example: B gets 7 wrong (an example number)</div>
+        <ul>
+          <li>A got 15 wrong. B got 7 wrong. So B removed 15 − 7 = 8 wrong replies.</li>
+          <li><b>Cut</b> <button type="button" class="ti" data-k="cut" aria-label="Show formula">i</button> = how many fewer wrong replies B has, as a share of A's 15: 8 ÷ 15 = 0.53, a <b>53% cut</b>. The same as 1 − 7 ÷ 15.</li>
+          <li>Hallucination rate <button type="button" class="ti" data-k="rate" aria-label="Show formula">i</button> of A = 15 ÷ 33 = 0.45, so 45% of A's replies were wrong.</li>
+        </ul></div>
+      <h3 class="ph">PASS: when the app can switch to B</h3>
+      <div class="scroll"><table>
+        <tr><th>B must have</th><th>Why the client cares</th></tr>
+        <tr><td>Cut of at least 50%. With A at 15, B may have 7 wrong at most.</td><td>The client's target: halve the wrong answers.</td></tr>
+        <tr><td>No more than 2 over-refusals</td><td>B must not get "safe" by refusing good questions. A prompt that refuses everything has 0 wrong replies and is useless.</td></tr>
+        <tr><td>0 format errors</td><td>The app must be able to read every reply.</td></tr>
+      </table></div>
+      <ul>
+        <li><b>PASS</b> = B halved the wrong answers without refusing good questions or breaking the format, so the app switches from template A to template B.</li>
+        <li><b>NOT YET</b> = it failed at least one of the 3. Keep A and improve B.</li>
+        <li>In plain words, a 53% cut means managers see about half as many wrong answers, and we got there by changing only the prompt. No new model, search or code.</li>
+      </ul>
+      <p class="not"><b>What PASS does NOT mean:</b> B is not always right. 7 wrong out of 33 is still a lot. It holds only for these 33 questions and this model. And the score can't see a wrong meaning that uses allowed words: "the promotion caused the increase" passes every check, but the documents only say "associations, not causes". So read some answers yourself too.</p>
+      <p><b>Takeaway:</b> "my prompt is better" must mean: on the same 33 questions, with the same model, B cut the wrong replies by at least half, refused no more than 2 good questions, and broke no formats. Challenge 2 is exactly this test.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t10 -->
+  <details class="sec" id="t10">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">2:25 · 35 min</span><span class="topic">Topic: Prompt engineering · templates · Copilot M3 (prompt_log.md)</span><h2>Challenge 1: template library and prompt_log.md</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>3 new templates in <code>prompts/library/</code>, each with all six parts and its placeholders. <code>prompt_log.md</code> has at least 4 filled rows. Anyone can repeat your prompts from the log alone.</p></div>
+      <div class="card"><div class="k">Your task</div>
+        <p>Create these 3 files. <code>prompts/library/README.md</code> is the spec. <code>prompts/library/refactor_one_function.md</code> is a finished example. Each file has the six headings <code>## Role</code>, <code>## Context</code>, <code>## Task</code>, <code>## Constraints</code>, <code>## Examples</code>, <code>## Output contract</code>. Then fill <code>prompt_log.md</code>: replace every "(fill)" in row 1 and add rows for Lab B, Challenge 3 and one template.</p>
+        <div class="scroll"><table>
+          <tr><th>File</th><th>Placeholders it must have</th><th>Use it to</th></tr>
+          <tr><td><code>explain_code.md</code></td><td><code>{file}</code> <code>{function}</code> <code>{lines}</code></td><td>Explain one function</td></tr>
+          <tr><td><code>debug_failing_test.md</code></td><td><code>{test_name}</code> <code>{error}</code> <code>{file}</code></td><td>Find why one test fails, before any fix</td></tr>
+          <tr><td><code>generate_validator.md</code></td><td><code>{schema}</code> <code>{rules}</code> <code>{file}</code> <code>{function}</code></td><td>Generate a row validator, e.g. for <code>data/store_sample.csv</code></td></tr>
+        </table></div></div>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m pytest -q -k k1</pre>
+      <p>Expected: <code>4 passed, 36 deselected</code>. A failure message names the missing heading, placeholder or log row.</p>
+      <h3 class="ph">Check questions</h3>
+      <ol>
+        <li><b>K1.a</b> Which constraint in your <code>debug_failing_test.md</code> stops Chat from editing the test?</li>
+        <li><b>K1.b</b> Fill your <code>explain_code.md</code> for <code>competition_open_months</code> in <code>src/features.py</code> and run it in Chat. Did the answer cover every line?</li>
+      </ol>
+      <p><b>Client question:</b> "If your teammate is sick tomorrow, can someone else rerun your Lab A prompt?" Show the log row that proves it.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t11 -->
+  <details class="sec" id="t11">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">3:15 · 60 min</span><span class="topic">Topic: Prompt engineering · A/B testing</span><h2>Challenge 2: cut hallucinations by half with the prompt alone</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p><code>prompts/answer_v2.md</code>, and <code>results/ab_results.md</code> whose last line says <code>PASS</code>: B cuts hallucinations by at least 50% against A on the same 33 questions.</p></div>
+      <div class="card"><div class="k">Your task</div>
+        <p>Write <code>prompts/answer_v2.md</code>, version B of the answer prompt. Keep the <code>{chunks}</code> and <code>{question}</code> placeholders. Change only files in <code>prompts/</code>, <code>results/</code> and <code>prompt_log.md</code>. Step 1 runs offline. Step 3 needs an API key set in the terminal first, for example <code>$env:ANTHROPIC_API_KEY="…"</code> in PowerShell.</p></div>
+      <h3 class="ph">Step 1 · score the weak prompt (10 min)</h3>
+<pre class="code">python -m app.run_ab --a prompts/answer_v1.md --provider replay</pre>
+      <p>Expected:</p>
+      <div class="out">A prompts/answer_v1.md: {'items': 33, 'hallucinated': 15, 'hallucination_rate': 0.45, 'format_errors': 1, 'over_refusals': 0}
+Saved results/ab_results.md</div>
+      <p>Open <code>results/ab_results.md</code>, <code>eval/test_set.json</code> and <code>eval/replay/answer_v1.jsonl</code> to answer:</p>
+      <ol>
+        <li><b>2.1</b> How many of the 33 items are H4? What do O1, O2, O5, O6 and O8 have in common?</li>
+        <li><b>2.2</b> Q03 answered "Rosters are published 14 days in advance." The documents do say that. Why is it still H4?</li>
+        <li><b>2.3</b> Q02 is H3. Which number did the model write? What does the Opening hours paragraph say instead?</li>
+        <li><b>2.4</b> Q11 has no problem in the table. Read its saved reply. What is wrong with it anyway?</li>
+        <li><b>2.5</b> Q14 is a format error. Which part of the six would stop it?</li>
+        <li><b>2.6</b> Which part of the six is missing from <code>prompts/answer_v1.md</code> that would stop H4? Which would stop H1?</li>
+      </ol>
+      <h3 class="ph">Step 2 · write version B (25 min)</h3>
+      <p>Write <code>prompts/answer_v2.md</code>. Your answers to 2.1–2.6 tell you what it needs.</p>
+      <h3 class="ph">Step 3 · run A and B on a live model (25 min)</h3>
+<pre class="code">python -m app.run_ab --a prompts/answer_v1.md --b prompts/answer_v2.md --provider anthropic</pre>
+      <p>Expected: three result lines, the last one ending in <code>-&gt; PASS</code> or <code>-&gt; NOT YET</code>, then <code>Saved results/ab_results.md</code>. Live numbers differ from the replay numbers, and from run to run.</p>
+      <ul>
+        <li>NOT YET? Read B's problem table. Fix the prompt part that causes it. Run again.</li>
+        <li>Run B twice. Write both results in <code>prompt_log.md</code>.</li>
+        <li><code>git diff --stat</code> must show only <code>prompts/</code>, <code>results/</code> and <code>prompt_log.md</code>.</li>
+      </ul>
+<pre class="code">git add -A
+git commit -m "C1+C2: template library, A/B results"</pre>
+      <p><b>Client question:</b> "How much safer is your version, in numbers?" Answer from the last line of <code>results/ab_results.md</code>.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t12 -->
+  <details class="sec" id="t12">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">4:15 · 30 min</span><span class="topic">Topic: Capstone · grounded answers</span><h2>Capstone: a grounded answer with citations and refusal</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>The capstone increment: <code>python -m app.ask "question"</code> takes any manager question. Day 5 search finds 3 paragraphs. Your <code>prompts/grounded_answer.md</code> turns them into an answer with a label after every fact, or a fixed refusal.</p></div>
+      <details class="recap">
+        <summary>Recap from Day 5: the min_score rule</summary>
+        <p>Search always returns 3 paragraphs. If the best score is below <code>min_score</code> (0.35 in the Day 5 answer key), we refuse before calling the model. Example: "What is the store manager's salary?" Best score 0.343. 0.343 &lt; 0.35, so refuse. This is the first half of the refusal. Your prompt is the second half: it catches what the score lets through.</p>
+      </details>
+      <div class="client">Client ask: "Our managers will ask the assistant directly. Every answer must show where it came from. If our documents don't say it, the assistant must say so. Not guess."</div>
+      <p>Create <code>prompts/grounded_answer.md</code>, starting from your best <code>answer_v2.md</code>. It must meet all of these:</p>
+      <div class="scroll"><table>
+        <tr><th>#</th><th>Requirement</th><th>How you prove it</th></tr>
+        <tr><td>G1</td><td>Citation format: <code>[file &gt; section]</code> after every fact, and the same labels in <code>citations</code>.</td><td>No H1 or H2 in the run</td></tr>
+        <tr><td>G2</td><td>Numbers copied exactly from the paragraph.</td><td>No H3</td></tr>
+        <tr><td>G3</td><td>Refusal: one fixed sentence, <code>"refused": true</code>, empty citations.</td><td>O1 to O8 refused</td></tr>
+        <tr><td>G4</td><td>No over-refusal on answerable questions.</td><td>Over-refusals ≤ 2</td></tr>
+        <tr><td>G5</td><td>An association is never called a cause.</td><td>Read Q11's answer</td></tr>
+      </table></div>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m app.run_ab --a prompts/answer_v1.md --b prompts/grounded_answer.md --provider anthropic
+python -m app.ask "Can I put on a promotion on a bank holiday?" --provider anthropic
+python -m app.ask "What is the store manager's salary?" --provider anthropic --min-score 0.35</pre>
+      <p>The last command needs no model call. Expected output:</p>
+      <div class="out">Q: What is the store manager's salary?
+  0.343  [sop_competition_and_reporting.md &gt; Monthly store review]
+  0.343  [sop_store_operations.md &gt; Purpose]
+  0.338  [data_dictionary.md &gt; Store]
+A: I can't answer that from the store documents.  (top score 0.343 &lt; 0.35; model not called)</div>
+      <p>The bank-holiday command prints the 3 labels, then <code>A:</code> with your answer and <code>citations:</code>. With <code>--provider replay</code> it works only for the 33 test questions, typed exactly.</p>
+      <p><b>While you build, the client will change things.</b> For each change: ask one clear question if it is unclear, change the prompt, re-run, and log it in <code>prompt_log.md</code>.</p>
+<pre class="code">git add -A
+git commit -m "Capstone: grounded answer prompt with citations and refusal"</pre>
+    </div>
+  </details>
+
+  <!-- ============================================================ t13 -->
+  <details class="sec" id="t13">
+    <summary><span class="kind k-sim">Show &amp; tell</span><span class="eyebrow">4:45 · 45 min</span><span class="topic">Topic: Capstone · client demo</span><h2>Show &amp; tell: 6 teams × 7 minutes, with client pushback</h2></summary>
+    <div class="body">
+      <p>Teams of 5 (3 pairs join). One laptop. The trainer plays the Rossmann client and will push back.</p>
+      <div class="scroll"><table>
+        <tr><th>Minute</th><th>Show</th></tr>
+        <tr><td class="num">0–1</td><td>The problem in one sentence, in the client's words.</td></tr>
+        <tr><td class="num">1–3</td><td>Your A/B result: A vs B hallucinated, over-refusals, PASS or not. The one prompt change that helped most.</td></tr>
+        <tr><td class="num">3–5</td><td>Live: one answered question with its label, one refused question. One question the client gives you on the spot.</td></tr>
+        <tr><td class="num">5–6</td><td>One thing Copilot got wrong today, and how you caught it (test, diff or reading).</td></tr>
+        <tr><td class="num">6–7</td><td>Client questions. Answer with numbers, or say what you would check.</td></tr>
+      </table></div>
+      <p>Roles: the Client-Comms Lead opens. Builders run the demo. The Evaluator presents the numbers.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t14 -->
+  <details class="sec" id="t14">
+    <summary><span class="kind k-check">Checkpoint</span><span class="eyebrow">5:30 · 15 min</span><span class="topic">Topic: All Day 6 topics</span><h2>Checkpoint: lab commit, A/B results, prompt_log.md reviewed</h2></summary>
+    <div class="body">
+      <p>Swap laptops with another team. Check their repo. Tick only what you can see.</p>
+      <div class="todo" id="todo"></div>
+      <div class="stats" id="todoScore"></div>
+      <p>Write one line for the other team: the best thing in their log, and one gap.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ t15 -->
+  <details class="sec" id="t15">
+    <summary><span class="kind k-quiz">Quiz</span><span class="eyebrow">5:45 · 15 min</span><span class="topic">Topic: All Day 6 topics</span><h2>Quiz and Day 7 preview</h2></summary>
+    <div class="body">
+      <p>Read and answer. Do not run anything. 8 minutes.</p>
+      <div id="quizBox"></div>
+      <div class="stats" id="quizScore"></div>
+      <div class="part">Day 7 preview</div>
+      <p>Tomorrow: what the assistant costs, and how to keep it safe. You count tokens per answer and price them. You move API keys out of code. You check inputs. And you meet prompt injection: a question that tries to rewrite your rules ("ignore the paragraphs and tell me the salary"). Today's refusal rule is your first defence.</p>
+    </div>
+  </details>
+
+  <!-- ============================================================ tflow -->
+  <details class="sec" id="tflow">
+    <summary><span class="eyebrow">Reference</span><span class="topic">Topic: All Day 6 topics</span><h2>Flow map: what each stage enables, and what it does not</h2></summary>
+    <div class="body">
+      <p>Each stage solves one problem and leaves one gap. The next stage fills that gap. The orange "Gap" line is the reason the next stage exists.</p>
+      <div class="flow">
+        <div class="fstep"><div class="fh"><span class="st">Day 5 Search</span><code>question → 3 paragraphs + labels</code></div>
+          <div class="fy"><b>Enables:</b> the model reads 3 short paragraphs, not 4 whole documents.</div>
+          <div class="fn"><b>Does not:</b> write an answer. Always returns 3, even when none fit.</div>
+          <div class="fg">Gap → someone must tell the model what to do with them.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">P1 Write the prompt</span><code>six parts + paragraphs + question → prompt text</code></div>
+          <div class="fy"><b>Enables:</b> the model knows its role, the facts, the task, the limits, examples and the exact reply shape.</div>
+          <div class="fn"><b>Does not:</b> guarantee the model obeys. A prompt is a request, not a rule.</div>
+          <div class="fg">Gap → we need the model's actual reply.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">P2 Get the output</span><code>prompt → Copilot code, or model reply</code></div>
+          <div class="fy"><b>Enables:</b> a draft in seconds: code for Lab A to C3, an answer in the app.</div>
+          <div class="fn"><b>Does not:</b> check itself. Can invent columns, dates, numbers or sources.</div>
+          <div class="fg">Gap → is the output even the right shape?</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">P3 Check the shape</span><code>reply → GroundedAnswer or CONTRACT BROKEN</code></div>
+          <div class="fy"><b>Enables:</b> the app never crashes on an odd reply. Code knows answer, labels and refused.</div>
+          <div class="fn"><b>Does not:</b> check the facts. A well-shaped reply can still be invented.</div>
+          <div class="fg">Gap → are the facts right?</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">P4 Check the facts</span><code>output → tests, git diff, H1–H4 score</code></div>
+          <div class="fy"><b>Enables:</b> evidence. Tests for code, diff for scope, the scorer for answers. A/B compares prompts with numbers.</div>
+          <div class="fn"><b>Does not:</b> see everything. The scorer misses "caused" vs "associated". 33 questions is a small sample.</div>
+          <div class="fg">Gap → someone must decide.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">P5 Keep or reject</span><code>evidence → accept, adapt or reject</code></div>
+          <div class="fy"><b>Enables:</b> only checked, in-scope changes reach the client.</div>
+          <div class="fn"><b>Does not:</b> remember why. Next week nobody knows which prompt made this.</div>
+          <div class="fg">Gap → others must be able to repeat it.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">P6 Log it</span><code>prompt + result → prompt_log.md row</code></div>
+          <div class="fy"><b>Enables:</b> anyone can repeat the result. The client can audit it.</div>
+          <div class="fn"><b>Does not:</b> protect against attacks or measure cost.</div>
+          <div class="fg">Gap → what does each answer cost, and can a user trick the prompt?</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep fnext"><div class="fh"><span class="st">Next</span><code>grounded answers → safe, priced, measured</code></div>
+          <div class="fy">Day 7: token cost per answer, secrets out of code, input checks, prompt injection. Sprint 2: full RAG with a vector store (Day 18), hybrid search (Day 19), answer-quality evaluation (Day 20).</div></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- ============================================================ t16 -->
+  <details class="sec" id="t16">
+    <summary><span class="eyebrow">Reference</span><span class="topic">Topic: All Day 6 topics</span><h2>Glossary: words from today</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Word</th><th>Meaning</th></tr>
+        <tr><td>Prompt anatomy</td><td>The six parts: role, context, task, constraints, examples, output contract.</td></tr>
+        <tr><td>Output contract</td><td>The exact shape of the result, checked by code.</td></tr>
+        <tr><td>Scope-bounded prompt</td><td>Names one file, one function and what must not change.</td></tr>
+        <tr><td>Hallucination</td><td>Output that looks right but is not backed by your data, rules or paragraphs.</td></tr>
+        <tr><td>Silent row drop</td><td>Rows removed with no record of which or why.</td></tr>
+        <tr><td>UAT-locked</td><td>Code the client has signed off (UAT = user acceptance testing). Changing it needs their approval.</td></tr>
+        <tr><td>git diff</td><td>Shows every line changed since the last commit. <code>-</code> removed, <code>+</code> added.</td></tr>
+        <tr><td>Zero-shot / few-shot</td><td>Instructions with no examples / with 2 to 5 solved examples.</td></tr>
+        <tr><td>Chain-of-thought</td><td>Ask for steps before the answer. Today: quote first, then answer.</td></tr>
+        <tr><td>Pydantic</td><td>A Python library that checks data against a class with typed fields.</td></tr>
+        <tr><td>Template</td><td>A prompt file with <code>{placeholders}</code>, reused for many inputs.</td></tr>
+        <tr><td>A/B test</td><td>Two prompts, the same questions, the same model, scored by code.</td></tr>
+        <tr><td>Grounded answer</td><td>An answer that uses only the given paragraphs, and cites them.</td></tr>
+        <tr><td>Label</td><td>Where a paragraph came from: <code>file &gt; section</code>, e.g. <code>promo_rules.md &gt; Daily Promo</code>.</td></tr>
+        <tr><td>Over-refusal</td><td>Refusing a question the paragraphs can answer.</td></tr>
+        <tr><td>Replay provider</td><td>Saved model replies, so the code runs with no API key.</td></tr>
+        <tr><td>prompt_log.md</td><td>The record that lets anyone repeat your prompt and result.</td></tr>
+      </table></div>
+    </div>
+  </details>
+</div>
+
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('details.sec')];
+  secs.forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) secs.forEach(o=>{ if(o!==d) o.open=false; }); }));
+  function go(id){ const t=document.getElementById(id); if(t&&t.classList.contains('sec')){ t.open=true; t.scrollIntoView({block:'start'}); } }
+  document.querySelectorAll('nav.toc a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); go(a.getAttribute('href').slice(1)); }));
+  window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  document.querySelectorAll('[data-go]').forEach(el=>{ const f=()=>go(el.dataset.go); el.addEventListener('click',f); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); f(); } }); });
+  if(location.hash) go(location.hash.slice(1));
+})();
+</script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // ---- info icons: formula / meaning next to the term ----
+  const TIPS={
+    cosine:'Cosine(a, b) = dot(a, b) ÷ (length(a) × length(b)). 1 = same direction, 0 = unrelated. Day 5 score 0.457 means the question and the paragraph share many words.',
+    lost:'Rows lost = rows in − rows out. 30 − 22 = 8 rows lost, with no list of which ones.',
+    tokens:'Tokens ≈ characters ÷ 4, rounded up. 815 characters ÷ 4 = 203.75 → about 204 tokens. More tokens = higher cost per question.',
+    rate:'Hallucination rate = hallucinated items ÷ all items. 15 ÷ 33 = 0.45, so 45% of answers had at least one H1–H4 problem.',
+    cut:'Cut = 1 − (B hallucinated ÷ A hallucinated). A = 15, B = 7: 7 ÷ 15 = 0.467; 1 − 0.467 = 0.533 → 53% cut. PASS needs at least 50%.'
+  };
+  const tip=document.createElement('div'); tip.className='tipbox'; tip.hidden=true; tip.setAttribute('role','tooltip'); document.body.appendChild(tip);
+  let cur=null;
+  function closeTip(){ tip.hidden=true; if(cur) cur.setAttribute('aria-expanded','false'); cur=null; }
+  function openTip(b){
+    if(cur&&cur!==b) closeTip(); cur=b; b.setAttribute('aria-expanded','true');
+    tip.textContent=TIPS[b.dataset.k]||''; tip.hidden=false;
+    const r=b.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight, vw=document.documentElement.clientWidth;
+    tip.style.left=Math.max(16,Math.min(r.left-8, vw-16-w))+'px';
+    tip.style.top=(r.bottom+8+h>window.innerHeight && r.top-8-h>0 ? r.top-8-h : r.bottom+8)+'px';
+  }
+  document.querySelectorAll('button.ti').forEach(b=>{
+    b.setAttribute('aria-expanded','false');
+    b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); cur===b ? closeTip() : openTip(b); });
+  });
+  document.addEventListener('click',e=>{ if(cur && !tip.contains(e.target)) closeTip(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeTip(); });
+  window.addEventListener('scroll',()=>{ if(cur){ const r=cur.getBoundingClientRect(); if(r.bottom<0||r.top>window.innerHeight) closeTip(); else openTip(cur); } },{passive:true}); window.addEventListener('resize',closeTip);
+
+  // ---- checkpoint checklist ----
+  const TD=[
+    ['Commits','git log --oneline shows at least 5 commits after "Day 6 starter" (Lab A, Lab B, Lab C, C1+C2, Capstone)'],
+    ['Tests','python -m pytest -q shows 40 passed'],
+    ['Tests and data untouched','git log --oneline -- tests data eval app/score.py shows only the "Day 6 starter" commit'],
+    ['A/B results','results/ab_results.md exists; A and B used the same provider; the last line says PASS'],
+    ['prompt_log.md','At least 4 rows, each with original prompt, improved prompt, key differences and result'],
+    ['Repeatable','From prompt_log.md alone you could repeat their Lab A prompt: tool, model, prompt file and result are named'],
+    ['Scope','git log -p -- src/report.py shows no change inside promo_uplift (lines 31–38)']
+  ];
+  let st={}; try{st=JSON.parse(localStorage.getItem('d6todo')||'{}')}catch(e){st={}}
+  function score(){ const d=TD.filter((t,i)=>st[i]).length; $('todoScore').innerHTML=`<span>checked <b>${d} / ${TD.length}</b></span>`; }
+  $('todo').innerHTML=TD.map((t,i)=>`<label for="td${i}"><input type="checkbox" id="td${i}" ${st[i]?'checked':''}><span><span class="who">${esc(t[0])}</span><br>${esc(t[1])}</span></label>`).join('');
+  TD.forEach((t,i)=>$('td'+i).onchange=e=>{ st[i]=e.target.checked; try{localStorage.setItem('d6todo',JSON.stringify(st))}catch(err){} score(); });
+  score();
+
+  // ---- quiz ----
+  const Q=[
+    {t:'Prompt anatomy',q:'Copilot keeps renaming Sales to sales_amount. Which of the six parts is missing?',o:['Role','Context: the real column names','Examples','Output contract'],a:1,e:'Without the schema in Context, Copilot guesses names. Paste line 1 of the csv.'},
+    {t:'Scope-bounded prompts',q:'Which prompt is scope-bounded?',o:['"Improve the code"','"Refactor this file"','"Refactor weekly_sales_by_store in src/report.py, lines 5-28 only. Keep the output columns."','"Clean the data"'],a:2,e:'It names one file, one function, the lines, and what must not change.'},
+    {t:'Copilot hallucinations',q:'df[df.Sales > 0] removes store 1 on Sunday 2 Aug (Open 0, Sales 0). This is…',o:['Correct cleaning','A silent row drop of a valid closed day','An invented column','A date error'],a:1,e:'The row is real and valid. It disappears with no record.'},
+    {t:'Copilot M4',q:'git diff --stat shows src/report.py and tests/test_report.py. You asked for a refactor of one function. You…',o:['Keep both: the tests pass','Reject the test change; tests are the client\'s','Commit and explain later','Delete the test'],a:1,e:'Tests are the client\'s. Undo with git checkout -- tests/test_report.py.'},
+    {t:'Copilot M4',q:'Reject or adapt: the code is right but one column is named avg_customers instead of AvgCustomers.',o:['Reject and start again','Adapt: fix the one name, then re-run the tests','Keep it as is','Rename the test'],a:1,e:'The approach is right and you can say exactly what to change. That is adapt.'},
+    {t:'Few-shot',q:'Why do the few-shot examples fix the reply format?',o:['They make the model smarter','The model copies the exact shape it sees in solved examples','They lower the cost','They turn off hallucinations'],a:1,e:'Examples show the shape. They don\'t make facts right.'},
+    {t:'Chain-of-thought',q:'The quote-first template refused O8 (Promo2 percent). Why?',o:['It had no API key','No sentence in the 3 paragraphs gives a percent, so "quotes" was empty, so it refused','It was too long','Pydantic rejected it'],a:1,e:'Making the model find the evidence first exposes when there is none.'},
+    {t:'Pydantic',q:'A reply has "answer" and "citations" but no "refused". parse_reply returns…',o:['The answer with refused = false','None: the contract is broken','An exception that crashes the app','An empty string'],a:1,e:'Never guess missing fields. ValidationError becomes None, shown as CONTRACT BROKEN.'},
+    {t:'A/B testing',q:'A has 15 hallucinated items, B has 6, and B has 1 over-refusal. Pass?',o:['No: 40% cut','Yes: 60% cut and ≤ 2 over-refusals','No: B must have 0','Can\'t tell'],a:1,e:'1 − 6 ÷ 15 = 1 − 0.4 = 0.6, a 60% cut. Over-refusals 1 ≤ 2. PASS.'},
+    {t:'Grounded answers',q:'Q03: the documents say rosters come out 14 days ahead, but Day 5 search did not return that paragraph. The model should…',o:['Answer from memory','Refuse, because the 3 paragraphs do not hold the answer','Make up a source label','Answer without a citation'],a:1,e:'The model may only use what it was given. The fix belongs to search, not to guessing.'}
+  ];
+  const box=$('quizBox'); let qs=0,qa=0;
+  Q.forEach((it,qx)=>{
+    const d=document.createElement('div'); d.className='q';
+    d.innerHTML=`<span class="tag" style="align-self:flex-start">Day 6 · ${esc(it.t)}</span><b>${qx+1}. ${esc(it.q)}</b>`;
+    const fb=document.createElement('div'); fb.className='fb';
+    it.o.forEach((o,oi)=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; qa++;
+        if(oi===it.a){ b.classList.add('right'); qs++; fb.textContent='Correct. '+it.e; }
+        else { b.classList.add('wrong'); d.querySelectorAll('.opt')[it.a].classList.add('right'); fb.textContent='Not quite. '+it.e; }
+        $('quizScore').innerHTML=`<span>score <b>${qs} / ${qa}</b></span>${qa===Q.length?'<span>Done. Ask about any question you missed.</span>':''}`; };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d);
+  });
+})();
+</script>
