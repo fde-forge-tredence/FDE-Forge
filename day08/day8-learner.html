@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FDE Forge Day 8</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lab-notebook column on graph paper, shared with Days 1–5 so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+/* Day 4 additions */
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:.86rem}
+.bar .lab{display:flex;flex-direction:column;min-width:0}
+.bar .lab small{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.bar .bt{height:18px;border:1px solid var(--line);border-radius:3px;background:var(--bg);overflow:hidden}
+.bar .bt div{height:100%;transition:width .25s}
+.bar .num{text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 80px}.bar .bt{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){.bar .bt div,.meter div{transition:none}}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:.88rem;min-width:0}
+.ctl input[type=range]{width:100%;accent-color:var(--cl)}
+.ctl input[type=number]{font:500 .9rem var(--mono);padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.verdict{font-family:var(--display);font-size:1.02rem}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fams button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0}
+.fams button small{font-family:var(--mono);font-size:.68rem;opacity:.8}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.path span{padding:6px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+.path span.you{background:var(--ams);border-color:var(--am)} .path span.gw{background:var(--ops);border-color:var(--op)}
+.path span.pv{background:var(--cls);border-color:var(--cl)} .path span.lo{background:var(--oks);border-color:var(--ok)}
+.path i{font-style:normal;color:var(--muted);font-family:var(--mono)}
+pre.code .hl{background:var(--ams);color:var(--ink);border-radius:2px}
+pre.code .chg{background:var(--oks);outline:1px solid var(--ok)}
+.mxwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media (max-width:720px){.mxwrap{grid-template-columns:1fr}}
+.mx{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;max-width:420px;width:100%}
+.mx .qd{position:absolute;width:50%;height:50%;padding:8px;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.mx .qd.tl{left:0;top:0;background:var(--oks)} .mx .qd.tr{right:0;top:0;background:var(--cls);text-align:right}
+.mx .qd.bl{left:0;bottom:0;display:flex;align-items:flex-end} .mx .qd.br{right:0;bottom:0;background:var(--bads);display:flex;align-items:flex-end;justify-content:flex-end}
+.mx .dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;color:#fff;font:600 .8rem var(--mono);display:flex;align-items:center;justify-content:center;transition:left .2s,top .2s;box-shadow:0 0 0 2px var(--surface)}
+@media (prefers-reduced-motion:reduce){.mx .dot{transition:none}}
+.mxax{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--muted);max-width:420px}
+.idea{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.idea .n{width:24px;height:24px;border-radius:50%;color:#fff;font:600 .78rem var(--mono);display:flex;align-items:center;justify-content:center}
+.idea .sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.idea label{font-size:.8rem;display:flex;flex-direction:column}
+.idea input{accent-color:var(--cl)}
+.step{padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.step.done{border-color:var(--cl)}
+.outcome{padding:12px 14px;border-radius:6px;background:var(--cls);border:1px solid var(--cl)}
+.outcome.stop{background:var(--ams);border-color:var(--am)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ladder>div{padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--bg)}
+.ladder>div+div{border-left:1px dashed var(--line)}
+.ladder>div.pick{background:var(--cls);outline:2px solid var(--cl);outline-offset:-2px}
+.ladder h3{font-size:.98rem}
+.ladder .ex{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+@media (max-width:680px){.ladder{grid-template-columns:1fr}.ladder>div+div{border-left:0;border-top:1px dashed var(--line)}}
+.ans{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;white-space:pre-wrap}
+
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:0}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 22px;display:flex;gap:10px 12px;align-items:baseline;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"+";font-family:var(--mono);color:var(--cl);width:1ch}
+details.sec[open]>summary::before{content:"–"}
+details.sec>summary h2{min-width:0;flex-basis:100%;font-size:1.3rem}
+summary:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.body{padding:0 22px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kind{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.k-talk{color:var(--op);background:var(--ops)} .k-guided{color:var(--cl);background:var(--cls)} .k-chal{color:var(--am);background:var(--ams)}
+.k-quiz{color:var(--ok);background:var(--oks)} .k-sim{color:var(--bad);background:var(--bads)} .k-check{color:var(--muted);background:var(--bg)}
+.topic{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.04em;padding:2px 9px;border-radius:99px;border:1px dashed var(--muted);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.88rem;color:var(--muted)}
+h3.ph{font-size:1.2rem} h4{font-family:var(--display);font-size:1rem;margin:0;line-height:1.25}
+.card .k{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.out{font-family:var(--mono);font-size:.8rem;border:1px dashed var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+pre.code{margin:0;padding:12px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-size:.8rem;line-height:1.55;overflow-x:auto;white-space:pre}
+.stages{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:.78rem}
+.stages span{padding:3px 9px;border-radius:4px;background:var(--cls);color:var(--cl);border:1px solid var(--cl)}
+.stages i{color:var(--muted);font-style:normal}
+.st{font-family:var(--mono);font-size:.7rem;padding:1px 6px;border-radius:3px;background:var(--cls);color:var(--cl);white-space:nowrap}
+td code,li code{overflow-wrap:anywhere}
+code,pre,.out,.mono,.num{font-variant-ligatures:none}
+details.recap{border:1px dashed var(--cl);border-radius:6px;padding:10px 14px;background:var(--bg)}
+details.recap>summary{color:var(--cl)}
+button.ti{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border-radius:50%;border:1px solid var(--cl);background:var(--cls);color:var(--cl);font:italic 700 .72rem/1 Georgia,serif;vertical-align:middle;cursor:pointer;text-transform:none;letter-spacing:0}
+button.ti[aria-expanded=true]{background:var(--cl);color:var(--surface)}
+.tipbox{position:fixed;z-index:50;width:min(340px,calc(100vw - 32px));padding:10px 12px;border:1px solid var(--cl);border-left:4px solid var(--cl);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);background:var(--surface);color:var(--ink);font:400 .85rem/1.5 var(--mono);text-transform:none;letter-spacing:0;white-space:normal}
+.tipbox[hidden]{display:none}
+.stagelink{cursor:pointer}
+.flow{display:flex;flex-direction:column;gap:4px}
+.fstep{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.fstep.fnext{border-style:dashed;border-color:var(--cl)}
+.fh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.fy{font-size:.92rem} .fy b{color:var(--ok)} .fn{font-size:.92rem} .fn b{color:var(--bad)}
+.fg{font-size:.85rem;font-family:var(--mono);color:var(--am)}
+.farrow{text-align:center;color:var(--muted);font-family:var(--mono);line-height:1}
+
+.how{border:1px solid var(--op);background:var(--ops);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.how b{font-family:var(--display);color:var(--op)}
+.cp{border:1px solid var(--cl);border-radius:6px;overflow:hidden;background:var(--bg)}
+.cp .k{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--cl);background:var(--cls);padding:6px 12px}
+.cp pre.code{border:0;border-radius:0;white-space:pre-wrap}
+details.stuck{border:1px dashed var(--am);border-radius:6px;padding:10px 14px;background:var(--bg)}
+details.stuck>summary{color:var(--am)}
+.client{border-left:3px solid var(--bad);padding:6px 0 6px 14px;font-family:var(--display)}
+
+#calc input{width:100%;font:500 .9rem var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.golden{border:2px solid var(--bad);background:var(--bads);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.golden>b{font-family:var(--display);color:var(--bad);font-size:1.05rem}
+.golden ol{margin:0}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big2>div{border-radius:6px;padding:14px;font-family:var(--display);font-size:1.15rem;line-height:1.35}
+.big2 .no{background:var(--bads);border:2px solid var(--bad)}
+.big2 .yes{background:var(--oks);border:2px solid var(--ok)}
+.big2 small{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+@media (max-width:560px){.big2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">FDE Forge · Day 8 · Mon 7 Dec · Sprint 1</div>
+    <h1>EDA and promotion analysis</h1>
+    <p>The client asks: <b>Which stores and which promos are really working?</b> Today you answer from the real sales data, in code. You end the day with 8 insights a store manager can act on.</p>
+    <p>Open one section at a time. Every lab says what you end with, what to run and what you should see.</p>
+    <div class="legend"><span class="kind k-talk">Talk</span><span>trainer explains</span><span class="kind k-chal">Challenge</span><span>pairs work alone</span><span class="kind k-quiz">Quiz</span><span>read and answer; do not run anything</span><span class="kind k-sim">Show &amp; tell</span><span>teams present to the client</span></div>
+    <div class="golden"><b>Golden rule: we report associations, not causes.</b>
+        <span>Before any sentence goes to the client, ask two questions:</span>
+        <ol>
+          <li>Does it use a cause word? <i>caused, drives, boosts, increases, due to, because of, leads to</i></li>
+          <li>Did we run a planned test? If not, it is an association. Rewrite it.</li>
+        </ol>
+      </div>
+    <p class="fb">EDA (exploratory data analysis) means looking at data to find patterns before you build anything on it. Every block today uses the same 6 stages. Tap the strip to open the flow map.</p>
+    <div class="stages stagelink" aria-label="Today's stages" role="link" tabindex="0" data-go="tflow"><span>E1 Load</span><i>→</i><span>E2 Exclude</span><i>→</i><span>E3 Group</span><i>→</i><span>E4 Chart</span><i>→</i><span>E5 Read</span><i>→</i><span>E6 Write</span></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#t0">Plan</a><a href="#t1">Recap + brief</a><a href="#t2">Talk 1</a><a href="#t3">Challenge A</a><a href="#t4">Challenge 1</a><a href="#t5">Talk 2</a><a href="#t6">Challenge B</a><a href="#t7">Quiz</a><a href="#t8">Challenge 2</a><a href="#t9">Capstone</a><a href="#t10">Show &amp; tell</a><a href="#t11">Wrap</a><a href="#tflow">Flow map</a><a href="#twords">Words</a>
+    </nav>
+  </header>
+
+  <!-- t0 -->
+  <details class="sec" id="t0" open>
+    <summary><span class="eyebrow">Before 9:30</span><span class="topic">Topic: Day plan · setup</span><h2>Today's plan and setup</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Time</th><th>Type</th><th>Block</th><th>Stage</th></tr>
+        <tr><td class="num">9:30–9:45</td><td><span class="kind k-talk">Talk</span></td><td>Day 7 recap and the client brief</td><td></td></tr>
+        <tr><td class="num">9:45–10:05</td><td><span class="kind k-talk">Talk</span></td><td>Talk 1: how to explore sales data</td><td>E1–E6</td></tr>
+        <tr><td class="num">10:05–11:00</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge A: sales trend and weekday pattern</td><td>E1–E5</td></tr>
+        <tr><td class="num">11:00–11:15</td><td colspan="3">Break</td></tr>
+        <tr><td class="num">11:15–12:30</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge 1: seasons, holidays, store types, competition, best and worst stores</td><td>E3–E5</td></tr>
+        <tr><td class="num">12:30–1:30</td><td colspan="3">Lunch</td></tr>
+        <tr><td class="num">1:30–1:50</td><td><span class="kind k-talk">Talk</span></td><td>Talk 2: promotions, and association vs cause</td><td>E5, E6</td></tr>
+        <tr><td class="num">1:50–2:40</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge B: a fair promo comparison</td><td>E2–E5</td></tr>
+        <tr><td class="num">2:40–3:00</td><td><span class="kind k-quiz">Quiz</span></td><td>Association or cause? 8 sentences</td><td>E6</td></tr>
+        <tr><td class="num">3:00–3:15</td><td colspan="3">Break</td></tr>
+        <tr><td class="num">3:15–4:15</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge 2: the promotion write-up</td><td>E3–E6</td></tr>
+        <tr><td class="num">4:15–4:45</td><td><span class="kind k-chal">Challenge</span></td><td>Capstone: Business Insight Pack, 8 insights</td><td>E6</td></tr>
+        <tr><td class="num">4:45–5:45</td><td><span class="kind k-sim">Show &amp; tell</span></td><td>Peer review of insight packs, then the client pushes back</td><td></td></tr>
+        <tr><td class="num">5:45–6:00</td><td><span class="kind k-talk">Talk</span></td><td>Wrap and Day 9 preview</td><td></td></tr>
+      </table></div>
+      <div class="part">Setup (before 9:30)</div>
+      <ol>
+        <li>Unzip <code>day8-starter.zip</code>. In VS Code: File → Open Folder → <code>day8-starter</code>.</li>
+        <li>Check you opened the right folder: it must hold <code>requirements.txt</code>, <code>src</code> and <code>data</code>. Windows "Extract All" often makes <code>day8-starter\day8-starter\</code>. If you see only another <code>day8-starter</code> folder inside, open that inner one.</li>
+        <li>Open the terminal (Ctrl+`) and run:</li>
+      </ol>
+<pre class="code">python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m pytest -q</pre>
+      <p>Expected last line:</p>
+      <div class="out">18 failed, 97 passed</div>
+      <ul>
+        <li>The 97 that pass are the 93 Day 7 tests and 4 Day 8 checks on given code.</li>
+        <li>The 18 that fail are today's work. At the end of the day you should see <code>115 passed</code>.</li>
+        <li>One new library today: <b>plotly</b>, for charts. No API key.</li>
+      </ul>
+      <p class="fb">Mac or Linux: use <code>source .venv/bin/activate</code> on line 2.</p>
+      <div class="part">Today's data</div>
+      <div class="scroll"><table>
+        <tr><th>File</th><th>What it holds</th></tr>
+        <tr><td><code>data/raw/train_eda.csv</code></td><td>Real Kaggle Rossmann daily sales for 62 stores, 1 Jan 2013 to 31 Jul 2015. 56,748 rows.</td></tr>
+        <tr><td><code>data/raw/store_eda.csv</code></td><td>Store facts for the same 62 stores: type, competition, Promo2. 62 rows.</td></tr>
+      </table></div>
+      <p class="fb">The 62 stores cover all 4 store types. The full Kaggle file has 1,115 stores; the patterns you find are the same kind.</p>
+    </div>
+  </details>
+
+  <!-- t1 -->
+  <details class="sec" id="t1">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:30 · 15 min</span><span class="topic">Topic: Day 7 recap · client brief</span><h2>Recap and the client brief</h2></summary>
+    <div class="body">
+      <details class="recap">
+        <summary>Recap from Day 7: what the assistant can do now</summary>
+        <ul>
+          <li>It answers store questions from the store documents, with a citation (Day 6).</li>
+          <li>It has a cost per 1,000 questions and a routing rule (Day 7).</li>
+          <li>Keys live in <code>.env</code>, inputs are checked, and injected text is treated as data (Day 7).</li>
+        </ul>
+        <p>What it cannot do yet: say anything about <b>sales numbers</b>. Today you start that part.</p>
+      </details>
+      <details class="recap">
+        <summary>Recap from Day 2: the columns you need today</summary>
+        <div class="scroll"><table>
+          <tr><th>Column</th><th>Meaning</th></tr>
+          <tr><td>Open</td><td>1 = open, 0 = closed. A closed day always has 0 sales.</td></tr>
+          <tr><td>Promo</td><td>1 = a one-day store promo ran that day. Set by the regional office.</td></tr>
+          <tr><td>Promo2</td><td>1 = the store takes part in the long-running Promo2. Fixed per store.</td></tr>
+          <tr><td>StateHoliday</td><td>Text: "0" = none, "a" public, "b" Easter, "c" Christmas.</td></tr>
+          <tr><td>SchoolHoliday</td><td>1 = schools were closed near the store that day.</td></tr>
+          <tr><td>StoreType</td><td>a, b, c or d. The meaning of each letter is not published.</td></tr>
+          <tr><td>CompetitionDistance</td><td>Metres to the nearest competitor. Blank = unknown.</td></tr>
+        </table></div>
+      </details>
+      <div class="problem"><b>Email from the Head of Retail</b>
+        <span>"We spend a lot on promotions. I need four answers. How much higher are sales on promo days? Which stores benefit most? Does it differ by store type? And does Promo2 help or not? Also tell me what else a store manager should know. Facts only. Last year an agency told us promos caused +50%. Nobody could show me how they got that."</span></div>
+      <div class="grid2">
+        <div class="card"><div class="k">Morning</div><p>Explore the data: trend, weekdays, seasons, holidays, store types, competition, best and worst stores.</p></div>
+        <div class="card"><div class="k">Afternoon</div><p>Measure promos fairly. Answer the four questions without claiming a cause. Build the 8-insight pack.</p></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- t2 -->
+  <details class="sec" id="t2">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:45 · 20 min</span><span class="topic">Topic: EDA · trends · exclusions</span><h2>Talk 1: how to explore sales data</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b><span>Someone sums all sales by month and says "sales fell 13% in August 2014". The client panics. Is it true?</span></div>
+
+      <div class="part">1 · The 6 stages</div>
+      <div class="scroll"><table>
+        <tr><th>Stage</th><th>What you do</th><th>If you skip it</th></tr>
+        <tr><td><span class="st">E1 Load</span></td><td>Read <code>data/raw/train_eda.csv</code> (daily sales) and <code>data/raw/store_eda.csv</code> (store facts). Join the store facts onto each sales row, matching on Store.</td><td>You cannot compare store types or competition.</td></tr>
+        <tr><td><span class="st">E2 Exclude</span></td><td>Drop rows that would mislead, and write down how many.</td><td>Closed days (0 sales) drag every average down.</td></tr>
+        <tr><td><span class="st">E3 Group</span></td><td>Group rows (by month, weekday, type) and compute one number per group.</td><td>You stare at 56,748 rows and see nothing.</td></tr>
+        <tr><td><span class="st">E4 Chart</span></td><td>Draw the grouped table.</td><td>Patterns over 31 months are hard to see in a table.</td></tr>
+        <tr><td><span class="st">E5 Read</span></td><td>Say what the chart shows. Check how many rows each bar is based on.</td><td>A bar built on a few rows looks as strong as one built on thousands.</td></tr>
+        <tr><td><span class="st">E6 Write</span></td><td>Write the finding with a number, as a fact about the data.</td><td>The client cannot act on "sales look good".</td></tr>
+      </table></div>
+
+      <div class="part">2 · Worked example: total vs average</div>
+      <p>From the real data, August in two years. A <b>store-day</b> is one store on one open day.</p>
+      <div class="scroll"><table>
+        <tr><th>Month</th><th>Total sales €</th><th>Store-days</th><th>Average per store-day € <button type="button" class="ti" data-k="avg" aria-label="Show formula">i</button></th></tr>
+        <tr><td>Aug 2013</td><td class="num">11,593,128</td><td class="num">1,708</td><td class="num">6,788</td></tr>
+        <tr><td>Aug 2014</td><td class="num">10,034,960</td><td class="num">1,397</td><td class="num">7,183</td></tr>
+        <tr><td>Change <button type="button" class="ti" data-k="pct" aria-label="Show formula">i</button></td><td class="num">−13.4%</td><td class="num">−311</td><td class="num">+5.8%</td></tr>
+      </table></div>
+      <ul>
+        <li>The total fell. The average rose.</li>
+        <li>Why: 9 of the 62 stores have no data from July to December 2014. You met this gap on Day 2. Fewer stores means a smaller total.</li>
+        <li><b>Rule:</b> when the number of stores changes, compare the average per store-day, not the total.</li>
+      </ul>
+      <div class="analogy"><b>Apples to apples, not apples to oranges</b>
+        <span>An <b>apples-to-apples</b> comparison puts two groups side by side that are alike in everything except the one thing you are measuring.</span>
+        <ul>
+          <li><b>Apples to oranges:</b> Aug 2013 total vs Aug 2014 total. The 2014 total has 9 fewer stores in it. The gap mixes "fewer stores" with "shoppers spent less".</li>
+          <li><b>Apples to apples:</b> the average per store-day. Each number is about one store on one day, in both years.</li>
+          <li>Before every comparison, ask: "What else is different between these two groups?"</li>
+        </ul>
+        <span class="breaks"><b>Where it breaks:</b> no two groups are alike in everything. Apples to apples means alike in the things that move sales, such as the stores, the weekday and holidays. It does not mean identical.</span>
+      </div>
+
+      <div class="part">3 · What to exclude, and why</div>
+      <div class="scroll"><table>
+        <tr><th>Rows</th><th>Do</th><th>Why</th></tr>
+        <tr><td>Closed days (Open = 0)</td><td>Exclude</td><td>0 sales by rule. They say nothing about shoppers.</td></tr>
+        <tr><td>Open days with 0 sales</td><td>Exclude</td><td>Only 3 rows. They look like data errors.</td></tr>
+        <tr><td>Holidays, Sundays</td><td>Keep, but read with care</td><td>They are real days. Few stores open, so groups are small.</td></tr>
+      </table></div>
+      <p>Write every exclusion in your write-up. The client must be able to repeat your numbers.</p>
+
+      <div class="part">4 · Check the size of every group</div>
+      <p>A group's average can be built on 8,000 rows or on 200. Always print the count next to the average. Today every table has a <code>StoreDays</code> column for this.</p>
+
+      <div class="part">5 · Write facts, not causes</div>
+      <ul>
+        <li>The client's promo rules say: <i>"Report results as associations, not causes."</i> (<code>data/docs/promo_rules.md</code>, which you used on Day 6.)</li>
+        <li><b>Association</b>: two things go together in the data. <b>Cause</b>: one thing makes the other happen.</li>
+        <li>Write: "is higher on", "goes with", "is associated with". Do not write: "caused", "drives", "boosts", "due to".</li>
+        <li>Talk 2 shows why, with promos.</li>
+      </ul>
+
+      <div class="part">6 · Plotly in one minute</div>
+      <ul>
+        <li><b>Plotly</b> is a Python library that draws charts. Each chart is saved as an HTML file.</li>
+        <li>Open the file in your browser. Hover over a point to see its exact value.</li>
+        <li>The chart code is given in <code>src/charts.py</code>. You write the tables; the report script draws them.</li>
+      </ul>
+      <p class="not"><b>What EDA does not do:</b> it does not prove why something happens, and it does not forecast. Forecasting is Sprint 2.</p>
+    </div>
+  </details>
+
+  <!-- t3 -->
+  <details class="sec" id="t3">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">10:05 · 55 min</span><span class="topic">Topic: EDA · trend · weekday</span><h2>Challenge A: sales trend and weekday pattern</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 1 (the stages, what to exclude, total vs average).</p>
+      <details class="recap">
+        <summary>Recap from Talk 1</summary>
+        <p>E1 Load → E2 Exclude → E3 Group → E4 Chart → E5 Read → E6 Write. A store-day is one store on one open day. When the number of stores changes, compare the average per store-day, not the total.</p>
+      </details>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Analyse the sales data with your own code, and see it as charts.</p></div>
+      <div class="card"><div class="k">Instructions</div>
+        <ol>
+          <li><span class="st">E1</span> <b>Read</b> <code>data/raw/train_eda.csv</code> and <code>data/raw/store_eda.csv</code>. Join the store facts onto each sales row.</li>
+          <li><span class="st">E2</span> <b>Drop</b> closed days and open days with zero sales. Count how many of each you dropped.</li>
+          <li><span class="st">E3</span> <b>Monthly trend:</b> for each month, the average sales per store-day.</li>
+          <li><span class="st">E3</span> <b>Weekday pattern:</b> for each day of the week, the average sales.</li>
+        </ol>
+        <p>Write the code in <code>src/eda.py</code>, in <code>load_sales</code>, <code>apply_exclusions</code>, <code>monthly_trend</code> and <code>weekday_pattern</code>. Each docstring says exactly what to return.</p></div>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m pytest -q tests/test_eda.py -k "a1 or a2 or a3 or a4"
+python -m src.eda_report --part A</pre>
+      <p>Expected:</p>
+      <div class="out">7 passed, 6 deselected
+
+Loaded 56,748 store-days for 62 stores, 01 Jan 2013 to 31 Jul 2015
+
+== Exclusions ==
+rows_in           56,748
+closed_days        8,630
+open_zero_sales        3
+rows_kept         48,115
+
+== Monthly trend (first 3 and last 3 months) ==
+  Month  TotalSales  StoreDays  AvgSales
+2013-01    10254155       1609      6373
+2013-02     9829652       1487      6610
+2013-03    11546888       1538      7508
+2015-05    11779820       1506      7822
+2015-06    12422834       1605      7740
+2015-07    12746165       1714      7437
+
+== Weekday pattern ==
+ DayOfWeek Day  StoreDays  AvgSales
+         1 Mon       7689      8308
+         2 Tue       8004      7229
+         3 Wed       7907      6981
+         4 Thu       7549      7058
+         5 Fri       7748      7435
+         6 Sat       8000      6385
+         7 Sun       1218     11062
+
+Charts saved in results/charts/ . Open them in your browser.</div>
+      <p>Open <code>results/charts/a1_monthly_trend.html</code>, <code>a2_monthly_total.html</code> and <code>a3_weekday.html</code> in your browser.</p>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>AQ1</b> From the exclusion log: how many closed days were dropped? Why must they go?</li>
+        <li><b>AQ2</b> Hover over August 2013 and August 2014 in both charts <code>a1</code> and <code>a2</code>. What does the total do? What does the average do? Why?</li>
+        <li><b>AQ3</b> Which weekday has the highest average sales, and on how many store-days? Then run the line below. Is "Sunday is our best day" a fair finding?</li>
+      </ol>
+<pre class="code">python -c "from src import eda; k,_=eda.apply_exclusions(eda.load_sales()); print(k[k.DayOfWeek==7].groupby('StoreType').Store.nunique())"</pre>
+      <p>Expected:</p>
+      <div class="out">StoreType
+a    1
+b    9
+Name: Store, dtype: int64</div>
+    </div>
+  </details>
+
+  <!-- t4 -->
+  <details class="sec" id="t4">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">11:15 · 75 min</span><span class="topic">Topic: EDA · seasons · holidays · store types · competition</span><h2>Challenge 1: the rest of the store picture</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 1 (stages, exclusions, group size), Challenge A (<code>load_sales</code>, <code>apply_exclusions</code>, the groupby pattern in <code>monthly_trend</code>).</p>
+      <details class="recap">
+        <summary>Recap from Challenge A: the pattern every function follows</summary>
+        <ol>
+          <li>Start from the kept rows (closed days and zero-sales days removed: 48,115 rows).</li>
+          <li>Group by one column.</li>
+          <li>Compute StoreDays (the count) and AvgSales (the mean) per group.</li>
+          <li>Round AvgSales to whole euros. Return a table with exactly the columns the docstring names.</li>
+        </ol>
+      </details>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Five more functions in <code>src/eda.py</code>. All 13 tests in <code>tests/test_eda.py</code> pass. The report prints 5 new tables and saves 5 new charts.</p></div>
+      <div class="card"><div class="k">Your task</div>
+        <p>Complete these 5 functions in <code>src/eda.py</code>. The docstring of each one is the spec. Replace the <code>raise NotImplementedError(...)</code> line. Write your own Copilot prompt. Work in pairs.</p>
+        <div class="scroll"><table>
+          <tr><th>Step</th><th>Function</th><th>Plan topic</th></tr>
+          <tr><td><b>C1a</b></td><td><code>seasonal_pattern</code></td><td>Seasonal patterns</td></tr>
+          <tr><td><b>C1b</b></td><td><code>holiday_effect</code></td><td>Holiday patterns</td></tr>
+          <tr><td><b>C1c</b></td><td><code>by_store_type</code></td><td>Differences between store types</td></tr>
+          <tr><td><b>C1d</b></td><td><code>competition_bands</code></td><td>Competition-related patterns</td></tr>
+          <tr><td><b>C1e</b></td><td><code>top_bottom_stores</code></td><td>Store-level performance</td></tr>
+        </table></div></div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>Run</th><th>Expected</th></tr>
+        <tr><td>C1a</td><td><code>python -m pytest -q tests/test_eda.py -k c1a</code></td><td><code>1 passed, 12 deselected</code></td></tr>
+        <tr><td>C1b</td><td><code>python -m pytest -q tests/test_eda.py -k c1b</code></td><td><code>1 passed, 12 deselected</code></td></tr>
+        <tr><td>C1c</td><td><code>python -m pytest -q tests/test_eda.py -k c1c</code></td><td><code>1 passed, 12 deselected</code></td></tr>
+        <tr><td>C1d</td><td><code>python -m pytest -q tests/test_eda.py -k c1d</code></td><td><code>1 passed, 12 deselected</code></td></tr>
+        <tr><td>C1e</td><td><code>python -m pytest -q tests/test_eda.py -k c1e</code></td><td><code>2 passed, 11 deselected</code></td></tr>
+      </table></div>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m pytest -q tests/test_eda.py
+python -m src.eda_report --part C1</pre>
+      <p>Expected:</p>
+      <div class="out">13 passed
+
+Loaded 56,748 store-days for 62 stores, 01 Jan 2013 to 31 Jul 2015
+
+== Seasonal pattern ==
+ MonthNum  StoreDays  AvgSales
+        1       4895      6834
+        2       4527      6898
+        3       4853      7311
+        4       4648      7424
+        5       4604      7547
+        6       4688      7373
+        7       4867      7308
+        8       3105      6966
+        9       2988      6933
+       10       3059      7055
+       11       2957      7631
+       12       2924      9010
+
+== Holiday effect ==
+       Holiday  StoreDays  AvgSales
+    Normal day      38807      7278
+School holiday       9045      7389
+ State holiday        263     11842
+
+== Store types ==
+StoreType  Stores  AvgSales  AvgCustomers  SalesPerCustomer
+        a      22      6285           710              8.85
+        b       9     10336          2163              4.78
+        c      13      6824           803              8.50
+        d      18      7184           627             11.45
+
+== Competition distance ==
+         Band  Stores  StoreDays  AvgSales
+  under 500 m      11       8858      8927
+500 m to 2 km      21      16650      7138
+    2 to 5 km      12       9046      7098
+    over 5 km      17      12939      6795
+      unknown       1        622      3763
+
+== Top and bottom 5 stores ==
+  Rank  Store StoreType  AvgSales
+   top    262         b     20719
+   top    523         c     15531
+   top    335         b     13314
+   top    259         b     11656
+   top    769         b     10826
+bottom    263         a      3708
+bottom    879         d      3763
+bottom     48         a      3935
+bottom    864         a      4268
+bottom    405         a      4521
+
+Charts saved in results/charts/ . Open them in your browser.</div>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>CQ1</b> Which calendar month has the highest average sales? By what percent is it above January <button type="button" class="ti" data-k="pct" aria-label="Show formula">i</button>?</li>
+        <li><b>CQ2</b> State holidays show the highest average. How many store-days is that based on? Why be careful with it?</li>
+        <li><b>CQ3</b> Which store type sells the most per day? Which sells the most per customer <button type="button" class="ti" data-k="spc" aria-label="Show formula">i</button>?</li>
+        <li><b>CQ4</b> Stores under 500 m from a competitor sell more than stores over 5 km away. Write one sentence for the client that does not claim a cause.</li>
+        <li><b>CQ5</b> Store 879 is second from the bottom. What else is unusual about it in the competition table?</li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- t5 -->
+  <details class="sec" id="t5">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">1:30 · 20 min</span><span class="topic">Topic: Promotion analysis · association vs cause</span><h2>Talk 2: promotions, and association vs cause</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b><span>An agency told the client "promos cause +50%". The plain average says +29%. Store 1 says +23%. Store 1081 says +61%. Which number is right, and can anyone say "cause"?</span></div>
+
+      <details class="recap" open>
+        <summary>Promo vs Promo2: two different things</summary>
+        <div class="scroll"><table>
+          <tr><th></th><th>Promo</th><th>Promo2</th></tr>
+          <tr><td>What</td><td>A one-day store promotion</td><td>A long-running promotion a store joins</td></tr>
+          <tr><td>Changes</td><td>Day to day: 1 or 0 each day</td><td>Fixed per store: in or out</td></tr>
+          <tr><td>File</td><td><code>train_eda.csv</code></td><td><code>store_eda.csv</code></td></tr>
+          <tr><td>Who decides</td><td>The regional office picks the days</td><td>The store joins; it restarts in the months in PromoInterval</td></tr>
+          <tr><td>Our data</td><td>Runs Monday to Friday only</td><td>35 of 62 stores are in it</td></tr>
+        </table></div>
+      </details>
+
+      <div class="part">1 · The plain comparison, and why it misleads</div>
+      <p>Store 1, all open days, from the real data:</p>
+      <div class="scroll"><table>
+        <tr><th>Days</th><th>Average sales €</th></tr>
+        <tr><td>Promo days</td><td class="num">5,300</td></tr>
+        <tr><td>No-promo days</td><td class="num">4,320</td></tr>
+        <tr><td>Plain gap: 5,300 ÷ 4,320 − 1</td><td class="num">+22.7%</td></tr>
+      </table></div>
+      <ul>
+        <li>Daily promos run only Monday to Friday. They never run on Saturday or Sunday.</li>
+        <li>So "no-promo days" holds all the Saturdays. Store 1's Saturdays are strong: 4,943 a day.</li>
+        <li>The plain gap compares Monday-to-Friday promo days with a mix that includes strong Saturdays. That is not like with like.</li>
+        <li>Store 1081 is the opposite. Its Saturdays are weak (2,629), so its plain gap looks too big: +61.4%.</li>
+      </ul>
+
+      <div class="part">2 · The fair comparison: same store, same weekday</div>
+      <p>The client's rule: <i>"Compare promo days with similar non-promo days in the same store, excluding holidays."</i> Store 1, Mondays only:</p>
+      <div class="scroll"><table>
+        <tr><th>Store 1, Mondays, no state holiday</th><th>Average sales €</th></tr>
+        <tr><td>Promo Mondays</td><td class="num">5,853</td></tr>
+        <tr><td>No-promo Mondays</td><td class="num">4,310</td></tr>
+        <tr><td>Monday lift <button type="button" class="ti" data-k="lift" aria-label="Show formula">i</button>: 5,853 ÷ 4,310 − 1</td><td class="num">+35.8%</td></tr>
+      </table></div>
+      <p>Do the same for each weekday, then take the mean of the 5 lifts:</p>
+      <div class="scroll"><table>
+        <tr><th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Mean</th></tr>
+        <tr><td>Store 1 lift %</td><td class="num">35.8</td><td class="num">37.7</td><td class="num">33.0</td><td class="num">29.0</td><td class="num">20.4</td><td class="num"><b>31.2</b></td></tr>
+      </table></div>
+      <p>(35.8 + 37.7 + 33.0 + 29.0 + 20.4) ÷ 5 = 155.9 ÷ 5 = 31.2%. The plain gap said 22.7%. Same store, same data, different method.</p>
+
+      <div class="part">3 · What is a confounder?</div>
+      <ul>
+        <li>A <b>confounder</b> is a third thing that changes at the same time as the promo, and also moves sales.</li>
+        <li>Because both change together, you cannot tell which one made sales go up.</li>
+      </ul>
+      <div class="scroll"><table>
+        <tr><th>Confounder</th><th>Can we see it?</th><th>What we do</th></tr>
+        <tr><td>Weekday: promos run only Mon–Fri, Saturdays have their own sales level</td><td>Yes, it is in the data</td><td>Compare the same weekday. That is the fair comparison above.</td></tr>
+        <tr><td>Paydays, weather, local events</td><td>No, not in the data</td><td>We cannot remove them. So we can only report an association.</td></tr>
+      </table></div>
+      <p>The client's promo rules say the same: <i>"weather, competitor activity and paydays also move sales."</i></p>
+
+      <div class="part">4 · So: association, not cause</div>
+      <ul>
+        <li><b>Association:</b> two things go together in the data.</li>
+        <li><b>Cause:</b> one thing makes the other happen.</li>
+        <li>The regional office picks promo days. We do not know how. So even the fair number cannot prove a cause.</li>
+      </ul>
+      <div class="big2">
+        <div class="no"><small>Wrong: claims a cause</small>"Promos increase sales by 34%."</div>
+        <div class="yes"><small>Right: an association</small>"Promo days go with 34% higher sales, comparing like with like."</div>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Write this</th><th>Not this</th></tr>
+        <tr><td>Promo days are associated with higher sales.</td><td>Promos increase sales.</td></tr>
+        <tr><td>Promo days are associated with 31% higher sales in store 1.</td><td>Promos increase store 1's sales by 31%.</td></tr>
+        <tr><td>Stores in Promo2 have lower average sales.</td><td>Promo2 hurts sales.</td></tr>
+      </table></div>
+      <div class="golden"><b>Golden rule: we report associations, not causes.</b>
+        <span>Before any sentence goes to the client, ask two questions:</span>
+        <ol>
+          <li>Does it use a cause word? <i>caused, drives, boosts, increases, due to, because of, leads to</i></li>
+          <li>Did we run a planned test? If not, it is an association. Rewrite it.</li>
+        </ol>
+      </div>
+      <p class="not"><b>What would prove a cause?</b> A planned test: pick stores at random, run the promo in some and not others, and compare. That is not in today's data. Say so if the client asks.</p>
+      <div class="part">5 · The stages for promos</div>
+      <p><span class="st">E2 Exclude</span> weekends and state holidays → <span class="st">E3 Group</span> by store, weekday and promo → lift per weekday → mean per store → <span class="st">E5 Read</span> → <span class="st">E6 Write</span> as an association.</p>
+    </div>
+  </details>
+
+  <!-- t6 -->
+  <details class="sec" id="t6">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">1:50 · 50 min</span><span class="topic">Topic: Promotion analysis · fair comparison</span><h2>Challenge B: a fair promo comparison</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 2 (the fair lift, store 1 worked example), Challenge A (<code>load_sales</code>, <code>apply_exclusions</code>).</p>
+      <details class="recap">
+        <summary>Recap from Talk 2: the fair lift</summary>
+        <p>Keep Monday to Friday with no state holiday. For each store and weekday: lift = promo average ÷ no-promo average − 1. A store's lift = the mean of its 5 weekday lifts × 100. Store 1: 31.2%.</p>
+      </details>
+      <div class="golden"><b>Golden rule: we report associations, not causes.</b>
+        <span>Before any sentence goes to the client, ask two questions:</span>
+        <ol>
+          <li>Does it use a cause word? <i>caused, drives, boosts, increases, due to, because of, leads to</i></li>
+          <li>Did we run a planned test? If not, it is an association. Rewrite it.</li>
+        </ol>
+      </div>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Measure how much higher sales are on promo days, comparing like with like, for every store and store type.</p></div>
+      <div class="card"><div class="k">Instructions</div>
+        <ol>
+          <li><span class="st">E2</span> <b>Drop</b> weekends and state holidays. Promos never run at weekends.</li>
+          <li><span class="st">E3</span> <b>Lift per store:</b> compare promo and no-promo days on the same weekday, then take each store's mean lift.</li>
+          <li><span class="st">E3</span> <b>By store type:</b> the median, smallest and largest lift for each store type.</li>
+        </ol>
+        <p>Write the code in <code>src/promo.py</code>, in <code>fair_days</code>, <code>promo_lift_by_store</code> and <code>lift_by_store_type</code>. Each docstring says exactly what to return. <code>naive_promo_gap</code> is given: it is the plain comparison.</p></div>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m pytest -q tests/test_promo.py -k "b1 or b2 or b3"
+python -m src.eda_report --part B</pre>
+      <p>Expected:</p>
+      <div class="out">4 passed, 2 deselected
+
+Loaded 56,748 store-days for 62 stores, 01 Jan 2013 to 31 Jul 2015
+
+== Plain promo comparison (all days mixed) ==
+ Promo  StoreDays  AvgSales
+     0      27115      6498
+     1      21000      8391
+
+Fair days kept: 38,639 of 48,115
+
+== Promo lift by store (top 5 and bottom 5) ==
+ Store StoreType  Promo2  LiftPct
+   368         d       1     74.7
+   405         a       1     74.0
+   385         d       0     64.1
+    26         d       0     58.1
+  1079         a       1     56.1
+  1097         b       0     14.4
+   512         b       1     12.8
+   259         b       0     12.1
+   769         b       1     11.8
+   353         b       1     10.7
+
+Median store lift: 33.9%
+
+== Promo lift by store type ==
+StoreType  Stores  MedianLiftPct  MinLiftPct  MaxLiftPct
+        a      22           32.8        19.6        74.0
+        b       9           14.4        10.7        50.6
+        c      13           39.0        18.6        55.4
+        d      18           44.9        28.2        74.7
+
+Charts saved in results/charts/ . Open them in your browser.</div>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>BQ1</b> Fair days kept: 38,639 of 48,115. How many rows were dropped, which days were they, and why?</li>
+        <li><b>BQ2</b> The plain gap is 8,391 vs 6,498. Work out the percent. The median <button type="button" class="ti" data-k="median" aria-label="Show formula">i</button> fair store lift is 33.9%. Why are they different?</li>
+        <li><b>BQ3</b> Which store type has the lowest median lift? Write it as one sentence for the client that passes the golden rule.</li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- t7 -->
+  <details class="sec" id="t7">
+    <summary><span class="kind k-quiz">Quiz</span><span class="eyebrow">2:40 · 20 min</span><span class="topic">Topic: Association vs cause</span><h2>Quiz: association or cause?</h2></summary>
+    <div class="body">
+      <p>Read and tick only. Do not run anything. For each sentence, decide: is it fine to send to the client, or does it claim a cause?</p>
+      <div class="sort" id="sorter"></div>
+      <div class="stats" id="sortScore"></div>
+    </div>
+  </details>
+
+  <!-- t8 -->
+  <details class="sec" id="t8">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">3:15 · 60 min</span><span class="topic">Topic: Promotion analysis · write-up</span><h2>Challenge 2: the promotion write-up</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 2 (fair lift, association wording), Challenge B (your lift tables), Challenge 1 (store, season and competition tables), the quiz.</p>
+      <details class="recap">
+        <summary>Recap: the four client questions and the rule</summary>
+        <ol>
+          <li><b>Q1</b> How much higher are sales on promo days?</li>
+          <li><b>Q2</b> Which stores benefit most from promos, and which least?</li>
+          <li><b>Q3</b> Does the promo lift differ by store type?</li>
+          <li><b>Q4</b> Do stores in Promo2 sell more or less than other stores?</li>
+        </ol>
+        <p>Rule: write associations, not causes. Use "is higher on", "goes with", "is associated with". Promo2 = the long-running promotion some stores join; fixed per store.</p>
+      </details>
+      <div class="golden"><b>Golden rule: we report associations, not causes.</b>
+        <span>Before any sentence goes to the client, ask two questions:</span>
+        <ol>
+          <li>Does it use a cause word? <i>caused, drives, boosts, increases, due to, because of, leads to</i></li>
+          <li>Did we run a planned test? If not, it is an association. Rewrite it.</li>
+        </ol>
+      </div>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p><code>promo2_comparison()</code> works. <code>results/promo_writeup.md</code> answers Q1 to Q4 and adds 3 more insights, each with a number from your tables. The claim checker prints <code>PASS</code>.</p></div>
+      <div class="card"><div class="k">Your task</div>
+        <ol>
+          <li><b>C2a</b> Complete <code>promo2_comparison</code> in <code>src/promo.py</code>. The docstring is the spec.</li>
+          <li><b>C2b</b> Fill <code>results/promo_writeup.md</code>: Q1 to Q4, Insight A to C, and your assumptions and exclusions. 2 to 4 sentences each, at least one number each.</li>
+          <li><b>C2c</b> Run the checker. Fix every cause word and missing part until it prints <code>PASS</code>.</li>
+        </ol>
+        <p>Insights A to C must help a store manager. They may come from any table you built today.</p></div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>Run</th><th>Expected</th></tr>
+        <tr><td>C2a</td><td><code>python -m pytest -q tests/test_promo.py -k c2a</code></td><td><code>1 passed, 5 deselected</code></td></tr>
+        <tr><td>C2a</td><td><code>python -m src.eda_report --part C2</code></td><td>the Promo2 table below</td></tr>
+        <tr><td>C2c</td><td><code>python -m src.claims results/promo_writeup.md</code></td><td>last two lines below</td></tr>
+      </table></div>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m pytest -q
+python -m src.eda_report --part C2
+python -m src.claims results/promo_writeup.md</pre>
+      <p>Expected:</p>
+      <div class="out">115 passed
+
+Loaded 56,748 store-days for 62 stores, 01 Jan 2013 to 31 Jul 2015
+
+== Promo2 vs no Promo2 ==
+StoreType  Promo2  Stores  AvgSales
+        a       0      12      6355
+        a       1      10      6197
+        b       0       5     11379
+        b       1       4      9020
+        c       0       3      8992
+        c       1      10      6149
+        d       0       7      8131
+        d       1      11      6595
+      all       0      27      8136
+      all       1      35      6680
+
+Charts saved in results/charts/ . Open them in your browser.
+
+Checked results/promo_writeup.md
+Result: 0 cause words, 0 missing parts (4 questions + 3 insights expected)
+PASS</div>
+      <p class="fb">Before you start writing, the checker prints <code>NOT YET</code> and lists 7 missing parts. That is expected.</p>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>C2Q1</b> In how many of the 4 store types do Promo2 stores have lower average sales?</li>
+        <li><b>C2Q2</b> Give one reason, other than Promo2 itself, why Promo2 stores could sell less.</li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- t9 -->
+  <details class="sec" id="t9">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">4:15 · 30 min</span><span class="topic">Topic: Capstone · Business Insight Pack</span><h2>Capstone: Business Insight Pack, 8 insights</h2></summary>
+    <div class="body">
+      <p class="fb">You need: every table and chart from today, and your write-up from Challenge 2.</p>
+      <div class="golden"><b>Golden rule: we report associations, not causes.</b>
+        <span>Before any sentence goes to the client, ask two questions:</span>
+        <ol>
+          <li>Does it use a cause word? <i>caused, drives, boosts, increases, due to, because of, leads to</i></li>
+          <li>Did we run a planned test? If not, it is an association. Rewrite it.</li>
+        </ol>
+      </div>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>A one-page pack of 8 insights that a store manager can act on, each backed by a number and a chart from today's work.</p>
+        <p class="fb">Example of one insight:</p>
+        <ul>
+          <li>Finding: Monday is the busiest weekday.</li>
+          <li>Number: 8,308 euros a day, vs 6,385 on Saturday.</li>
+          <li>Chart: <code>a3_weekday.html</code></li>
+          <li>Action: Put the most staff on Monday shifts.</li>
+        </ul></div>
+      <div class="card"><div class="k">Your task</div>
+        <p>Fill the 8 blocks in <code>results/insight_pack.md</code>. Each block has 4 lines:</p>
+        <div class="scroll"><table>
+          <tr><th>Line</th><th>What goes there</th></tr>
+          <tr><td>Finding:</td><td>One sentence, as an association.</td></tr>
+          <tr><td>Number:</td><td>The number from your table that supports it.</td></tr>
+          <tr><td>Chart:</td><td>The chart file name in <code>results/charts/</code>, for example <code>a3_weekday.html</code>.</td></tr>
+          <tr><td>Action:</td><td>Something a store manager controls: staff, stock, timing, a check, a question to ask.</td></tr>
+        </table></div>
+        <p>Use at least 5 different charts. At most 3 insights may be about promos.</p>
+        <p class="fb">This pack goes into the Sprint 1 defense on 16 Dec.</p></div>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m src.eda_report
+python -m src.claims results/insight_pack.md</pre>
+      <p>Expected last lines:</p>
+      <div class="out">Checked results/insight_pack.md
+Result: 0 cause words, 0 missing parts (8 insights expected)
+PASS</div>
+      <p class="fb">Run the full report first, so all 11 chart files exist. The checker looks for each chart file you name.</p>
+      <p>Then commit: <code>git add -A</code>, <code>git commit -m "Day 8 EDA and insight pack"</code>. Run <code>git status</code> first: <code>.env</code> must not be in the list.</p>
+    </div>
+  </details>
+
+  <!-- t10 -->
+  <details class="sec" id="t10">
+    <summary><span class="kind k-sim">Show &amp; tell</span><span class="eyebrow">4:45 · 60 min</span><span class="topic">Topic: Capstone · peer review · client pushback</span><h2>Show &amp; tell: peer review, then the client pushes back</h2></summary>
+    <div class="body">
+      <div class="part">Part 1 · Peer review (4:45–5:10)</div>
+      <p>Swap insight packs with the team the trainer names. Review theirs with this checklist. Write your review at the bottom of their <code>insight_pack.md</code> under <code>## Peer review by team &lt;name&gt;</code>.</p>
+      <div>
+        <label class="chk"><input type="checkbox"> Every insight has a number that appears in one of today's tables.</label>
+        <label class="chk"><input type="checkbox"> Every chart file named exists and shows that number.</label>
+        <label class="chk"><input type="checkbox"> No sentence claims a cause, even without a "cause word" (for example "Promo2 is bad for stores").</label>
+        <label class="chk"><input type="checkbox"> Every action is something a store manager controls.</label>
+        <label class="chk"><input type="checkbox"> Any number built on few stores or few store-days is flagged (for example Sunday: 10 stores; state holidays: 263 store-days).</label>
+        <label class="chk"><input type="checkbox"> The assumptions and exclusions are written down.</label>
+      </div>
+      <p>Give one thing they did well and one thing to fix. Say the line number.</p>
+      <div class="part">Part 2 · The client pushes back (5:10–5:45)</div>
+      <p>Each team presents its 3 strongest insights in 4 minutes. The client (the trainer) will push back. Answer with your numbers and the rule. You may say "the data cannot tell us that". Then say what data would.</p>
+      <p class="fb">Checkpoint: lab commit made, and your pack has a peer review section.</p>
+    </div>
+  </details>
+
+  <!-- t11 -->
+  <details class="sec" id="t11">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">5:45 · 15 min</span><span class="topic">Topic: Wrap · Day 9 preview</span><h2>Wrap and Day 9 preview</h2></summary>
+    <div class="body">
+      <ul>
+        <li>Today: 13 functions that turn 56,748 rows into tables and charts, and 8 insights written as associations.</li>
+        <li>Tomorrow (Day 9): a store manager cannot run Python. You build a Streamlit dashboard that shows these same tables and charts, and a chat screen for the assistant.</li>
+        <li>Your functions in <code>src/eda.py</code> and <code>src/promo.py</code> are reused as they are. Keep them passing.</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- flow -->
+  <details class="sec" id="tflow">
+    <summary><span class="eyebrow">Reference</span><span class="topic">Topic: Flow map</span><h2>Flow map: from raw rows to an insight</h2></summary>
+    <div class="body">
+      <div class="flow">
+        <div class="fstep"><div class="fh"><span class="st">E1 Load</span><b>2 CSV files → 1 joined table, 56,748 rows</b></div>
+          <div class="fy"><b>Enables:</b> comparing by store type, competition and Promo2.</div><div class="fn"><b>Does not:</b> check whether rows should count.</div><div class="fg">Gap → E2 removes rows that mislead.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">E2 Exclude</span><b>→ 48,115 kept rows + a log of what was dropped</b></div>
+          <div class="fy"><b>Enables:</b> averages about real trading days, and numbers the client can repeat.</div><div class="fn"><b>Does not:</b> make two groups comparable (weekday mix, holidays).</div><div class="fg">Gap → E3 groups like with like.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">E3 Group</span><b>→ one small table per question, with StoreDays</b></div>
+          <div class="fy"><b>Enables:</b> trend, weekday, season, holiday, type, competition, store rank, promo lift.</div><div class="fn"><b>Does not:</b> show the shape over time at a glance.</div><div class="fg">Gap → E4 draws it.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">E4 Chart</span><b>→ 11 Plotly HTML charts in results/charts/</b></div>
+          <div class="fy"><b>Enables:</b> seeing peaks, dips and outliers; hovering for exact values.</div><div class="fn"><b>Does not:</b> say what the pattern means.</div><div class="fg">Gap → E5 reads it, with group sizes.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">E5 Read</span><b>→ a finding with a number, and its group size</b></div>
+          <div class="fy"><b>Enables:</b> spotting traps: totals vs averages, Sunday's 10 stores, 263 holiday store-days.</div><div class="fn"><b>Does not:</b> prove why it happens.</div><div class="fg">Gap → E6 writes it as an association.</div></div>
+        <div class="farrow">↓</div>
+        <div class="fstep"><div class="fh"><span class="st">E6 Write</span><b>→ promo write-up + 8-insight pack, checker PASS</b></div>
+          <div class="fy"><b>Enables:</b> a client can act on it, and trust it.</div><div class="fn"><b>Does not:</b> reach a store manager who cannot run Python.</div><div class="fg">Gap → Day 9: Streamlit dashboard and chat screen. Day 10: an API. Sprint 2: forecasts.</div></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- words -->
+  <details class="sec" id="twords">
+    <summary><span class="eyebrow">Reference</span><span class="topic">Topic: Words used today</span><h2>Words used today</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Word</th><th>Meaning</th></tr>
+        <tr><td>EDA</td><td>Exploratory data analysis: looking at data to find patterns before building on it.</td></tr>
+        <tr><td>Store-day</td><td>One store on one day. One row of train_eda.csv.</td></tr>
+        <tr><td>Exclusion</td><td>Rows you leave out on purpose, with a written reason and a count.</td></tr>
+        <tr><td>Trend</td><td>How a number moves over time.</td></tr>
+        <tr><td>Seasonal pattern</td><td>A rise or fall that comes back at the same time each year, like December.</td></tr>
+        <tr><td>Lift</td><td>How much higher one average is than another, in percent: A ÷ B − 1.</td></tr>
+        <tr><td>Median</td><td>The middle value when you sort a list. Less pulled by a few extreme values than the mean.</td></tr>
+        <tr><td>Fair comparison</td><td>Comparing like with like: same store, same weekday, no holiday.</td></tr>
+        <tr><td>Association</td><td>Two things go together in the data.</td></tr>
+        <tr><td>Cause</td><td>One thing makes the other happen. Needs a planned test to show.</td></tr>
+        <tr><td>Confounder</td><td>A third thing that changes at the same time and also moves the result.</td></tr>
+        <tr><td>Plotly</td><td>A Python library that draws charts and saves them as HTML files.</td></tr>
+        <tr><td>Promo / Promo2</td><td>Promo: a one-day store promotion. Promo2: a long-running promotion some stores join.</td></tr>
+      </table></div>
+    </div>
+  </details>
+</div>
+
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('details.sec')];
+  secs.forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) secs.forEach(o=>{ if(o!==d) o.open=false; }); }));
+  function go(id){ const t=document.getElementById(id); if(t&&t.classList.contains('sec')){ t.open=true; t.scrollIntoView({block:'start'}); } }
+  document.querySelectorAll('nav.toc a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); go(a.getAttribute('href').slice(1)); }));
+  window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  document.querySelectorAll('[data-go]').forEach(el=>{ const f=()=>go(el.dataset.go); el.addEventListener('click',f); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); f(); } }); });
+  if(location.hash) go(location.hash.slice(1));
+})();
+</script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const TIPS={
+    avg:'Average per store-day = total sales ÷ store-days. Aug 2014: 10,034,960 ÷ 1,397 = 7,183 euros.',
+    pct:'Percent change = new ÷ old − 1, times 100. Total: 10,034,960 ÷ 11,593,128 − 1 = −0.134 → −13.4%. Average: 7,183 ÷ 6,788 − 1 = 0.058 → +5.8%.',
+    spc:'Sales per customer = total sales ÷ total customers in the group. It shows the average basket size.',
+    lift:'Lift = promo average ÷ no-promo average − 1. Store 1, Mondays: 5,853 ÷ 4,310 − 1 = 0.358 → +35.8%.',
+    median:'Median = the middle value after sorting. Lifts 10, 20, 30, 40, 90 → median 30. The mean would be 38, pulled up by the 90.'
+  };
+  const tip=document.createElement('div'); tip.className='tipbox'; tip.hidden=true; tip.setAttribute('role','tooltip'); document.body.appendChild(tip);
+  let cur=null;
+  function closeTip(){ tip.hidden=true; if(cur) cur.setAttribute('aria-expanded','false'); cur=null; }
+  function openTip(b){
+    if(cur&&cur!==b) closeTip(); cur=b; b.setAttribute('aria-expanded','true');
+    tip.textContent=TIPS[b.dataset.k]||''; tip.hidden=false;
+    const r=b.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight, vw=document.documentElement.clientWidth;
+    tip.style.left=Math.max(16,Math.min(r.left-8, vw-16-w))+'px';
+    tip.style.top=(r.bottom+8+h>window.innerHeight && r.top-8-h>0 ? r.top-8-h : r.bottom+8)+'px';
+  }
+  document.querySelectorAll('button.ti').forEach(b=>{
+    b.setAttribute('aria-expanded','false');
+    b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); cur===b ? closeTip() : openTip(b); });
+  });
+  document.addEventListener('click',e=>{ if(cur && !tip.contains(e.target)) closeTip(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeTip(); });
+  window.addEventListener('scroll',()=>{ if(cur){ const r=cur.getBoundingClientRect(); if(r.bottom<0||r.top>window.innerHeight) closeTip(); else openTip(cur); } },{passive:true}); window.addEventListener('resize',closeTip);
+
+  const S=[
+    {t:'Promo days are associated with 34% higher sales, comparing like with like.',a:0,e:'A fact about the data, with the method named.'},
+    {t:'Promos caused a 34% rise in sales.',a:1,e:'"Caused" claims a cause. The regional office picks promo days, so other things may move with them.'},
+    {t:'Promo2 makes stores sell less.',a:1,e:'"Makes" claims a cause. Weaker stores may have been put into Promo2.'},
+    {t:'Stores in Promo2 have lower average sales than other stores of the same type.',a:0,e:'Describes the data. Says nothing about why.'},
+    {t:'Being close to a competitor drives sales up.',a:1,e:'"Drives" claims a cause. Close competitors go with busy city sites.'},
+    {t:'December has the highest average sales per store-day.',a:0,e:'A fact about the data, with the measure named.'},
+    {t:'Sales are high on Sundays because Sunday is a good shopping day.',a:1,e:'A cause claim, and wrong: only 10 stores open on Sunday, 9 of them type b.'},
+    {t:'Type b stores show the smallest median promo lift, 14.4%.',a:0,e:'A fact about the data, with the number.'}
+  ];
+  const box=$('sorter'); let sc=0,done=0;
+  const L=['Fine for the client','Claims a cause'];
+  S.forEach((it,i)=>{
+    const d=document.createElement('div'); d.className='sq';
+    const p=document.createElement('b'); p.textContent=(i+1)+'. '+it.t; d.appendChild(p);
+    const row=document.createElement('div'); row.className='row';
+    const fb=document.createElement('div'); fb.className='fb';
+    L.forEach((lab,li)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=lab;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; done++;
+        if(li===it.a){ sc++; d.classList.add('right'); fb.textContent='Correct. '+it.e; } else { d.classList.add('wrong'); fb.textContent='Not quite. '+it.e; }
+        b.classList.add('on');
+        $('sortScore').innerHTML='<span>score <b>'+sc+' / '+done+'</b></span>'+(done===S.length?'<span>Done.</span>':''); };
+      row.appendChild(b); });
+    d.appendChild(row); d.appendChild(fb); box.appendChild(d);
+  });
+})();
+</script>
+</body></html>
