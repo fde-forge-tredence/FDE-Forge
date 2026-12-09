@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FDE Forge Day 9</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lab-notebook column on graph paper, shared with Days 1–5 so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+/* Day 4 additions */
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:.86rem}
+.bar .lab{display:flex;flex-direction:column;min-width:0}
+.bar .lab small{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.bar .bt{height:18px;border:1px solid var(--line);border-radius:3px;background:var(--bg);overflow:hidden}
+.bar .bt div{height:100%;transition:width .25s}
+.bar .num{text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 80px}.bar .bt{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){.bar .bt div,.meter div{transition:none}}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:.88rem;min-width:0}
+.ctl input[type=range]{width:100%;accent-color:var(--cl)}
+.ctl input[type=number]{font:500 .9rem var(--mono);padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.verdict{font-family:var(--display);font-size:1.02rem}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fams button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0}
+.fams button small{font-family:var(--mono);font-size:.68rem;opacity:.8}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.path span{padding:6px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+.path span.you{background:var(--ams);border-color:var(--am)} .path span.gw{background:var(--ops);border-color:var(--op)}
+.path span.pv{background:var(--cls);border-color:var(--cl)} .path span.lo{background:var(--oks);border-color:var(--ok)}
+.path i{font-style:normal;color:var(--muted);font-family:var(--mono)}
+pre.code .hl{background:var(--ams);color:var(--ink);border-radius:2px}
+pre.code .chg{background:var(--oks);outline:1px solid var(--ok)}
+.mxwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media (max-width:720px){.mxwrap{grid-template-columns:1fr}}
+.mx{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;max-width:420px;width:100%}
+.mx .qd{position:absolute;width:50%;height:50%;padding:8px;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.mx .qd.tl{left:0;top:0;background:var(--oks)} .mx .qd.tr{right:0;top:0;background:var(--cls);text-align:right}
+.mx .qd.bl{left:0;bottom:0;display:flex;align-items:flex-end} .mx .qd.br{right:0;bottom:0;background:var(--bads);display:flex;align-items:flex-end;justify-content:flex-end}
+.mx .dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;color:#fff;font:600 .8rem var(--mono);display:flex;align-items:center;justify-content:center;transition:left .2s,top .2s;box-shadow:0 0 0 2px var(--surface)}
+@media (prefers-reduced-motion:reduce){.mx .dot{transition:none}}
+.mxax{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--muted);max-width:420px}
+.idea{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.idea .n{width:24px;height:24px;border-radius:50%;color:#fff;font:600 .78rem var(--mono);display:flex;align-items:center;justify-content:center}
+.idea .sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.idea label{font-size:.8rem;display:flex;flex-direction:column}
+.idea input{accent-color:var(--cl)}
+.step{padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.step.done{border-color:var(--cl)}
+.outcome{padding:12px 14px;border-radius:6px;background:var(--cls);border:1px solid var(--cl)}
+.outcome.stop{background:var(--ams);border-color:var(--am)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ladder>div{padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--bg)}
+.ladder>div+div{border-left:1px dashed var(--line)}
+.ladder>div.pick{background:var(--cls);outline:2px solid var(--cl);outline-offset:-2px}
+.ladder h3{font-size:.98rem}
+.ladder .ex{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+@media (max-width:680px){.ladder{grid-template-columns:1fr}.ladder>div+div{border-left:0;border-top:1px dashed var(--line)}}
+.ans{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;white-space:pre-wrap}
+
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:0}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 22px;display:flex;gap:10px 12px;align-items:baseline;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"+";font-family:var(--mono);color:var(--cl);width:1ch}
+details.sec[open]>summary::before{content:"–"}
+details.sec>summary h2{min-width:0;flex-basis:100%;font-size:1.3rem}
+summary:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.body{padding:0 22px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kind{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.k-talk{color:var(--op);background:var(--ops)} .k-guided{color:var(--cl);background:var(--cls)} .k-chal{color:var(--am);background:var(--ams)}
+.k-quiz{color:var(--ok);background:var(--oks)} .k-sim{color:var(--bad);background:var(--bads)} .k-check{color:var(--muted);background:var(--bg)}
+.topic{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.04em;padding:2px 9px;border-radius:99px;border:1px dashed var(--muted);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.88rem;color:var(--muted)}
+h3.ph{font-size:1.2rem} h4{font-family:var(--display);font-size:1rem;margin:0;line-height:1.25}
+.card .k{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.out{font-family:var(--mono);font-size:.8rem;border:1px dashed var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+pre.code{margin:0;padding:12px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-size:.8rem;line-height:1.55;overflow-x:auto;white-space:pre}
+.stages{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:.78rem}
+.stages span{padding:3px 9px;border-radius:4px;background:var(--cls);color:var(--cl);border:1px solid var(--cl)}
+.stages i{color:var(--muted);font-style:normal}
+.st{font-family:var(--mono);font-size:.7rem;padding:1px 6px;border-radius:3px;background:var(--cls);color:var(--cl);white-space:nowrap}
+td code,li code{overflow-wrap:anywhere}
+code,pre,.out,.mono,.num{font-variant-ligatures:none}
+details.recap{border:1px dashed var(--cl);border-radius:6px;padding:10px 14px;background:var(--bg)}
+details.recap>summary{color:var(--cl)}
+button.ti{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border-radius:50%;border:1px solid var(--cl);background:var(--cls);color:var(--cl);font:italic 700 .72rem/1 Georgia,serif;vertical-align:middle;cursor:pointer;text-transform:none;letter-spacing:0}
+button.ti[aria-expanded=true]{background:var(--cl);color:var(--surface)}
+.tipbox{position:fixed;z-index:50;width:min(340px,calc(100vw - 32px));padding:10px 12px;border:1px solid var(--cl);border-left:4px solid var(--cl);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);background:var(--surface);color:var(--ink);font:400 .85rem/1.5 var(--mono);text-transform:none;letter-spacing:0;white-space:normal}
+.tipbox[hidden]{display:none}
+.stagelink{cursor:pointer}
+.flow{display:flex;flex-direction:column;gap:4px}
+.fstep{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.fstep.fnext{border-style:dashed;border-color:var(--cl)}
+.fh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.fy{font-size:.92rem} .fy b{color:var(--ok)} .fn{font-size:.92rem} .fn b{color:var(--bad)}
+.fg{font-size:.85rem;font-family:var(--mono);color:var(--am)}
+.farrow{text-align:center;color:var(--muted);font-family:var(--mono);line-height:1}
+
+.how{border:1px solid var(--op);background:var(--ops);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.how b{font-family:var(--display);color:var(--op)}
+.cp{border:1px solid var(--cl);border-radius:6px;overflow:hidden;background:var(--bg)}
+.cp .k{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--cl);background:var(--cls);padding:6px 12px}
+.cp pre.code{border:0;border-radius:0;white-space:pre-wrap}
+details.stuck{border:1px dashed var(--am);border-radius:6px;padding:10px 14px;background:var(--bg)}
+details.stuck>summary{color:var(--am)}
+.client{border-left:3px solid var(--bad);padding:6px 0 6px 14px;font-family:var(--display)}
+
+#calc input{width:100%;font:500 .9rem var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.golden{border:2px solid var(--bad);background:var(--bads);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.golden>b{font-family:var(--display);color:var(--bad);font-size:1.05rem}
+.golden ol{margin:0}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big2>div{border-radius:6px;padding:14px;font-family:var(--display);font-size:1.15rem;line-height:1.35}
+.big2 .no{background:var(--bads);border:2px solid var(--bad)}
+.big2 .yes{background:var(--oks);border:2px solid var(--ok)}
+.big2 small{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+@media (max-width:560px){.big2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">FDE Forge · Day 9 · Tue 8 Dec · Sprint 1</div>
+    <h1>A dashboard and a chat for the store manager</h1>
+    <p>The client asks: <b>"Give my store managers one screen they can read in 30 seconds, and a way to ask questions in plain words."</b> Today you build both, in Python, on the real sales data and the Day 6 assistant.</p>
+    <p>Open one section at a time. Every lab says what you end with, what to run and what you should see.</p>
+    <div class="legend"><span class="kind k-talk">Talk</span><span>trainer explains</span><span class="kind k-chal">Challenge</span><span>pairs work alone</span><span class="kind k-sim">Client simulation</span><span>the trainer plays the store manager</span><span class="kind k-quiz">Quiz</span><span>read and answer; do not run anything</span></div>
+    <p class="fb">Every block today uses the same 6 stages. Tap the strip to open the flow map.</p>
+    <div class="stages stagelink" aria-label="Today's stages" role="link" tabindex="0" data-go="tflow"><span>D1 Data</span><i>→</i><span>D2 KPIs</span><i>→</i><span>D3 Charts</span><i>→</i><span>D4 Page</span><i>→</i><span>D5 Chat</span><i>→</i><span>D6 Feedback</span></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#t0">Plan</a><a href="#t1">Client brief</a><a href="#t2">Talk 1</a><a href="#t3">Challenge A</a><a href="#t4">Talk 2</a><a href="#t5">Challenge B</a><a href="#t6">Talk 3</a><a href="#t7">Challenge C</a><a href="#t8">Challenge 1</a><a href="#t9">Client simulation</a><a href="#t10">Show &amp; tell</a><a href="#t11">Quiz</a><a href="#tflow">Flow map</a><a href="#twords">Words</a>
+    </nav>
+  </header>
+  <details class="sec" id="t0" open>
+    <summary><span class="eyebrow">Before 9:30</span><span class="topic">Topic: Day plan · setup</span><h2>Today's plan and setup</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Time</th><th>Type</th><th>Block</th><th>Stage</th></tr>
+        <tr><td class="num">9:30–9:45</td><td><span class="kind k-talk">Talk</span></td><td>The client brief</td><td></td></tr>
+        <tr><td class="num">9:45–10:05</td><td><span class="kind k-talk">Talk</span></td><td>Talk 1: Streamlit, and screens for business users</td><td>D2–D4</td></tr>
+        <tr><td class="num">10:05–11:00</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge A: KPI tiles and two charts</td><td>D1–D4</td></tr>
+        <tr><td class="num">11:00–11:15</td><td colspan="3">Break</td></tr>
+        <tr><td class="num">11:15–11:30</td><td><span class="kind k-talk">Talk</span></td><td>Talk 2: session state and caching</td><td>D4</td></tr>
+        <tr><td class="num">11:30–12:30</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge B: store drill-down and shortlist</td><td>D4</td></tr>
+        <tr><td class="num">12:30–1:30</td><td colspan="3">Lunch</td></tr>
+        <tr><td class="num">1:30–1:50</td><td><span class="kind k-talk">Talk</span></td><td>Talk 3: Chainlit and streaming replies</td><td>D5</td></tr>
+        <tr><td class="num">1:50–3:00</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge C: the chat window</td><td>D5</td></tr>
+        <tr><td class="num">3:00–3:15</td><td colspan="3">Break</td></tr>
+        <tr><td class="num">3:15–4:15</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge 1: 👍 and 👎 on every answer</td><td>D6</td></tr>
+        <tr><td class="num">4:15–4:45</td><td><span class="kind k-sim">Client simulation</span></td><td>The store manager tries your app</td><td></td></tr>
+        <tr><td class="num">4:45–5:40</td><td><span class="kind k-sim">Show &amp; tell</span></td><td>UI demo: the manager does 3 tasks with no help. Lab commit.</td><td></td></tr>
+        <tr><td class="num">5:40–6:00</td><td><span class="kind k-quiz">Quiz</span></td><td>8 questions, then the Day 10 preview</td><td></td></tr>
+      </table></div>
+      <div class="part">Setup (before 9:30)</div>
+      <ol>
+        <li>Unzip <code>day9-starter.zip</code>. In VS Code: File → Open Folder → <code>day9-starter</code>.</li>
+        <li>Check you opened the right folder: it must hold <code>requirements.txt</code>, <code>src</code>, <code>app</code> and <code>data</code>. Windows "Extract All" often makes <code>day9-starter\day9-starter\</code>. If you see only another <code>day9-starter</code> folder inside, open that inner one.</li>
+        <li>Open the terminal (Ctrl+`) and run:</li>
+      </ol>
+<pre class="code">python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m pytest -q</pre>
+      <p>Expected last line:</p>
+<div class="out">27 failed, 115 passed</div>
+      <ul>
+        <li>The 115 that pass are the Day 8 tests. The 27 that fail are today's work.</li>
+        <li>At the end of the day you should see <code>142 passed</code>.</li>
+        <li>Two new libraries today: <b>streamlit</b> (the dashboard) and <b>chainlit</b> (the chat window). No API key.</li>
+      </ul>
+      <p class="fb">Mac or Linux: use <code>source .venv/bin/activate</code> on line 2.</p>
+      <div class="part">Today's files</div>
+      <div class="scroll"><table>
+        <tr><th>File</th><th>What it holds</th><th>Used in</th></tr>
+        <tr><td><code>src/dashboard_data.py</code></td><td>The numbers for the dashboard. 5 empty functions A1, A2, B1, B2, B3.</td><td>Challenges A, B</td></tr>
+        <tr><td><code>app/dashboard.py</code></td><td>The dashboard page, with placeholders P1 to P6 and F4.</td><td>Challenges A, B, 1</td></tr>
+        <tr><td><code>app/chat_logic.py</code></td><td>What the chat does with one question. 3 empty functions C1, C2, C3.</td><td>Challenge C</td></tr>
+        <tr><td><code>app/chat.py</code></td><td>The chat window, with placeholders P7, P8, P9.</td><td>Challenges C, 1</td></tr>
+        <tr><td><code>app/feedback.py</code></td><td>The feedback log. 3 empty functions.</td><td>Challenge 1</td></tr>
+        <tr><td><code>data/raw/train_eda.csv</code>, <code>store_eda.csv</code></td><td>The Day 8 data: 62 stores, 1 Jan 2013 to 31 Jul 2015.</td><td>All day</td></tr>
+        <tr><td><code>tests/test_dashboard_*.py</code>, <code>test_chat_logic.py</code>, <code>test_feedback.py</code></td><td>The client's acceptance tests. Do not change.</td><td>All day</td></tr>
+      </table></div>
+    </div>
+  </details>
+  <details class="sec" id="t1">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:30 · 15 min</span><span class="topic">Topic: Client brief · UX for business users</span><h2>The client brief</h2></summary>
+    <div class="body">
+      <div class="problem"><b>Message from the Head of Retail</b>
+        <span>"Your Day 8 insights are good, but my store managers will never open a terminal or an HTML file. They have 30 seconds between customers. Give them one screen: how is my store doing, is it up or down on last year, and how does it compare with other stores. And give them a chat box for questions about our rules. If the chat answers badly, I want to know."</span></div>
+      <div class="grid2">
+        <div class="card"><div class="k">Morning</div><p>The Performance Dashboard in Streamlit: KPI tiles, the sales trend, a store drill-down and a shortlist.</p></div>
+        <div class="card"><div class="k">Afternoon</div><p>The AI Assistant in Chainlit, using the Day 6 grounded answers. Then 👍 and 👎 on every answer, counted on the dashboard.</p></div>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>The manager wants</th><th>What you build</th><th>Block</th></tr>
+        <tr><td>"How is my store doing?"</td><td>4 KPI tiles at the top</td><td>Challenge A</td></tr>
+        <tr><td>"Up or down on last year?"</td><td>A green or red arrow under sales</td><td>Challenge A</td></tr>
+        <tr><td>"Just my store, just these dates"</td><td>A store and date picker</td><td>Challenge B</td></tr>
+        <tr><td>"Next to other stores"</td><td>A shortlist that compares stores</td><td>Challenge B</td></tr>
+        <tr><td>"Ask in plain words"</td><td>A chat window with sources</td><td>Challenge C</td></tr>
+        <tr><td>"Tell me when it answers badly"</td><td>👍 and 👎, logged and counted</td><td>Challenge 1</td></tr>
+      </table></div>
+    </div>
+  </details>
+  <details class="sec" id="t2">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:45 · 20 min</span><span class="topic">Topic: Streamlit dashboards · UX for business users</span><h2>Talk 1: Streamlit, and screens for business users</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>On Day 8 your answers lived in a terminal and in 11 chart files. A store manager can't run <code>python -m src.eda_report</code>. They need a web page that opens with the answer already on it.</span></div>
+      <div class="part">What Streamlit is</div>
+      <ul>
+        <li><b>Streamlit</b> turns a Python file into a web page. You run <code>python -m streamlit run app/dashboard.py</code> and open <code>http://localhost:8501</code> in the browser.</li>
+        <li>Each <code>st.</code> call draws one thing, top to bottom: <code>st.title</code> a heading, <code>st.metric</code> a number tile, <code>st.plotly_chart</code> a Day 8 chart.</li>
+        <li><b>Key fact:</b> after every click, Streamlit runs the whole file again from the top. This is called a <b>rerun</b>. Talk 2 shows why that matters.</li>
+        <li>It does NOT store data, log people in or send email. It only shows what your Python code computes.</li>
+      </ul>
+      <div class="part">A tiny worked example: one KPI tile</div>
+      <p>A <b>KPI</b> (key performance indicator) is one number that says how the business is doing. Store 1, 1 Jan to 31 Jul 2015, open days only:</p>
+      <div class="scroll"><table>
+        <tr><th>Tile</th><th>How it is worked out</th><th>Result</th></tr>
+        <tr><td>Sales per day <button class="ti" type="button" data-k="spd" aria-label="What is this?">i</button></td><td>total sales 792,306 ÷ 175 open days</td><td class="num">4,527</td></tr>
+        <tr><td>Sales per customer <button class="ti" type="button" data-k="spc" aria-label="What is this?">i</button></td><td>total sales 792,306 ÷ total customers 92,955</td><td class="num">8.52</td></tr>
+        <tr><td>Change vs last year <button class="ti" type="button" data-k="chg" aria-label="What is this?">i</button></td><td>July 2015 sales per day ÷ July 2014 sales per day − 1, × 100</td><td class="num">−1.1%</td></tr>
+      </table></div>
+      <p>In Streamlit, that is one line per tile:</p>
+<pre class="code">st.metric(&quot;Sales per day (EUR)&quot;, &quot;4,527&quot;, delta=&quot;-1.1% vs 2014-07&quot;)</pre>
+      <p>A negative delta shows as a red down arrow. A positive one shows green.</p>
+      <div class="part">5 rules for a screen a manager reads in 30 seconds</div>
+      <div class="scroll"><table>
+        <tr><th>Rule</th><th>Purpose</th><th>If you skip it</th></tr>
+        <tr><td>1. Numbers first, charts below</td><td>The answer is visible without scrolling.</td><td>The manager scrolls, gives up, calls the analyst.</td></tr>
+        <tr><td>2. Plain labels with units: "Sales per day (EUR)"</td><td>Nobody has to guess what a column means.</td><td>"AvgSales" or "Store-days" means nothing to a manager.</td></tr>
+        <tr><td>3. Compare with the same month last year</td><td>Removes the season. December is always high (Day 8).</td><td>"Up 30% on last month" every December, and nothing learned.</td></tr>
+        <tr><td>4. Say what is left out: "Open days only"</td><td>The numbers match the manager's own report.</td><td>"Your numbers are wrong" in the first meeting.</td></tr>
+        <tr><td>5. No data means no number, not 0</td><td>A missing month shows as no arrow.</td><td>A fake "0%" is a claim you can't back up.</td></tr>
+      </table></div>
+      <p class="not"><b>What the dashboard does NOT do:</b> it does not explain why sales moved. Day 8's golden rule still holds: we show associations, not causes.</p>
+    </div>
+  </details>
+  <details class="sec" id="t3">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">10:05 · 55 min</span><span class="topic">Topic: Streamlit dashboards · KPIs</span><h2>Challenge A: KPI tiles and two charts</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 1 (tiles, columns, charts), Day 8 (<code>monthly_trend</code>, <code>weekday_pattern</code>, the chart helpers <code>line</code> and <code>bar</code>).</p>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>A web page that shows how the stores are doing, with four key numbers and two charts.</p></div>
+      <div class="card"><div class="k">Instructions</div>
+        <ol class="inst"><li><b>A1</b> <span class="st">D2</span> For the rows on screen, work out four numbers: sales per open day, customers per open day, sales per customer, and the number of open store-days.</li><li><b>A2</b> <span class="st">D2</span> Work out the % change in sales per open day between a month and the same month one year before. If either month has no data, give no number.</li><li><b>P1</b> <span class="st">D4</span> Show the four numbers as tiles in one row, with these labels: <code>Sales per day (EUR)</code>, <code>Customers per day</code>, <code>Sales per customer (EUR)</code>, <code>Open store-days</code>. Under the sales tile, show the A2 change for the last month on screen.</li><li><b>P2, P3</b> <span class="st">D3</span> Show the Day 8 monthly trend as a line chart and the weekday pattern as a bar chart. Give both charts plain axis titles.</li></ol>
+        <p>Write A1 and A2 in <code>src/dashboard_data.py</code>, in <code>kpi_tiles</code> and <code>change_vs_last_year</code>. Each docstring says exactly what to return. Write P1, P2 and P3 in <code>app/dashboard.py</code>, in the blocks with those labels. For now the page shows all stores from 1 Jan to 31 Jul 2015. Challenge B adds the picker.</p></div>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m pytest -q tests/test_dashboard_data.py tests/test_dashboard_page.py -k &quot;a1 or a2 or p1 or p2&quot;
+python -m streamlit run app/dashboard.py</pre>
+      <p>Expected in the terminal:</p>
+<div class="out">6 passed, 9 deselected
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8501</div>
+      <p>Open <code>http://localhost:8501</code> in your browser. You should see:</p>
+<div class="out">All stores: key numbers
+Sales per day (EUR)   7,497    ↑ 0.9% vs 2014-07
+Customers per day     950
+Sales per customer    7.89
+Open store-days       11,197
++ the chart &quot;Average sales per store-day, by month&quot; (Jan 2015 to Jul 2015)
++ the chart &quot;Average sales by day of the week&quot;</div>
+      <p class="fb">Leave the app running. When you save <code>app/dashboard.py</code>, click "Rerun" at the top right of the page. Stop the app with Ctrl+C in the terminal.</p>
+      <p><b>Client question:</b> "Are we up or down on last July?" Answer from your screen in one sentence.</p>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>AQ1</b> What do the 4 tiles show, and what does the arrow under sales say?</li>
+        <li><b>AQ2</b> The trend chart uses sales per store-day, not total sales. Why? (Day 8 found a reason in 2014.)</li>
+        <li><b>AQ3</b> Which weekday has the highest bar, and how many store-days is it based on? Is "Sunday is our best day" a fair thing to tell a manager?</li>
+      </ol>
+    </div>
+  </details>
+  <details class="sec" id="t4">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">11:15 · 15 min</span><span class="topic">Topic: Session state · caching</span><h2>Talk 2: session state and caching</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>The manager adds store 262 to a shortlist, then picks store 1 to add it too. The shortlist is empty again. Why?</span></div>
+      <div class="part">Tiny example: a counter that never counts</div>
+<pre class="code">count = 0
+if st.button(&quot;+1&quot;):
+    count += 1
+st.write(count)</pre>
+      <div class="scroll"><table>
+        <tr><th>Click</th><th>What Streamlit does</th><th>Page shows</th></tr>
+        <tr><td>1st</td><td>Runs the file from the top: count = 0, button was clicked, count = 1</td><td class="num">1</td></tr>
+        <tr><td>2nd</td><td>Runs the file from the top again: count = 0, then count = 1</td><td class="num">1</td></tr>
+        <tr><td>3rd</td><td>Same again</td><td class="num">1</td></tr>
+      </table></div>
+      <p>Every rerun starts with <code>count = 0</code>. A normal variable can't remember anything between clicks.</p>
+      <div class="part">The fix: session state</div>
+<pre class="code">if &quot;count&quot; not in st.session_state:
+    st.session_state[&quot;count&quot;] = 0
+if st.button(&quot;+1&quot;):
+    st.session_state[&quot;count&quot;] += 1
+st.write(st.session_state[&quot;count&quot;])</pre>
+      <ul>
+        <li><b>Session state</b> (<code>st.session_state</code>) is a dictionary that survives reruns. It shows 1, 2, 3.</li>
+        <li>It lasts as long as that browser tab is open. Each tab has its own. Close the tab and it is gone.</li>
+        <li>It does NOT save to disk and is NOT shared between managers. For that you need a file or a database.</li>
+        <li>A widget with a <code>key</code>, like <code>st.selectbox(..., key="store")</code>, keeps its value in session state for you.</li>
+      </ul>
+      <div class="part">The second problem: reading the files on every click</div>
+      <p>Every rerun also runs <code>load_kept()</code>, which reads 56,748 rows from disk. On a big file that makes every click slow.</p>
+<pre class="code">@st.cache_data
+def get_data():
+    return load_kept()</pre>
+      <ul>
+        <li><b>Caching</b>: <code>@st.cache_data</code> keeps what the function returned. The next rerun gets the saved copy and does not read the disk.</li>
+        <li>Purpose: clicks stay fast. If you skip it: the files are read again on every click.</li>
+        <li>It does NOT notice when the CSV changes. Use "Clear cache" in the page menu (top right) after new data arrives.</li>
+      </ul>
+      <div class="scroll"><table>
+        <tr><th></th><th>Session state</th><th>Cache</th></tr>
+        <tr><td>Remembers</td><td>What this manager did: picks, shortlist</td><td>What a function returned: the data</td></tr>
+        <tr><td>Shared?</td><td>No, one per browser tab</td><td>Yes, every tab gets the same copy</td></tr>
+        <tr><td>Use it for</td><td>Choices that must survive clicks</td><td>Slow loads that give the same result</td></tr>
+      </table></div>
+    </div>
+  </details>
+  <details class="sec" id="t5">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">11:30 · 60 min</span><span class="topic">Topic: Streamlit dashboards · session state</span><h2>Challenge B: store drill-down and shortlist</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 2 (session state, caching), Challenge A (the tiles and charts).</p>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>The manager picks one store and a date range, sees that store's facts, and keeps a shortlist of stores to compare.</p></div>
+      <div class="card"><div class="k">Instructions</div>
+        <ol class="inst"><li><b>B1</b> <span class="st">D4</span> Keep only the rows between the two dates picked, both days included. Keep one store, or every store when "All stores" is picked.</li><li><b>B2</b> <span class="st">D4</span> For one store, give five facts as text: store type, assortment, competitor distance, in Promo2 or not, and sales rank among the 62 stores.</li><li><b>B3</b> <span class="st">D4</span> Add a store to a shortlist. No store twice. Keep at most 4 stores: when it is full, drop the oldest.</li><li><b>P4</b> <span class="st">D1</span> Read the sales files once, not on every click.</li><li><b>P5</b> <span class="st">D4</span> In the sidebar, let the manager pick a store (widget key <code>store</code>) and a date range (widget key <code>dates</code>, set at first to 1 Jan 2015 to 31 Jul 2015). Show only those rows. If only one date is picked, or no rows are left, show a message and stop.</li><li><b>P6</b> <span class="st">D4</span> When one store is picked, show its facts and an "Add to shortlist" button. Keep the shortlist in session state under the name <code>shortlist</code>, so it survives clicks. When it is not empty, show the compare table (<code>compare_stores</code> is given).</li></ol>
+        <p>Write B1, B2 and B3 in <code>src/dashboard_data.py</code>, in <code>filter_sales</code>, <code>store_card</code> and <code>add_to_shortlist</code>. Each docstring says exactly what to return. Write P4, P5 and P6 in <code>app/dashboard.py</code>, in the blocks with those labels.</p></div>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m pytest -q tests/test_dashboard_data.py tests/test_dashboard_page.py -k &quot;b1 or b2 or b3 or p5 or p6&quot;
+python -m streamlit run app/dashboard.py</pre>
+      <p>Expected:</p>
+<div class="out">8 passed, 7 deselected</div>
+      <p>In the browser, pick <b>Store 1</b> in the sidebar and keep the dates 1 Jan 2015 to 31 Jul 2015. You should see:</p>
+<div class="out">Store 1: key numbers
+Sales per day (EUR)   4,527    ↓ -1.1% vs 2014-07
+Customers per day     531
+Sales per customer    8.52
+Open store-days       175
+Store 1: facts
+Store type c · Assortment a · Competitor distance 1,270 m · In Promo2 no · Sales rank 54 of 62</div>
+      <p><b>Client question:</b> "Where does store 1 rank among the 62 stores?" Answer from your screen.</p>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>BQ1</b> Watch the terminal. Before P4, change the store 3 times. How many times is <code>D1 Data: reading the sales files from disk</code> printed? After P4, do the same. How many now?</li>
+        <li><b>BQ2</b> Pick store 1. Copy the 4 tile values and the sales rank.</li>
+        <li><b>BQ3</b> Pick store 76. Why is there no arrow under its sales tile? Why is that better than showing 0%?</li>
+        <li><b>BQ4</b> Add store 262, then store 1, to the shortlist. Then change the dates. Is the shortlist still there? Which line of P6 makes that work?</li>
+      </ol>
+    </div>
+  </details>
+  <details class="sec" id="t6">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">1:30 · 20 min</span><span class="topic">Topic: Chainlit chat UI · streaming responses</span><h2>Talk 3: Chainlit and streaming replies</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>The Day 6 assistant gives grounded answers with sources, but only in a terminal: <code>python -m app.ask "..."</code>. A manager needs a chat box, like any chat app.</span></div>
+      <div class="part">What Chainlit is</div>
+      <ul>
+        <li><b>Chainlit</b> turns a Python file into a chat window. Run <code>python -m chainlit run app/chat.py</code> and open <code>http://localhost:8000</code>.</li>
+        <li>You write functions, and a line starting with <code>@</code> above each one (a <b>decorator</b>) tells Chainlit when to call it.</li>
+      </ul>
+      <div class="scroll"><table>
+        <tr><th>Decorator</th><th>Chainlit calls it</th><th>Today you use it to</th></tr>
+        <tr><td><code>@cl.set_starters</code></td><td>When the chat window opens</td><td>Show 4 example questions as buttons</td></tr>
+        <tr><td><code>@cl.on_chat_start</code></td><td>Once, when a new chat starts</td><td>Start an empty history for this chat</td></tr>
+        <tr><td><code>@cl.on_message</code></td><td>Every time the manager sends a message</td><td>Answer the question</td></tr>
+      </table></div>
+      <ul>
+        <li><b>User session</b> (<code>cl.user_session</code>) is Chainlit's session state: a memory for one chat. Another manager's chat has its own.</li>
+        <li>A message can carry buttons under it. Chainlit calls them <b>actions</b>. Challenge 1 uses them.</li>
+        <li>Chainlit does NOT decide what to answer. Our Day 6 code does: Day 5 search finds 3 paragraphs, the grounded prompt answers only from them, Pydantic checks the reply.</li>
+      </ul>
+      <div class="part">Streaming: why the first word matters</div>
+      <p>A model writes its answer one token at a time (Day 3). <b>Streaming</b> means showing each piece the moment it arrives.</p>
+      <div class="scroll"><table>
+        <tr><th></th><th>Without streaming</th><th>With streaming</th></tr>
+        <tr><td>Model writes 20 tokens a second; the answer is 60 tokens</td><td>Blank screen for 60 ÷ 20 = 3 seconds, then all of it</td><td>First word after 1 ÷ 20 = 0.05 seconds, the rest appears as it is written</td></tr>
+        <tr><td>What the manager feels</td><td>"Is it broken?"</td><td>"It's answering."</td></tr>
+      </table></div>
+      <p>The total time is the same. Only the wait for the first word changes.</p>
+      <ul>
+        <li>In Chainlit: <code>await reply.stream_token(word)</code> adds one piece to the message on screen.</li>
+        <li>Today we use <b>replay</b> (Day 6 saved replies), so the full answer is ready at once. <code>stream_words()</code> cuts it into words so you can see streaming work. With a live model, the pieces come from the model itself.</li>
+        <li>Replay knows only the 33 test questions. Any other question gets a polite "offline" note.</li>
+      </ul>
+      <p class="not"><b><code>async</code> and <code>await</code>:</b> Chainlit functions start with <code>async def</code>. Put <code>await</code> in front of every Chainlit call that sends something. If you forget it, nothing appears on screen.</p>
+    </div>
+  </details>
+  <details class="sec" id="t7">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">1:50 · 70 min</span><span class="topic">Topic: Chainlit chat UI · streaming responses</span><h2>Challenge C: the chat window</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 3 (Chainlit, user session, streaming), Day 6 (<code>ask</code>, sources, refusals), Day 7 (<code>QuestionIn</code>).</p>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>The manager asks the assistant a question in a chat window and watches a sourced answer appear word by word.</p></div>
+      <div class="card"><div class="k">Instructions</div>
+        <ol class="inst"><li><b>C1</b> <span class="st">D5</span> Turn the checked answer into the text the manager sees: the answer, a blank line, then the sources. A refusal and a missing reply get the exact sentences in the docstring.</li><li><b>C2</b> <span class="st">D5</span> Hand the text back one word at a time, each word with the spaces after it. Joining the pieces must give back the exact text.</li><li><b>C3</b> <span class="st">D5</span> Answer one question: check it with Day 7 <code>QuestionIn</code>, find it in the 33 saved questions, ask the Day 6 assistant, and return the reply text and whether it was refused.</li><li><b>P7</b> <span class="st">D5</span> When the chat opens, show the 4 starter questions as buttons (<code>starter_questions()</code> gives them).</li><li><b>P8</b> <span class="st">D5</span> When a chat starts, give it an empty list in the user session under the name <code>history</code>.</li><li><b>P9</b> <span class="st">D5</span> For each message: get the answer, add the question and answer to <code>history</code>, stream the reply word by word, then send it.</li></ol>
+        <p>Write C1, C2 and C3 in <code>app/chat_logic.py</code>, in <code>format_reply</code>, <code>stream_words</code> and <code>answer_question</code>. Each docstring says exactly what to return. Write P7, P8 and P9 in <code>app/chat.py</code>, in the blocks with those labels.</p></div>
+      <h3 class="ph">Run it end to end</h3>
+<pre class="code">python -m pytest -q tests/test_chat_logic.py
+python -m chainlit run app/chat.py</pre>
+      <p>Expected in the terminal:</p>
+<div class="out">6 passed
+...
+Your app is available at http://localhost:8000</div>
+      <p>Open <code>http://localhost:8000</code>. You should see 4 starter buttons. Click <b>"Can I put on a promotion on a bank holiday?"</b>. The answer appears word by word:</p>
+<div class="out">No, not unless the regional manager approves it in writing [promo_rules.md &gt; Holidays and promotions].
+
+Sources: promo_rules.md &gt; Holidays and promotions</div>
+      <p class="fb">Run the chat in a second terminal, so the dashboard can keep running in the first. Stop it with Ctrl+C. After you change <code>app/chat.py</code>, stop and start it again.</p>
+      <p><b>Client question:</b> "Can my manager trust where this answer came from?" Answer in one sentence using what is on screen.</p>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>CQ1</b> Click all 4 starters. Which one is refused? Why is a refusal the right answer there?</li>
+        <li><b>CQ2</b> Type <code>hello there</code>. What comes back, and why?</li>
+        <li><b>CQ3</b> Type <code>hi</code>. What comes back, and which Day 7 code caused it?</li>
+        <li><b>CQ4</b> With replay, the whole answer is ready at once. So what does streaming change today, and what would it change with a live model?</li>
+      </ol>
+    </div>
+  </details>
+  <details class="sec" id="t8">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">3:15 · 60 min</span><span class="topic">Topic: Feedback buttons · logging</span><h2>Challenge 1: 👍 and 👎 on every answer</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 2 (session state), Talk 3 (decorators, user session, actions), Challenge C (P9 and the history list), Day 6 (JSON).</p>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Managers rate every chat answer with 👍 or 👎, and the dashboard shows how helpful the assistant has been.</p>
+        <p class="fb">One line of the log looks like this:</p>
+<div class="out">{&quot;time&quot;: &quot;2026-12-08 15:42:10&quot;, &quot;question&quot;: &quot;Can I put on a promotion on a bank holiday?&quot;, &quot;answer&quot;: &quot;No, not unless ...&quot;, &quot;rating&quot;: &quot;up&quot;}</div>
+      </div>
+      <div class="card"><div class="k">Your task</div>
+        <p>Work in pairs. Write your own Copilot prompts. The docstring of each function is the spec: replace its <code>raise NotImplementedError(...)</code> line.</p>
+        <div class="scroll"><table>
+          <tr><th>Step</th><th>Where</th><th>What it must do</th></tr>
+          <tr><td><b>F1</b></td><td><code>app/feedback.py</code>, <code>log_feedback</code></td><td>Add one line per rating to <code>results/feedback.jsonl</code></td></tr>
+          <tr><td><b>F2</b></td><td><code>app/feedback.py</code>, <code>load_feedback</code></td><td>Read the file back as a table</td></tr>
+          <tr><td><b>F3</b></td><td><code>app/feedback.py</code>, <code>feedback_summary</code></td><td>The numbers for the dashboard</td></tr>
+          <tr><td><b>F4</b></td><td><code>app/chat.py</code> and <code>app/dashboard.py</code></td><td>Two buttons, "👍 Helpful" and "👎 Not helpful", under every answer. Three tiles on the dashboard: "Answers rated", "Helpful", "Helpful %" <button class="ti" type="button" data-k="hp" aria-label="What is this?">i</button>. With no ratings, "Helpful %" says "no ratings yet".</td></tr>
+          <tr><td><b>F5</b></td><td><code>app/chat.py</code></td><td>A click logs that answer's question, answer and rating, then both buttons under it go away (one rating per answer), and the chat says "Thanks, feedback saved."</td></tr>
+        </table></div>
+        <p class="fb"><b>JSON Lines</b> (<code>.jsonl</code>): a text file with one JSON object per line. Adding a rating adds a line; nothing already there is rewritten.</p>
+      </div>
+      <div class="scroll"><table>
+        <tr><th>Step</th><th>Run</th><th>Expected</th></tr>
+        <tr><td>F1</td><td><code>python -m pytest -q tests/test_feedback.py -k f1</code></td><td><code>2 passed, 4 deselected</code></td></tr>
+        <tr><td>F2</td><td><code>python -m pytest -q tests/test_feedback.py -k f2</code></td><td><code>2 passed, 4 deselected</code></td></tr>
+        <tr><td>F3</td><td><code>python -m pytest -q tests/test_feedback.py -k f3</code></td><td><code>2 passed, 4 deselected</code></td></tr>
+        <tr><td>F4</td><td><code>python -m pytest -q tests/test_dashboard_page.py -k f4</code></td><td><code>1 passed, 4 deselected</code></td></tr>
+      </table></div>
+      <h3 class="ph">Run it end to end</h3>
+      <ol>
+        <li>Delete <code>results/feedback.jsonl</code> if it exists, so you start from zero.</li>
+        <li>Start the chat. Ask these 4 questions and rate them as shown. A correct refusal is helpful.</li>
+      </ol>
+      <div class="scroll"><table>
+        <tr><th>Question (click a starter or type it exactly)</th><th>Rate</th></tr>
+        <tr><td>Can I put on a promotion on a bank holiday?</td><td>👍</td></tr>
+        <tr><td>Who do I ask to open on a Sunday, and how early?</td><td>👍</td></tr>
+        <tr><td>What is the store manager's salary?</td><td>👍</td></tr>
+        <tr><td>How far ahead does the rota come out?</td><td>👎</td></tr>
+      </table></div>
+<pre class="code">python -m app.feedback
+python -m pytest -q</pre>
+      <p>Expected:</p>
+<div class="out">{&#x27;Answers rated&#x27;: 4, &#x27;Helpful&#x27;: 3, &#x27;Not helpful&#x27;: 1, &#x27;Helpful %&#x27;: 75}
+rating                                         question
+    up      Can I put on a promotion on a bank holiday?
+    up Who do I ask to open on a Sunday, and how early?
+    up              What is the store manager&#x27;s salary?
+  down            How far ahead does the rota come out?
+
+142 passed</div>
+      <p>Refresh the dashboard. The feedback tiles show <b>4</b>, <b>3</b> and <b>75%</b>.</p>
+      <p><b>Client question:</b> "How often does the assistant help my managers?" Answer from the dashboard.</p>
+      <h3 class="ph">Check questions</h3>
+      <ol>
+        <li><b>FQ1</b> Copy the summary line that <code>python -m app.feedback</code> printed.</li>
+        <li><b>FQ2</b> The rota answer got 👎. What should the team do about it? Aim for Level 4.</li>
+      </ol>
+      <div class="ladder">
+          <div><h3>Level 1</h3><p>Say what happened.</p></div>
+          <div><h3>Level 2</h3><p>Explain why, with evidence from your own output.</p></div>
+          <div><h3>Level 3</h3><p>Try one fix and show the new result.</p></div>
+          <div class="pick"><h3>Level 4</h3><p>Say what the fix costs, with numbers.</p></div>
+        </div>
+      <p><b>Done when</b> your FQ2 answer shows evidence from your own run, for example the 3 paragraphs the search found for the rota question, and the result of one change you tried.</p>
+    </div>
+  </details>
+  <details class="sec" id="t9">
+    <summary><span class="kind k-sim">Client simulation</span><span class="eyebrow">4:15 · 30 min</span><span class="topic">Topic: UX for business users</span><h2>Client simulation: the store manager tries your app</h2></summary>
+    <div class="body">
+      <p>The trainer plays a store manager who has never seen your app. Two teams at a time put their dashboard and chat on the projector. The manager uses it without help and thinks out loud.</p>
+      <div class="scroll"><table>
+        <tr><th>Be ready for</th><th>What a good team does</th></tr>
+        <tr><td>Numbers that don't match the manager's own report</td><td>Shows what the screen leaves out (closed days, dates) and where it says so.</td></tr>
+        <tr><td>"I don't understand this label"</td><td>Changes the label on the spot, in business words with units.</td></tr>
+        <tr><td>A wrong or empty answer in the chat</td><td>Shows the sources, explains the refusal, and shows the 👎 is logged.</td></tr>
+        <tr><td>A new request in the middle of the demo</td><td>Asks what decision it helps, then says what it would take and what it would cost.</td></tr>
+      </table></div>
+      <p>Write down every change the manager asks for. You fix the small ones before the show &amp; tell.</p>
+    </div>
+  </details>
+  <details class="sec" id="t10">
+    <summary><span class="kind k-sim">Show &amp; tell</span><span class="eyebrow">4:45 · 55 min</span><span class="topic">Topic: Capstone · UI demo</span><h2>Show &amp; tell: Performance Dashboard + AI Assistant</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>A store manager can use your dashboard and your assistant with no help from you.</p></div>
+      <p>Each team has 8 minutes. The manager does these 3 tasks on your app. You may not touch the keyboard.</p>
+      <ol>
+        <li>"How is store 1 doing this July compared with last July?"</li>
+        <li>"Put store 262 and store 1 side by side."</li>
+        <li>"Ask the assistant if I can run a promotion on a bank holiday, and tell it whether the answer helped."</li>
+      </ol>
+      <p>Then the client asks every team the same 3 questions:</p>
+      <ul>
+        <li>What beat it? (Which task was hardest for the manager, and why?)</li>
+        <li>What would you change?</li>
+        <li>What gets worse if you do?</li>
+      </ul>
+      <div class="part">Lab commit (inside this block)</div>
+<pre class="code">python -m pytest -q
+git status
+git add -A
+git commit -m &quot;Day 9: dashboard, chat and feedback&quot;</pre>
+      <p>Expected: <code>142 passed</code>. Before you commit, <code>git status</code> must not list <code>.env</code> or <code>results/feedback.jsonl</code>.</p>
+    </div>
+  </details>
+  <details class="sec" id="t11">
+    <summary><span class="kind k-quiz">Quiz</span><span class="eyebrow">5:40 · 20 min</span><span class="topic">Topic: Day 9 check · Day 10 preview</span><h2>Quiz and the Day 10 preview</h2></summary>
+    <div class="body">
+      <p>Read and answer. Do not run anything. Tap an answer to check it.</p>
+      <div id="quiz"></div>
+      <div class="stats" id="qscore"></div>
+      <div class="part">Day 10 preview: the API layer</div>
+      <p>Today the dashboard and the chat call our Python functions directly. Tomorrow you put those functions behind a web API with FastAPI: <code>/store/{id}/kpis</code> and <code>/ask</code>. Then the screens call the API, so a mobile app or another team can use the same numbers and answers.</p>
+    </div>
+  </details>
+  <details class="sec" id="tflow">
+    <summary><span class="eyebrow">Flow map</span><span class="topic">Topic: Day 9 stages</span><h2>Flow map: from data to feedback</h2></summary>
+    <div class="body">
+<div class="flow"><div class="fstep"><div class="fh"><span class="st">D1</span><b>Data</b><span class="mono fb">CSV files → 48,115 open store-days</span></div><div class="fy"><b>Enables:</b> Every screen uses the same rows (Day 8 exclusions).</div><div class="fn"><b>Does NOT:</b> Does not pick a store or dates.</div><div class="fg">Gap → Nobody can see it yet.</div></div><div class="farrow">↓</div><div class="fstep"><div class="fh"><span class="st">D2</span><b>KPIs</b><span class="mono fb">Rows → 4 numbers + change vs last year</span></div><div class="fy"><b>Enables:</b> One-glance answer: how is the store doing?</div><div class="fn"><b>Does NOT:</b> Does not say why sales moved.</div><div class="fg">Gap → Numbers need a page.</div></div><div class="farrow">↓</div><div class="fstep"><div class="fh"><span class="st">D3</span><b>Charts</b><span class="mono fb">Rows → trend and weekday charts</span></div><div class="fy"><b>Enables:</b> Shows the shape over time and across the week.</div><div class="fn"><b>Does NOT:</b> Does not compare stores.</div><div class="fg">Gap → Charts need a page.</div></div><div class="farrow">↓</div><div class="fstep"><div class="fh"><span class="st">D4</span><b>Page</b><span class="mono fb">Picks → filtered view, store card, shortlist</span></div><div class="fy"><b>Enables:</b> A manager reads it in a browser in 30 seconds.</div><div class="fn"><b>Does NOT:</b> Cannot answer questions about rules.</div><div class="fg">Gap → Questions in words need a chat.</div></div><div class="farrow">↓</div><div class="fstep"><div class="fh"><span class="st">D5</span><b>Chat</b><span class="mono fb">Question → grounded, sourced, streamed answer</span></div><div class="fy"><b>Enables:</b> Rules and data questions in plain words.</div><div class="fn"><b>Does NOT:</b> Does not know if the answer helped.</div><div class="fg">Gap → We need the manager's opinion.</div></div><div class="farrow">↓</div><div class="fstep"><div class="fh"><span class="st">D6</span><b>Feedback</b><span class="mono fb">Click → one log line → dashboard tiles</span></div><div class="fy"><b>Enables:</b> The client sees how helpful the assistant is.</div><div class="fn"><b>Does NOT:</b> Does not fix bad answers by itself.</div><div class="fg">Gap → Day 10: put it all behind an API.</div></div><div class="farrow">↓</div><div class="fstep fnext"><b>Next: Day 10</b><span>FastAPI: /health, /store/{id}/kpis and /ask. Day 11: tests and docs. Day 12: everything joined end to end.</span></div></div>
+    </div>
+  </details>
+  <details class="sec" id="twords">
+    <summary><span class="eyebrow">Words</span><span class="topic">Topic: Glossary</span><h2>Words used today</h2></summary>
+    <div class="body">
+<div class="scroll"><table><tr><th>Word</th><th>Meaning</th></tr><tr><td><b>Streamlit</b></td><td>A library that turns a Python file into a web page of numbers and charts.</td></tr><tr><td><b>Rerun</b></td><td>Streamlit runs the whole file again from the top after every click.</td></tr><tr><td><b>Widget</b></td><td>Something the manager can click or pick: a button, a store picker, a date picker.</td></tr><tr><td><b>Session state</b></td><td>A dictionary that survives reruns, one per browser tab. st.session_state.</td></tr><tr><td><b>Cache</b></td><td>A saved copy of what a function returned, so it is not worked out again. @st.cache_data.</td></tr><tr><td><b>KPI</b></td><td>Key performance indicator: one number that says how the business is doing.</td></tr><tr><td><b>Delta</b></td><td>The small arrow under a tile: the change against a comparison, here the same month last year.</td></tr><tr><td><b>Chainlit</b></td><td>A library that turns a Python file into a chat window.</td></tr><tr><td><b>Decorator</b></td><td>A line starting with @ above a function. It tells the library when to call the function.</td></tr><tr><td><b>Starter</b></td><td>An example question shown as a button when a chat opens.</td></tr><tr><td><b>User session</b></td><td>Chainlit's memory for one chat. cl.user_session.</td></tr><tr><td><b>Streaming</b></td><td>Showing the answer piece by piece as it is written, instead of all at the end.</td></tr><tr><td><b>Action</b></td><td>A button under a chat message. Clicking it calls a function you wrote.</td></tr><tr><td><b>JSON Lines</b></td><td>A text file with one JSON object per line (.jsonl). New lines are added at the end.</td></tr><tr><td><b>Replay</b></td><td>Day 6 saved model replies, so the app runs with no API key.</td></tr></table></div>
+    </div>
+  </details>
+</div>
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('details.sec')];
+  secs.forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) secs.forEach(o=>{ if(o!==d) o.open=false; }); }));
+  function go(id){ const t=document.getElementById(id); if(t&&t.classList.contains('sec')){ t.open=true; t.scrollIntoView({block:'start'}); } }
+  document.querySelectorAll('nav.toc a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); go(a.getAttribute('href').slice(1)); }));
+  window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  document.querySelectorAll('[data-go]').forEach(el=>{ const f=()=>go(el.dataset.go); el.addEventListener('click',f); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); f(); } }); });
+  if(location.hash) go(location.hash.slice(1));
+})();
+</script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const TIPS={
+    spd:'Sales per day = total sales ÷ open store-days. Store 1, Jan–Jul 2015: 792,306 ÷ 175 = 4,527 euros.',
+    spc:'Sales per customer = total sales ÷ total customers. Store 1, Jan–Jul 2015: 792,306 ÷ 92,955 = 8.52 euros.',
+    chg:'Change vs last year = this month ÷ same month last year − 1, × 100, using sales per store-day. All stores: July 2015 7,437 ÷ July 2014 7,368 − 1 = 0.009 → 0.9%.',
+    hp:'Helpful % = 👍 count ÷ all ratings × 100, rounded. 3 👍 out of 4 ratings: 3 ÷ 4 × 100 = 75%.'
+  };
+  const tip=document.createElement('div'); tip.className='tipbox'; tip.hidden=true; tip.setAttribute('role','tooltip'); document.body.appendChild(tip);
+  let cur=null;
+  function closeTip(){ tip.hidden=true; if(cur) cur.setAttribute('aria-expanded','false'); cur=null; }
+  function openTip(b){
+    if(cur&&cur!==b) closeTip(); cur=b; b.setAttribute('aria-expanded','true');
+    tip.textContent=TIPS[b.dataset.k]||''; tip.hidden=false;
+    const r=b.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight, vw=document.documentElement.clientWidth;
+    tip.style.left=Math.max(16,Math.min(r.left-8, vw-16-w))+'px';
+    tip.style.top=(r.bottom+8+h>window.innerHeight && r.top-8-h>0 ? r.top-8-h : r.bottom+8)+'px';
+  }
+  document.querySelectorAll('button.ti').forEach(b=>{
+    b.setAttribute('aria-expanded','false');
+    b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); cur===b ? closeTip() : openTip(b); });
+  });
+  document.addEventListener('click',e=>{ if(cur && !tip.contains(e.target)) closeTip(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeTip(); });
+  window.addEventListener('resize',closeTip);
+
+  const Q=[
+    {q:'A manager clicks a button. What does Streamlit run?',o:['Only the button\'s line','The whole file, from the top','Only the functions that changed'],a:1,e:'Every click causes a rerun of the whole file.'},
+    {q:'A shortlist is kept in a normal variable: shortlist = []. What happens after the next click?',o:['It keeps its stores','It is empty again','Streamlit saves it to disk'],a:1,e:'The rerun runs shortlist = [] again. Use st.session_state.'},
+    {q:'What does @st.cache_data do for load_kept()?',o:['Reads the CSV once and reuses the result','Saves the shortlist','Makes the CSV smaller'],a:0,e:'It keeps the returned table. Later reruns skip the disk.'},
+    {q:'Store 76 has no July 2014 data. What should the sales tile show for July 2015?',o:['An arrow of 0%','No arrow','An arrow of -100%'],a:1,e:'No data means no number. 0% would be a claim you can\'t back up.'},
+    {q:'Why compare July with July last year, not with June?',o:['It removes the season','It is faster to compute','June has no data'],a:0,e:'Months differ by season (Day 8). Same month last year takes that out.'},
+    {q:'With streaming, what gets shorter?',o:['The total time for the answer','The wait for the first word','The answer itself'],a:1,e:'The total time is the same. The first word appears much sooner.'},
+    {q:'Which Chainlit decorator runs every time the manager sends a message?',o:['@cl.on_chat_start','@cl.on_message','@cl.set_starters'],a:1,e:'on_chat_start runs once per chat; on_message runs for every message.'},
+    {q:'A manager clicks 👎 on a refusal that was correct. What does that tell the team?',o:['The model is broken','The manager expected an answer the documents do not give','Nothing: ignore it'],a:1,e:'It shows a gap between what managers ask and what the documents cover. Worth a look, not a panic.'}
+  ];
+  const box=$('quiz'); let sc=0, done=0;
+  Q.forEach((it,i)=>{
+    const d=document.createElement('div'); d.className='q';
+    const p=document.createElement('b'); p.textContent=(i+1)+'. '+it.q; d.appendChild(p);
+    const fb=document.createElement('div'); fb.className='fb';
+    it.o.forEach((t,j)=>{ const b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=t;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; done++;
+        if(j===it.a){ sc++; b.classList.add('right'); fb.textContent='Correct. '+it.e; } else { b.classList.add('wrong'); fb.textContent='Not quite. '+it.e; }
+        $('qscore').innerHTML='<span>score <b>'+sc+' / '+done+'</b></span>'+(done===Q.length?'<span>Done.</span>':''); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d);
+  });
+})();
+</script>
+</body></html>

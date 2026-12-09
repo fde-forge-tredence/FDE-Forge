@@ -1,0 +1,10 @@
+pandas>=2.2
+numpy>=1.26
+pydantic>=2.7
+pytest>=8.0
+google-genai>=1.0
+anthropic>=0.70
+plotly>=5.20
+streamlit>=1.40
+chainlit>=2.0
+opentelemetry-sdk<1.39   # chainlit needs this pin: newer versions break "import chainlit" (Dec 2026)

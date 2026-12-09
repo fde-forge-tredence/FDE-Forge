@@ -22,6 +22,7 @@ Your own lab work goes in your own lab repo, not here.
 | 6 | Thu 3 Dec | Prompt engineering, Copilot scope and review | [day6-learner.html](day06/day6-learner.html) | [day6-starter.zip](day06/day6-starter.zip) (unzip and work there; it has its own git history), or browse it in [day6-starter/](day06/day6-starter/). Finished early? [Stretch assignments](day06/day6-stretch.html) |
 | 7 | Fri 4 Dec | AI cost awareness, security basics | [day7-learner.html](day07/day7-learner.html) | [day7-starter.zip](day07/day7-starter.zip) (unzip and work there; it has its own git history) |
 | 8 | Mon 7 Dec | Exploratory data analysis, promotion analysis | [day8-learner.html](day08/day8-learner.html) | [day8-starter.zip](day08/day8-starter.zip) (unzip and work there; it has its own git history) |
+| 9 | Tue 8 Dec | Streamlit dashboard, Chainlit chat, feedback buttons | [day9-learner.html](day09/day9-learner.html) | [day9-starter.zip](day09/day9-starter.zip) (unzip and work there; it has its own git history), or browse it in [day9-starter/](day09/day9-starter/). Finished early? [Stretch assignments](day09/day9-stretch.html) |
 
 ## Run a lab's tests
 ```
