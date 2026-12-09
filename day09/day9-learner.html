@@ -534,31 +534,25 @@ Sources: promo_rules.md &gt; Holidays and promotions</div>
   <details class="sec" id="t8">
     <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">3:15 · 60 min</span><span class="topic">Topic: Feedback buttons · logging</span><h2>Challenge 1: 👍 and 👎 on every answer</h2></summary>
     <div class="body">
-      <p class="fb">You need: Talk 2 (session state), Talk 3 (decorators, user session, actions), Challenge C (P9 and the history list), Day 6 (JSON).</p>
+      <p class="fb">You need: Talk 2 (session state), Talk 3 (decorators, user session, actions), Challenge C (the chat and its history), Day 6 (JSON).</p>
+      <div class="problem"><b>Message from the Head of Retail</b>
+        <span>"I will only roll the assistant out to all 62 stores if I can see how often it helps. Let managers rate every answer as helpful or not helpful, with one tap. Keep every rating in a file I can open, with the question, the answer and the time. Put the totals on the dashboard, so I can see at a glance how helpful it has been. And don't let one answer be rated twice."</span></div>
       <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
-        <p>Managers rate every chat answer with 👍 or 👎, and the dashboard shows how helpful the assistant has been.</p>
-        <p class="fb">One line of the log looks like this:</p>
+        <p>Managers rate every chat answer, and the dashboard shows how helpful the assistant has been.</p>
+        <p class="fb">The client wants one line per rating in <code>results/feedback.jsonl</code>, like this:</p>
 <div class="out">{&quot;time&quot;: &quot;2026-12-08 15:42:10&quot;, &quot;question&quot;: &quot;Can I put on a promotion on a bank holiday?&quot;, &quot;answer&quot;: &quot;No, not unless ...&quot;, &quot;rating&quot;: &quot;up&quot;}</div>
-      </div>
-      <div class="card"><div class="k">Your task</div>
-        <p>Work in pairs. Write your own Copilot prompts. The docstring of each function is the spec: replace its <code>raise NotImplementedError(...)</code> line.</p>
-        <div class="scroll"><table>
-          <tr><th>Step</th><th>Where</th><th>What it must do</th></tr>
-          <tr><td><b>F1</b></td><td><code>app/feedback.py</code>, <code>log_feedback</code></td><td>Add one line per rating to <code>results/feedback.jsonl</code></td></tr>
-          <tr><td><b>F2</b></td><td><code>app/feedback.py</code>, <code>load_feedback</code></td><td>Read the file back as a table</td></tr>
-          <tr><td><b>F3</b></td><td><code>app/feedback.py</code>, <code>feedback_summary</code></td><td>The numbers for the dashboard</td></tr>
-          <tr><td><b>F4</b></td><td><code>app/chat.py</code> and <code>app/dashboard.py</code></td><td>Two buttons, "👍 Helpful" and "👎 Not helpful", under every answer. Three tiles on the dashboard: "Answers rated", "Helpful", "Helpful %" <button class="ti" type="button" data-k="hp" aria-label="What is this?">i</button>. With no ratings, "Helpful %" says "no ratings yet".</td></tr>
-          <tr><td><b>F5</b></td><td><code>app/chat.py</code></td><td>A click logs that answer's question, answer and rating, then both buttons under it go away (one rating per answer), and the chat says "Thanks, feedback saved."</td></tr>
-        </table></div>
         <p class="fb"><b>JSON Lines</b> (<code>.jsonl</code>): a text file with one JSON object per line. Adding a rating adds a line; nothing already there is rewritten.</p>
       </div>
-      <div class="scroll"><table>
-        <tr><th>Step</th><th>Run</th><th>Expected</th></tr>
-        <tr><td>F1</td><td><code>python -m pytest -q tests/test_feedback.py -k f1</code></td><td><code>2 passed, 4 deselected</code></td></tr>
-        <tr><td>F2</td><td><code>python -m pytest -q tests/test_feedback.py -k f2</code></td><td><code>2 passed, 4 deselected</code></td></tr>
-        <tr><td>F3</td><td><code>python -m pytest -q tests/test_feedback.py -k f3</code></td><td><code>2 passed, 4 deselected</code></td></tr>
-        <tr><td>F4</td><td><code>python -m pytest -q tests/test_dashboard_page.py -k f4</code></td><td><code>1 passed, 4 deselected</code></td></tr>
-      </table></div>
+      <div class="card"><div class="k">Files you will touch</div>
+        <div class="scroll"><table>
+          <tr><th>File</th><th>What it holds now</th></tr>
+          <tr><td><code>app/feedback.py</code></td><td>Three empty functions for writing, reading and counting ratings. Their docstrings say what each must return.</td></tr>
+          <tr><td><code>app/chat.py</code></td><td>Your chat window from Challenge C. Nothing about ratings yet.</td></tr>
+          <tr><td><code>app/dashboard.py</code></td><td>Your dashboard from Challenges A and B, with an empty spot at the bottom for the rating totals.</td></tr>
+          <tr><td><code>tests/test_feedback.py</code>, <code>tests/test_dashboard_page.py</code></td><td>The client's acceptance tests. Read them: they say exactly what the client will accept. Do not change them.</td></tr>
+        </table></div>
+        <p>Work in pairs. Plan first: decide what happens, in order, from a tap on a button to a number on the dashboard. Then build it.</p>
+      </div>
       <h3 class="ph">Run it end to end</h3>
       <ol>
         <li>Delete <code>results/feedback.jsonl</code> if it exists, so you start from zero.</li>
