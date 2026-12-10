@@ -233,6 +233,24 @@ details.stuck>summary{color:var(--am)}
 .layers div{border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--bg);font-size:.9rem}
 .layers .api{background:var(--cls);border-color:var(--cl)}
 .layers i{display:block;text-align:center;color:var(--muted);font-style:normal;font-family:var(--mono)}
+
+.avis{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--bg)}
+.avis button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.avis button:disabled{opacity:.4;cursor:default}
+.avis pre.code .hl{background:var(--ams);color:var(--am);font-weight:700}
+.avclock{font:700 1.4rem var(--mono)}
+.avstage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.avstage{grid-template-columns:1fr 1fr}}
+.avz{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:130px;display:flex;flex-direction:column;gap:6px}
+.avz h4{font-size:.78rem;color:var(--muted);font-weight:600}
+.avz.avw{border:2px solid var(--cl);background:var(--cls)} .avz.ava{border:2px dashed var(--am)}
+.avc{font-weight:700;border-radius:5px;padding:6px 8px;display:flex;justify-content:space-between;gap:6px;font-size:.88rem}
+.avc small{font-weight:500;font-size:.72rem}
+.avc.q{background:var(--bg);border:1px solid var(--line)} .avc.run{background:var(--cl);color:var(--surface)}
+.avc.stuck{background:var(--bads);color:var(--bad);border:2px solid var(--bad)} .avc.wt{background:var(--ams);color:var(--am)} .avc.dn{background:var(--oks);color:var(--ok)}
+.avidle{color:var(--muted);font-style:italic;font-size:.85rem}
+.avsay{background:var(--surface);border-left:4px solid var(--cl);padding:10px 12px;border-radius:4px;min-height:3.2em}
+.avsay.bad{border-left-color:var(--bad)}
 </style>
 </head>
 <body>
@@ -555,18 +573,51 @@ POST /ask -&gt; 200 OK
         <span>Monday morning, 9:00. Five managers open the phone app at once. Each <code>/ask</code> waits about 1 second for the model. Do they get answers after 1 second, or does the fifth wait 5 seconds? And who stops a stranger, or a script stuck in a loop, from calling 10,000 times?</span></div>
       <div class="part">Part 1: async endpoints</div>
       <ul>
-        <li>The API runs on one <b>event loop</b>: one line of work that switches between calls whenever a call is waiting.</li>
-        <li><code>async def</code> marks a function that can pause. <code>await</code> marks the place where it pauses and lets the loop serve other calls.</li>
+        <li>The API has <b>one worker</b>. It runs one call's code at a time.</li>
+        <li>When a call must wait, for the model or a file, <code>await</code> hands the worker to another call.</li>
+        <li>The <b>event loop</b> keeps the list of waiting calls. It gives the worker the next call that is ready.</li>
+        <li><code>async def</code> gives a call permission to step aside. <code>await</code> is the moment it steps aside, so the worker can serve the next call.</li>
+        <li>A call that has stepped aside is only a saved bookmark: the line it stopped at and its variables. It uses no worker. Its own code does nothing until its wait is over.</li>
         <li>On Day 9 you used <code>await</code> in Chainlit. Same idea here.</li>
       </ul>
+      <div class="part">See it: one worker, three calls</div>
+      <p>Calls A, B and C arrive together. Each needs the model, which takes 1 second. Press Next.</p>
+      <div class="avis">
+        <div class="row" role="group" aria-label="Which code"><button id="avA" class="on" type="button">With <code>await</code></button><button id="avS" type="button">With <code>time.sleep</code></button></div>
+        <pre class="code" id="avCode"></pre>
+        <div class="row"><span class="avclock" id="avClock">0.0 s</span><button id="avPrev" type="button">◀ Back</button><button id="avNext" type="button">Next ▶</button><button id="avReset" type="button">Start again</button><span class="fb" id="avCnt"></span></div>
+        <div class="avstage">
+          <div class="avz"><h4>Line (not started)</h4><div id="avQ"></div></div>
+          <div class="avz avw"><h4>The worker is serving</h4><div id="avW"></div></div>
+          <div class="avz ava"><h4>Stepped aside, waiting</h4><div id="avWait"></div></div>
+          <div class="avz"><h4>Done, reply sent</h4><div id="avD"></div></div>
+        </div>
+        <div class="avsay" id="avSay" aria-live="polite"></div>
+        <p class="fb"><b>Where the picture breaks:</b> a real worker switches in microseconds, so the 0.0 s steps happen at almost the same instant. And the worker serves whichever call's wait ends first, not who came first.</p>
+      </div>
       <p>Tiny worked example: 5 calls at the same moment. Each waits 1 second.</p>
       <div class="scroll"><table>
         <tr><th>Endpoint written as</th><th>What happens</th><th>All 5 done after</th></tr>
-        <tr><td><code>async def</code> + <code>await asyncio.sleep(1)</code></td><td>Call 1 pauses, the loop starts call 2, and so on. All 5 wait together.</td><td class="num">about 1 s</td></tr>
-        <tr><td><code>def</code> + <code>time.sleep(1)</code></td><td>FastAPI runs a normal <code>def</code> in a separate worker thread. All 5 wait together.</td><td class="num">about 1 s</td></tr>
-        <tr><td><code>async def</code> + <code>time.sleep(1)</code></td><td><code>time.sleep</code> can't pause for the loop. The loop is stuck for 1 s per call: 1 + 1 + 1 + 1 + 1.</td><td class="num">about 5 s</td></tr>
+        <tr><td><code>async def</code> + <code>await asyncio.sleep(1)</code></td><td>Call 1 reaches <code>await</code> and hands the worker to call 2, and so on. All 5 wait together.</td><td class="num">about 1 s</td></tr>
+        <tr><td><code>def</code> + <code>time.sleep(1)</code></td><td>FastAPI runs a plain <code>def</code> on a pool of helper threads (40 by default), one call per thread. Each thread is stuck for 1 s, but 5 threads wait side by side.</td><td class="num">about 1 s</td></tr>
+        <tr><td><code>async def</code> + <code>time.sleep(1)</code></td><td><code>time.sleep</code> has no <code>await</code>, so it never hands the worker over. The one worker is stuck for 1 s per call: 1 + 1 + 1 + 1 + 1.</td><td class="num">about 5 s</td></tr>
       </table></div>
-      <p><b>The rule:</b> inside <code>async def</code>, every wait must be <code>await</code>-ed. If a library only has a normal (blocking) call, use a plain <code>def</code> instead.</p>
+      <div class="part">Threads or async?</div>
+      <p>Two setups, picked by how you write the endpoint:</p>
+      <div class="scroll"><table>
+        <tr><th></th><th><code>async def</code> + <code>await</code></th><th>plain <code>def</code></th></tr>
+        <tr><td>Threads</td><td>1 worker</td><td>a pool of 40 threads</td></tr>
+        <tr><td>A waiting call is</td><td>a bookmark, using no worker</td><td>a thread, stuck until the wait ends</td></tr>
+        <tr><td>100 managers, 1 s wait each</td><td>all 100 wait together: about 1 s</td><td>40 + 40 + 20 in 3 rounds: about 3 s</td></tr>
+        <tr><td>Shared data, like a count per key</td><td>code switches only at <code>await</code>, so two calls never change it at the same moment</td><td>two threads can change it at the same moment, so it needs a lock</td></tr>
+      </table></div>
+      <p>Purpose of async: many calls can wait for the model at once, cheaply. If you skip it: past 40 waiting calls, the rest queue.</p>
+      <p><b>The rule:</b></p>
+      <ul>
+        <li>The library has an <code>await</code> version: use <code>async def</code> and <code>await</code> every wait.</li>
+        <li>The library only has a normal (blocking) call: use a plain <code>def</code>. The thread pool handles it.</li>
+        <li>Never put a blocking call inside <code>async def</code>. It stops every other call.</li>
+      </ul>
       <div class="part">Part 2: auth basics</div>
       <div class="scroll"><table>
         <tr><th>Word</th><th>Question it answers</th><th>Fails with</th></tr>
@@ -936,7 +987,7 @@ git commit -m &quot;Day 10: store API, keys, validation, rate limit, chat via AP
 <tr><td><b>API contract</b></td><td>The written promise to callers: paths, fields, codes, key rule.</td></tr>
 <tr><td><b>Response model</b></td><td>The Pydantic model a reply must fit. Set with <code>response_model=</code>.</td></tr>
 <tr><td><b>Dependency injection</b></td><td>The endpoint says what it needs with <code>Depends(...)</code>; FastAPI gets it and passes it in.</td></tr>
-<tr><td><b>Event loop</b></td><td>The one line of work that switches between calls while they wait.</td></tr>
+<tr><td><b>Event loop</b></td><td>Keeps the list of waiting calls and gives the one worker the next call that is ready.</td></tr>
 <tr><td><b>async / await</b></td><td><code>async def</code>: a function that can pause. <code>await</code>: the place it pauses.</td></tr>
 <tr><td><b>Blocking call</b></td><td>A wait that can't pause for the loop, like <code>time.sleep</code>. It holds every other call up.</td></tr>
 <tr><td><b>Authentication / authorization</b></td><td>Who are you (401 if no key)? Are you allowed in (403 if the key is not ours)?</td></tr>
@@ -985,4 +1036,42 @@ git commit -m &quot;Day 10: store API, keys, validation, rate limit, chat via AP
   window.addEventListener('resize',closeTip);
 })();
 </script>
+<script>{
+const CODE={a:'async def ask():\n    check_the_question()\n    answer = <span class="hl">await</span> call_model()   # 1 s\n    return answer',
+s:'async def ask():\n    check_the_question()\n    answer = <span class="hl">time.sleep(1)</span>      # 1 s, no await\n    return answer'};
+const A=[
+{t:0,q:'ABC',w:null,a:'',d:'',s:'Three calls arrive. The worker is free.'},
+{t:0,q:'BC',w:['A','run'],a:'',d:'',s:'The worker starts A and checks the question.'},
+{t:0,q:'BC',w:null,a:'A',d:'',s:'A reaches <code>await</code>. A steps aside to wait for the model. The worker is free again.'},
+{t:0,q:'C',w:['B','run'],a:'A',d:'',s:'The worker starts B. This is "handing the worker to another call".'},
+{t:0,q:'C',w:null,a:'AB',d:'',s:'B reaches <code>await</code> and steps aside too.'},
+{t:0,q:'',w:['C','run'],a:'AB',d:'',s:'The worker starts C.'},
+{t:0,q:'',w:null,a:'ABC',d:'',s:'C steps aside. All three wait for the model at the same time. The worker has nothing to do.'},
+{t:1,q:'',w:['A','run'],a:'BC',d:'',s:'1 second later, A\'s answer is back. The worker picks A up again and sends its reply.'},
+{t:1,q:'',w:['B','run'],a:'C',d:'A',s:'Then B, straight away.'},
+{t:1,q:'',w:['C','run'],a:'',d:'AB',s:'Then C.'},
+{t:1,q:'',w:null,a:'',d:'ABC',s:'All three done after about 1 second.'}];
+const S=[
+{t:0,q:'ABC',w:null,a:'',d:'',s:'Three calls arrive. The worker is free.'},
+{t:0,q:'BC',w:['A','run'],a:'',d:'',s:'The worker starts A and checks the question.'},
+{t:0,q:'BC',w:['A','stuck'],a:'',d:'',s:'A reaches <code>time.sleep(1)</code>. There is no <code>await</code>, so A does not step aside. The worker is stuck with A. B and C stand in line.',bad:1},
+{t:1,q:'BC',w:null,a:'',d:'A',s:'After 1 second A is done. Only now is the worker free.'},
+{t:1,q:'C',w:['B','stuck'],a:'',d:'A',s:'The worker starts B and is stuck again for 1 second.',bad:1},
+{t:2,q:'C',w:['C','stuck'],a:'',d:'AB',s:'B done at 2 seconds. Now C, stuck for 1 more second.',bad:1},
+{t:3,q:'',w:null,a:'',d:'ABC',s:'All three done after 3 seconds. With 5 calls it would be 5 seconds.',bad:1}];
+let mode='a',i=0;const $=id=>document.getElementById(id);
+if($('avCode')){
+const chips=(s,c,l)=>s.split('').map(x=>`<div class="avc ${c}">Call ${x}<small>${l}</small></div>`).join('')||'<div class="avidle">empty</div>';
+const draw=()=>{const L=mode==='a'?A:S,st=L[i];
+$('avCode').innerHTML=CODE[mode];$('avClock').textContent=st.t.toFixed(1)+' s';
+$('avQ').innerHTML=chips(st.q,'q','in line');
+$('avW').innerHTML=st.w?`<div class="avc ${st.w[1]}">Call ${st.w[0]}<small>${st.w[1]==='stuck'?'stuck, sleeping':'running code'}</small></div>`:'<div class="avidle">free</div>';
+$('avWait').innerHTML=chips(st.a,'wt','waiting');$('avD').innerHTML=chips(st.d,'dn','done');
+$('avSay').innerHTML=st.s;$('avSay').className='avsay'+(st.bad?' bad':'');
+$('avCnt').textContent=`Step ${i+1} of ${L.length}`;$('avPrev').disabled=i===0;$('avNext').disabled=i===L.length-1;};
+const setMode=m=>{mode=m;i=0;$('avA').classList.toggle('on',m==='a');$('avS').classList.toggle('on',m==='s');draw();};
+$('avA').addEventListener('click',()=>setMode('a'));$('avS').addEventListener('click',()=>setMode('s'));
+$('avNext').addEventListener('click',()=>{i++;draw()});$('avPrev').addEventListener('click',()=>{i--;draw()});$('avReset').addEventListener('click',()=>{i=0;draw()});
+draw();}
+}</script>
 </body></html>
