@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FDE Forge Day 11</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+
+/* Layout: lab-notebook column on graph paper, shared with Days 1–5 so the course reads as one set */
+:root{
+  --bg:#f6f7f4; --grid:#e3e7e1; --surface:#ffffff; --ink:#18232e; --muted:#5b6670; --line:#d4dad6;
+  --cl:#0e7c6b; --cls:#d7efe9; --op:#6b4fbf; --ops:#e8e2f7; --am:#a15c00; --ams:#f5e6cf; --ok:#1f7a3a; --oks:#dcefe1; --bad:#b3261e; --bads:#f7dedb;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171c; --grid:#1b242b; --surface:#172027; --ink:#e6ecef; --muted:#9aa7b0; --line:#2a363f;
+  --cl:#4fd1b5; --cls:#143a34; --op:#b4a2f0; --ops:#2a2342; --am:#f0b35a; --ams:#3a2a12; --ok:#6fd08c; --oks:#16301f; --bad:#ff8a80; --bads:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem)} h2{font-size:1.45rem} h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+ul,ol{margin:0;padding-left:20px;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bench{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.part{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cl);border-top:2px solid var(--cl);padding-top:8px;margin-top:8px}
+.problem{background:var(--ams);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.problem b{font-family:var(--display);color:var(--am)}
+.analogy{border-left:3px solid var(--cl);padding:6px 0 6px 14px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.analogy b,.real b{font-family:var(--display)}
+.breaks{font-size:.93rem;color:var(--muted)} .breaks b{color:var(--bad)}
+.real{border-left:3px solid var(--am);padding:6px 0 6px 14px;max-width:72ch}
+.not{font-size:.93rem;color:var(--muted);max-width:72ch} .not b{color:var(--ink)}
+.mono{font-family:var(--mono)} .fb{font-size:.92rem;color:var(--muted)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 .9rem var(--body);padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>*,.grid3>*{min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.hl{background:var(--bads);color:var(--bad);font-weight:600}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* day strip */
+.day{display:grid;grid-template-columns:1fr 2fr 2fr 3fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.day>div{padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.day>div+div{border-left:1px dashed var(--line)}
+.day .h{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.d1{background:var(--cls)} .d2{background:var(--ops)} .d3{background:var(--ams)} .d4{background:var(--oks)}
+@media (max-width:620px){.day{grid-template-columns:1fr 1fr}.day>div+div{border-left:0}.day>div:nth-child(n+3){border-top:1px dashed var(--line)}}
+/* sprints */
+.sprints{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sprints button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0}
+.sprints button small{font-family:var(--mono);font-size:.7rem;opacity:.8}
+@media (max-width:620px){.sprints{grid-template-columns:1fr 1fr}}
+.panel{border:1px dashed var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.quote{font-family:var(--display);font-size:1.1rem}
+/* sorter */
+.sort{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sq .row button{padding:5px 10px;font-size:.82rem}
+.sq.right{border-color:var(--ok)} .sq.wrong{border-color:var(--bad)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.phases button{padding:8px 6px;font-size:.82rem;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;min-width:0}
+.phases button small{font-family:var(--mono);font-size:.66rem;opacity:.75}
+.phases.sdlc button{border-style:dashed}
+@media (max-width:620px){.phases{grid-template-columns:repeat(3,1fr)}}
+.timebar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.timebar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;color:var(--surface);white-space:nowrap;overflow:hidden;transition:flex-basis .3s}
+@media (prefers-reduced-motion:reduce){.timebar div{transition:none}}
+.tb-w{background:var(--op)} .tb-r{background:var(--cl)} .tb-t{background:var(--am)}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media (max-width:520px){.tl{grid-template-columns:1fr}}
+/* diff */
+.diff{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow-x:auto;background:var(--bg)}
+.diff .file{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dl{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:2px 10px;background:transparent;font:inherit;white-space:pre;color:var(--ink);cursor:pointer}
+.dl.add{background:color-mix(in srgb,var(--ok) 10%,transparent)} .dl.del{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.dl.flag{outline:2px solid var(--am);outline-offset:-2px}
+.dl.hit{outline:2px solid var(--ok);outline-offset:-2px}
+.dl.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+.dl.ctx{cursor:default;color:var(--muted)}
+/* code */
+pre.code{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0;overflow-x:auto;white-space:pre}
+.code .c{color:var(--muted)} .code .n{color:var(--cl);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{font-size:.82rem;padding:6px 10px}
+/* context */
+.ctxgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:680px){.ctxgrid{grid-template-columns:1fr}}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk input{margin-top:4px;accent-color:var(--cl)}
+.meter{height:10px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--bg)}
+.meter div{height:100%;background:var(--cl);transition:width .25s}
+.pill{font-family:var(--mono);font-size:.7rem;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pill.c{background:var(--cls);color:var(--cl)} .pill.o{background:var(--ops);color:var(--op)} .pill.a{background:var(--ams);color:var(--am)}
+.tag{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:8px;padding-block:14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.opt{text-align:left;background:var(--bg)}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:.85rem;color:var(--muted)} .stats b{color:var(--ink)}
+details{border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;font-weight:600} details>*+*{margin-top:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+.todo input{margin-top:5px;accent-color:var(--cl)}
+.todo .who{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+a{color:var(--cl)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+/* Day 4 additions */
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:.86rem}
+.bar .lab{display:flex;flex-direction:column;min-width:0}
+.bar .lab small{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.bar .bt{height:18px;border:1px solid var(--line);border-radius:3px;background:var(--bg);overflow:hidden}
+.bar .bt div{height:100%;transition:width .25s}
+.bar .num{text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 80px}.bar .bt{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){.bar .bt div,.meter div{transition:none}}
+.ctl{display:flex;flex-direction:column;gap:4px;font-size:.88rem;min-width:0}
+.ctl input[type=range]{width:100%;accent-color:var(--cl)}
+.ctl input[type=number]{font:500 .9rem var(--mono);padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.verdict{font-family:var(--display);font-size:1.02rem}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fams button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0}
+.fams button small{font-family:var(--mono);font-size:.68rem;opacity:.8}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.path span{padding:6px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+.path span.you{background:var(--ams);border-color:var(--am)} .path span.gw{background:var(--ops);border-color:var(--op)}
+.path span.pv{background:var(--cls);border-color:var(--cl)} .path span.lo{background:var(--oks);border-color:var(--ok)}
+.path i{font-style:normal;color:var(--muted);font-family:var(--mono)}
+pre.code .hl{background:var(--ams);color:var(--ink);border-radius:2px}
+pre.code .chg{background:var(--oks);outline:1px solid var(--ok)}
+.mxwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media (max-width:720px){.mxwrap{grid-template-columns:1fr}}
+.mx{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;max-width:420px;width:100%}
+.mx .qd{position:absolute;width:50%;height:50%;padding:8px;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.mx .qd.tl{left:0;top:0;background:var(--oks)} .mx .qd.tr{right:0;top:0;background:var(--cls);text-align:right}
+.mx .qd.bl{left:0;bottom:0;display:flex;align-items:flex-end} .mx .qd.br{right:0;bottom:0;background:var(--bads);display:flex;align-items:flex-end;justify-content:flex-end}
+.mx .dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;color:#fff;font:600 .8rem var(--mono);display:flex;align-items:center;justify-content:center;transition:left .2s,top .2s;box-shadow:0 0 0 2px var(--surface)}
+@media (prefers-reduced-motion:reduce){.mx .dot{transition:none}}
+.mxax{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--muted);max-width:420px}
+.idea{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.idea .n{width:24px;height:24px;border-radius:50%;color:#fff;font:600 .78rem var(--mono);display:flex;align-items:center;justify-content:center}
+.idea .sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.idea label{font-size:.8rem;display:flex;flex-direction:column}
+.idea input{accent-color:var(--cl)}
+.step{padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.step.done{border-color:var(--cl)}
+.outcome{padding:12px 14px;border-radius:6px;background:var(--cls);border:1px solid var(--cl)}
+.outcome.stop{background:var(--ams);border-color:var(--am)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ladder>div{padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--bg)}
+.ladder>div+div{border-left:1px dashed var(--line)}
+.ladder>div.pick{background:var(--cls);outline:2px solid var(--cl);outline-offset:-2px}
+.ladder h3{font-size:.98rem}
+.ladder .ex{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+@media (max-width:680px){.ladder{grid-template-columns:1fr}.ladder>div+div{border-left:0;border-top:1px dashed var(--line)}}
+.ans{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;white-space:pre-wrap}
+
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:0}
+details.sec>summary{cursor:pointer;list-style:none;padding:16px 22px;display:flex;gap:10px 12px;align-items:baseline;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"+";font-family:var(--mono);color:var(--cl);width:1ch}
+details.sec[open]>summary::before{content:"–"}
+details.sec>summary h2{min-width:0;flex-basis:100%;font-size:1.3rem}
+summary:focus-visible{outline:2px solid var(--cl);outline-offset:2px}
+.body{padding:0 22px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kind{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.k-talk{color:var(--op);background:var(--ops)} .k-guided{color:var(--cl);background:var(--cls)} .k-chal{color:var(--am);background:var(--ams)}
+.k-quiz{color:var(--ok);background:var(--oks)} .k-sim{color:var(--bad);background:var(--bads)} .k-check{color:var(--muted);background:var(--bg)}
+.topic{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.04em;padding:2px 9px;border-radius:99px;border:1px dashed var(--muted);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.88rem;color:var(--muted)}
+h3.ph{font-size:1.2rem} h4{font-family:var(--display);font-size:1rem;margin:0;line-height:1.25}
+.card .k{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.out{font-family:var(--mono);font-size:.8rem;border:1px dashed var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+pre.code{margin:0;padding:12px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-size:.8rem;line-height:1.55;overflow-x:auto;white-space:pre}
+.stages{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:.78rem}
+.stages span{padding:3px 9px;border-radius:4px;background:var(--cls);color:var(--cl);border:1px solid var(--cl)}
+.stages i{color:var(--muted);font-style:normal}
+.st{font-family:var(--mono);font-size:.7rem;padding:1px 6px;border-radius:3px;background:var(--cls);color:var(--cl);white-space:nowrap}
+td code,li code{overflow-wrap:anywhere}
+code,pre,.out,.mono,.num{font-variant-ligatures:none}
+details.recap{border:1px dashed var(--cl);border-radius:6px;padding:10px 14px;background:var(--bg)}
+details.recap>summary{color:var(--cl)}
+button.ti{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border-radius:50%;border:1px solid var(--cl);background:var(--cls);color:var(--cl);font:italic 700 .72rem/1 Georgia,serif;vertical-align:middle;cursor:pointer;text-transform:none;letter-spacing:0}
+button.ti[aria-expanded=true]{background:var(--cl);color:var(--surface)}
+.tipbox{position:fixed;z-index:50;width:min(340px,calc(100vw - 32px));padding:10px 12px;border:1px solid var(--cl);border-left:4px solid var(--cl);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);background:var(--surface);color:var(--ink);font:400 .85rem/1.5 var(--mono);text-transform:none;letter-spacing:0;white-space:normal}
+.tipbox[hidden]{display:none}
+.stagelink{cursor:pointer}
+.flow{display:flex;flex-direction:column;gap:4px}
+.fstep{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.fstep.fnext{border-style:dashed;border-color:var(--cl)}
+.fh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.fy{font-size:.92rem} .fy b{color:var(--ok)} .fn{font-size:.92rem} .fn b{color:var(--bad)}
+.fg{font-size:.85rem;font-family:var(--mono);color:var(--am)}
+.farrow{text-align:center;color:var(--muted);font-family:var(--mono);line-height:1}
+
+.how{border:1px solid var(--op);background:var(--ops);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.how b{font-family:var(--display);color:var(--op)}
+.cp{border:1px solid var(--cl);border-radius:6px;overflow:hidden;background:var(--bg)}
+.cp .k{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--cl);background:var(--cls);padding:6px 12px}
+.cp pre.code{border:0;border-radius:0;white-space:pre-wrap}
+details.stuck{border:1px dashed var(--am);border-radius:6px;padding:10px 14px;background:var(--bg)}
+details.stuck>summary{color:var(--am)}
+.client{border-left:3px solid var(--bad);padding:6px 0 6px 14px;font-family:var(--display)}
+
+#calc input{width:100%;font:500 .9rem var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.golden{border:2px solid var(--bad);background:var(--bads);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.golden>b{font-family:var(--display);color:var(--bad);font-size:1.05rem}
+.golden ol{margin:0}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big2>div{border-radius:6px;padding:14px;font-family:var(--display);font-size:1.15rem;line-height:1.35}
+.big2 .no{background:var(--bads);border:2px solid var(--bad)}
+.big2 .yes{background:var(--oks);border:2px solid var(--ok)}
+.big2 small{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+@media (max-width:560px){.big2{grid-template-columns:1fr}}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.status div{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--bg);display:flex;flex-direction:column;gap:2px;font-size:.86rem}
+.status b{font-family:var(--mono)}
+.layers{display:flex;flex-direction:column;gap:6px;max-width:520px}
+.layers div{border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--bg);font-size:.9rem}
+.layers .api{background:var(--cls);border-color:var(--cl)}
+.layers i{display:block;text-align:center;color:var(--muted);font-style:normal;font-family:var(--mono)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">FDE Forge · Day 11 · Thu 10 Dec · Sprint 1</div>
+    <h1>Prove it works, then make it repeatable</h1>
+    <p>The client's QA lead says: <b>"No tests, no release. And I don't trust a test or a README just because Copilot wrote it."</b> Today you write tests that catch real bugs, measure how much of the code they run, stop anyone changing the client's tests, check every line of the docs against the code, and turn your team's way of working into two reusable Copilot skills.</p>
+    <p>Open one section at a time. Every lab says what you end with, what to run and what you should see.</p>
+    <div class="legend"><span class="kind k-talk">Talk</span><span>trainer explains</span><span class="kind k-chal">Challenge</span><span>pairs work alone</span><span class="kind k-sim">Client simulation</span><span>the trainer plays the client</span><span class="kind k-sim">Show &amp; tell</span><span>teams demo</span><span class="kind k-check">Checkpoint</span><span>commit and review</span></div>
+    <p class="fb">Today's work goes through 6 stages. Tap the strip to open the flow map.</p>
+    <div class="stages stagelink" aria-label="Today's stages" role="link" tabindex="0" data-go="tflow"><span>Q1 Edge cases</span><i>→</i><span>Q2 Tests</span><i>→</i><span>Q3 Coverage</span><i>→</i><span>Q4 Gate</span><i>→</i><span>Q5 Docs</span><i>→</i><span>Q6 Skills</span></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#t0">Plan</a><a href="#t1">Client brief</a><a href="#t2">Talk 1</a><a href="#t3">Challenge A</a><a href="#t4">Talk 2</a><a href="#t5">Challenge B</a><a href="#t6">Challenge 1</a><a href="#t7">Talk 3</a><a href="#t8">Challenge C</a><a href="#t9">Talk 4</a><a href="#t10">Challenge 2</a><a href="#t11">Client simulation</a><a href="#t12">Show &amp; tell</a><a href="#t13">Checkpoint</a><a href="#tflow">Flow map</a><a href="#twords">Words</a>
+    </nav>
+  </header>
+
+  <details class="sec" id="t0" open>
+    <summary><span class="eyebrow">Before 9:30</span><span class="topic">Topic: Day plan · setup</span><h2>Today's plan and setup</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Time</th><th>Type</th><th>Block</th><th>Stage</th></tr>
+        <tr><td class="num">9:30–9:45</td><td><span class="kind k-talk">Talk</span></td><td>The client brief</td><td></td></tr>
+        <tr><td class="num">9:45–10:05</td><td><span class="kind k-talk">Talk</span></td><td>Talk 1: tests that catch real bugs</td><td>Q1, Q2</td></tr>
+        <tr><td class="num">10:05–11:05</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge A: tests for the row validator</td><td>Q1, Q2</td></tr>
+        <tr><td class="num">11:05–11:20</td><td colspan="3">Break</td></tr>
+        <tr><td class="num">11:20–11:40</td><td><span class="kind k-talk">Talk</span></td><td>Talk 2: coverage, the CI gate and locked tests</td><td>Q3, Q4</td></tr>
+        <tr><td class="num">11:40–12:30</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge B: coverage report and CI gate</td><td>Q3, Q4</td></tr>
+        <tr><td class="num">12:30–1:30</td><td colspan="3">Lunch</td></tr>
+        <tr><td class="num">1:30–2:15</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge 1: tests for the API layer</td><td>Q1–Q3</td></tr>
+        <tr><td class="num">2:15–2:30</td><td><span class="kind k-talk">Talk</span></td><td>Talk 3: docs, commit messages and PR descriptions</td><td>Q5</td></tr>
+        <tr><td class="num">2:30–3:10</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge C: docs checked against the code</td><td>Q5</td></tr>
+        <tr><td class="num">3:10–3:25</td><td colspan="3">Break</td></tr>
+        <tr><td class="num">3:25–3:45</td><td><span class="kind k-talk">Talk</span></td><td>Talk 4: SKILL.md, reusable Copilot skills</td><td>Q6</td></tr>
+        <tr><td class="num">3:45–4:45</td><td><span class="kind k-chal">Challenge</span></td><td>Challenge 2: two team skills</td><td>Q6</td></tr>
+        <tr><td class="num">4:45–5:15</td><td><span class="kind k-sim">Client simulation</span></td><td>The QA lead pushes back</td><td>All</td></tr>
+        <tr><td class="num">5:15–5:45</td><td><span class="kind k-sim">Show &amp; tell</span></td><td>Each team shows its quality evidence</td><td></td></tr>
+        <tr><td class="num">5:45–6:00</td><td><span class="kind k-check">Checkpoint</span></td><td>Coverage report, skill review record, commit, and the Day 12 preview</td><td></td></tr>
+      </table></div>
+      <div class="part">Setup (before 9:30)</div>
+      <ol>
+        <li>Unzip <code>day11-starter.zip</code>. In VS Code: File → Open Folder → <code>day11-starter</code>.</li>
+        <li>Check you opened the right folder: it must hold <code>requirements.txt</code>, <code>src</code>, <code>app</code>, <code>sql</code> and <code>docs</code>. Windows "Extract All" often makes <code>day11-starter\day11-starter\</code>. If you see only another <code>day11-starter</code> folder inside, open that inner one.</li>
+        <li>Open the terminal (Ctrl+`) and run:</li>
+      </ol>
+<pre class="code">python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m pytest -q</pre>
+      <p>Expected last line:</p>
+<div class="out">14 failed, 210 passed</div>
+      <ul>
+        <li>The 210 that pass are the Day 10 tests, the client's Day 6 tests and 8 tests Copilot wrote yesterday. The 14 that fail are the client's Day 11 checks in <code>tests/test_day11_checks.py</code>. They turn green as you finish each block.</li>
+        <li>One new library today: <b>pytest-cov</b>, which measures coverage. It is in <code>requirements.txt</code>. No model key needed.</li>
+        <li>Mac or Linux: use <code>source .venv/bin/activate</code> on line 2.</li>
+      </ul>
+      <p>Copy <code>.env.example</code> to a new file <code>.env</code>. As on Day 10, make up one key and put the same text on both lines <code>STORE_API_KEYS=</code> and <code>STORE_API_KEY=</code>.</p>
+      <div class="part">Today's files</div>
+      <div class="scroll"><table>
+        <tr><th>File</th><th>What it holds</th><th>Used in</th></tr>
+        <tr><td><code>src/validate.py</code></td><td>The row validator from Day 6, with two new client rules. Finished and correct: you test it, you don't change it.</td><td>Challenge A</td></tr>
+        <tr><td><code>tests/test_validate_edges.py</code></td><td>8 tests Copilot wrote yesterday. Not reviewed.</td><td>Challenge A</td></tr>
+        <tr><td><code>scripts/check_tests.py</code></td><td>Plants one bug at a time into the code and tells you which bugs your tests catch.</td><td>Challenges A, 1</td></tr>
+        <tr><td><code>.coveragerc</code></td><td>What the coverage report measures, and what it leaves out and why.</td><td>Challenge B</td></tr>
+        <tr><td><code>scripts/check_locked.py</code>, <code>config/locked_files.json</code></td><td>Checks that no UAT-locked file has changed.</td><td>Challenge B</td></tr>
+        <tr><td><code>app/api.py</code>, <code>app/api_logic.py</code></td><td>New: <code>GET /store/{store_id}/days</code>, added by the mobile team last night. No tests.</td><td>Challenge 1</td></tr>
+        <tr><td><code>README.md</code></td><td>A README Copilot drafted. Not checked.</td><td>Challenge C</td></tr>
+        <tr><td><code>scripts/check_docs.py</code></td><td>Checks docstrings, the data dictionary and the README's paths and commands.</td><td>Challenge C</td></tr>
+        <tr><td><code>docs/claim_check.md</code>, <code>docs/pr_summary.md</code></td><td>Tables to fill in.</td><td>Challenge C, Checkpoint</td></tr>
+        <tr><td><code>sql/</code>, <code>src/sql_runner.py</code></td><td>Two SQL files the data team wrote in a hurry, and the code that runs them on the store data.</td><td>Challenge 2</td></tr>
+        <tr><td><code>scripts/check_skills.py</code>, <code>docs/skill_review.md</code></td><td>Checks each SKILL.md has every part. The review record to fill in.</td><td>Challenge 2</td></tr>
+        <tr><td><code>tests/test_day11_checks.py</code> and every other file in <code>tests/</code> except the two above</td><td>The client's acceptance tests. Do not change. They are UAT-locked.</td><td>All day</td></tr>
+      </table></div>
+    </div>
+  </details>
+
+  <details class="sec" id="t1">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:30 · 15 min</span><span class="topic">Topic: Client brief · testing and documentation</span><h2>The client brief</h2></summary>
+    <div class="body">
+      <div class="card"><div class="k">Message from the client's QA lead</div>
+        <p class="quote">"Your API goes to the mobile team on Monday. First, I need proof that it works.</p><p class="quote">Last month another vendor said 'all tests pass'. But their tests didn't check the results. Copilot also changed one of our tests to make it pass. And their README was wrong.</p><p class="quote">So I want five things:"</p></div>
+      <div class="scroll"><table>
+        <tr><th>The client asks</th><th>You build</th></tr>
+        <tr><td>Tests that catch real mistakes</td><td>Tests for the data checks and the new endpoint</td></tr>
+        <tr><td>How much of the code is tested</td><td>A coverage report showing 70% or more</td></tr>
+        <tr><td>Nobody changes our tests</td><td>A check that fails if a client test changes</td></tr>
+        <tr><td>Docs we can trust</td><td>A README and docs, every line checked</td></tr>
+        <tr><td>Every team works the same way</td><td>Two Copilot skill files</td></tr>
+      </table></div>
+      <p><b>UAT</b> (user acceptance testing): the client runs their own tests and signs off. A <b>UAT-locked</b> file is one the client signed off. Changing it means the sign-off no longer holds.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="t2">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">9:45 · 20 min</span><span class="topic">Topic: Unit-test generation · edge cases</span><h2>Talk 1: tests that catch real bugs</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>The client's 9 tests for <code>validate_sales</code> all pass, and they run every line of <code>src/validate.py</code>. Now plant 10 small, realistic mistakes in the code, one at a time. The client's tests notice only 4 of them. The other 6 would ship.</span></div>
+<pre class="code">python -m scripts.check_tests client</pre>
+<div class="out">Checking tests/test_validate.py
+  Step 1, real code: 9 passed
+  Step 2, planted bugs:
+    Bug V1 MISSED
+    Bug V2 MISSED
+    Bug V3 caught
+    Bug V4 caught
+    Bug V5 MISSED
+    Bug V6 MISSED
+    Bug V7 caught
+    Bug V8 caught
+    Bug V9 MISSED
+    Bug V10 MISSED
+Planted bugs caught: 4 of 10</div>
+      <div class="part">What a test is</div>
+      <p>A <b>unit test</b> checks one function with one small input. It has three parts:</p>
+      <div class="scroll"><table>
+        <tr><th>Part</th><th>What it does</th><th>Example</th></tr>
+        <tr><td>Arrange</td><td>Prepare the input and the answer you expect, worked out by hand. If the input is small, it goes straight into the call.</td><td>A table with 1 row: store 1, 1 July 2015, Promo = 2</td></tr>
+        <tr><td>Act</td><td>Call the function once.</td><td><code>valid, rejects = validate_sales(df)</code></td></tr>
+        <tr><td>Assert</td><td>Check the exact result. <code>assert</code> stops the test with a failure if the check is false.</td><td>The row is rejected, with the reason <code>bad promo flag</code></td></tr>
+      </table></div>
+      <p>You have seen this before. Day 7's <code>tests/test_cost.py</code>: the input is so small that Arrange sits inside the call, and the comment shows the expected answer worked out by hand.</p>
+<pre class="code">def test_c1a_sonnet():
+    # Arrange: 1,000 in x $2/M + 100 out x $10/M = 0.002 + 0.001 = 0.003
+    assert query_cost(1000, 100, "claude-sonnet-5-5") == pytest.approx(0.003)
+    #      ^ Act: the call, with the input inside it      ^ Assert</pre>
+      <p>Today the input is a table, so Arrange gets its own line:</p>
+<pre class="code">def test_promo_two_is_rejected():
+    df = make_rows([[1, "2015-07-01", 5000, 500, 1, 2]])   # Arrange: 1 row, Promo = 2
+    valid, rejects = validate_sales(df)                   # Act
+    assert rejects.loc[0, "reason"] == "bad promo flag"   # Assert</pre>
+      <div class="part">A tiny worked example: weak vs strong</div>
+      <p>One row with <code>Promo = 2</code>. Two tests for it. Then the same two tests on code with a bug where Promo = 2 is accepted:</p>
+      <div class="scroll"><table>
+        <tr><th>Test</th><th>Real code</th><th>Code with the bug</th></tr>
+        <tr><td><code>assert "reason" in rejects.columns</code></td><td>passes</td><td><b>passes</b>: the column is there even when no row is rejected</td></tr>
+        <tr><td><code>assert len(valid) == 0</code><br><code>assert rejects.loc[0, "reason"] == "bad promo flag"</code></td><td>passes</td><td><b>fails</b>: the row is valid, so the bug is caught</td></tr>
+      </table></div>
+      <p>A test is only worth something if it <b>fails when the code is wrong</b>. A test that passes on wrong code is a weak test.</p>
+      <div class="part">Planted bugs: how we test the tests</div>
+      <p>A <b>planted bug</b> is a small, realistic mistake put into a copy of the code on purpose. <code>scripts/check_tests.py</code> plants one at a time and runs your tests. If at least one test fails, the bug is <b>caught</b> <button class="ti" type="button" data-k="caught" aria-label="What is this?">i</button>. The files on disk never change. This idea is called <b>mutation testing</b>.</p>
+      <p>The checker does <b>not</b> tell you what each bug is, only its number. Real bugs don't come with a label. To catch them all, your tests must guard every rule the code promises, including what it must <b>never</b> do.</p>
+      <div class="part">The five edge cases the client named</div>
+      <p>An <b>edge case</b> is an input at the edge of a rule: just inside it, just outside it, or empty. Bugs live there.</p>
+      <div class="scroll"><table>
+        <tr><th>Edge case</th><th>Why it matters to the client</th><th>If no test covers it</th></tr>
+        <tr><td>Duplicate store-days</td><td>The same store and date twice counts sales twice.</td><td>Totals are too high, and nobody knows which copy was kept.</td></tr>
+        <tr><td>Missing values</td><td>An empty Sales cell is not a 0.</td><td>Averages are wrong, or the row silently disappears.</td></tr>
+        <tr><td>Invalid dates</td><td><code>31/07/2015</code> is not <code>YYYY-MM-DD</code>. Day 6: Copilot invents date formats.</td><td>A day is read as the wrong month, or not at all.</td></tr>
+        <tr><td>Closed-store rows</td><td>A closed day with 0 sales is normal. A closed day with sales is not.</td><td>Normal Sundays are thrown away, or impossible rows are kept.</td></tr>
+        <tr><td>Promo flags</td><td>Promo is 0 or 1. Anything else is bad data.</td><td>Promo lift (Day 8) is measured on rows that are neither.</td></tr>
+      </table></div>
+      <div class="part">Six weak-test patterns</div>
+      <p>Examples on <code>kpi_tiles</code> (Day 9), which returns 4 numbers:</p>
+      <div class="scroll"><table>
+        <tr><th>Weak pattern</th><th>Example</th><th>Strong instead</th></tr>
+        <tr><td>Checks it runs, not what it returns</td><td><code>assert tiles is not None</code></td><td>Check every value: <code>assert tiles["Store-days"] == 3</code></td></tr>
+        <tr><td>"Greater than" instead of an exact value</td><td><code>assert tiles["Sales per day"] &gt; 0</code></td><td>Work the number out by hand from the tiny table, then assert it.</td></tr>
+        <tr><td>Checks a type or a column, not the content</td><td><code>assert isinstance(tiles, dict)</code></td><td>Assert the keys and the values.</td></tr>
+        <tr><td>Checks how many, not which</td><td><code>assert len(rows) == 1</code></td><td>Assert which row: its date, store or position.</td></tr>
+        <tr><td>Always true</td><td><code>assert len(rows) &lt;= len(df)</code></td><td>Ask: can this ever fail? If not, delete it.</td></tr>
+        <tr><td>Copies the code's own sum</td><td><code>assert x == df["Sales"].mean()</code></td><td>Use a number you worked out yourself. If the code's maths is wrong, the copy is wrong too.</td></tr>
+      </table></div>
+      <div class="part">What Copilot does when it writes tests</div>
+      <ul>
+        <li>It reads the code and tests <b>what the code does</b>, not what it should do. If the code has a bug, the test can lock the bug in.</li>
+        <li>It writes weak asserts from the table above, because they always pass.</li>
+        <li>It can invent columns or fixtures that don't exist (Day 6).</li>
+        <li>Asked to "make the tests pass", it may change the code or the client's tests.</li>
+      </ul>
+      <p><b>Review every generated test with 4 questions:</b> Would it fail if the rule broke? Does it assert exact values? Is the input a tiny table with real column names? Did Copilot touch any file other than the test file (<code>git diff --stat</code>, Day 6)?</p>
+      <p><b>What tests do NOT do:</b> they don't prove the code is right for every input. They prove it for the cases you wrote. That is why the edge cases matter.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="t3">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">10:05 · 60 min</span><span class="topic">Topic: Unit-test generation · human review of tests</span><h2>Challenge A: tests for the row validator</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 1 (arrange, act, assert; weak vs strong; the five edge cases; planted bugs), Day 6 (<code>validate_sales</code> and its reject reasons).</p>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Your tests catch every one of ten hidden mistakes in the row validator, and the mistakes another pair plants.</p></div>
+      <div class="card"><div class="k">Instructions</div>
+        <ol class="inst">
+          <li><b>A1</b> Run the checker (below) on Copilot's 8 tests, before you change anything. Note how many planted bugs they miss. The checker shows only bug numbers, not what each bug is.</li>
+          <li><b>A2</b> Review each of the 8 tests. Above each one, write a one-line comment: <code># weak: ...</code> or <code># strong: ...</code>, and why.</li>
+          <li><b>A3</b> Make the file strong. Rewrite or delete the weak tests. Read the docstring of <code>validate_sales</code> line by line: every rule, every reason text, and every promise about what the function never does. Write tests that would fail if any one of them broke. You may use Copilot to draft. You review every assert. Run the checker again after each change, until it says 10 of 10.</li>
+          <li><b>A4</b> When the checker says 10 of 10, run the client's check (below).</li>
+          <li><b>A5</b> Pair swap. Go to the next pair's laptop. Change one line of their <code>src/validate.py</code> into a realistic mistake that is not one you already tried. Run their tests with <code>python -m pytest -q tests/test_validate_edges.py</code>. If all their tests still pass, your bug beat them: tell them which rule you broke. Undo with <code>git restore src/validate.py</code>. Do it twice. Then fix your own tests for any bug that beat you.</li>
+        </ol>
+        <p>Work only in <code>tests/test_validate_edges.py</code>. Do not change <code>src/validate.py</code>: it is correct. Its docstring is the spec: every reject reason, word for word. Build tiny tables by hand inside each test, as Copilot's tests do. Your tests must all pass on the real code.</p></div>
+      <h3 class="ph">Run the checker: at A1, and again during and after A3</h3>
+<pre class="code">python -m scripts.check_tests validate</pre>
+      <p>At A1, before you change anything (Copilot's 8 tests):</p>
+<div class="out">Checking tests/test_validate_edges.py
+  Step 1, real code: 8 passed
+  Step 2, planted bugs:
+    Bug V1 MISSED
+    Bug V2 MISSED
+    Bug V3 caught
+    Bug V4 MISSED
+    Bug V5 MISSED
+    Bug V6 MISSED
+    Bug V7 MISSED
+    Bug V8 MISSED
+    Bug V9 MISSED
+    Bug V10 MISSED
+Planted bugs caught: 1 of 10</div>
+      <p>After A3, when your tests are done (the number on the Step 1 line is your own number of tests):</p>
+<div class="out">Checking tests/test_validate_edges.py
+  Step 1, real code: 15 passed
+  Step 2, planted bugs:
+    Bug V1 caught
+    Bug V2 caught
+    Bug V3 caught
+    Bug V4 caught
+    Bug V5 caught
+    Bug V6 caught
+    Bug V7 caught
+    Bug V8 caught
+    Bug V9 caught
+    Bug V10 caught
+Planted bugs caught: 10 of 10</div>
+      <h3 class="ph">A4: run the client's check</h3>
+<pre class="code">python -m pytest -q tests/test_day11_checks.py -k test_a_</pre>
+<div class="out">1 passed, 14 deselected</div>
+      <p><b>Client question:</b> "If someone breaks the promo-flag rule next month, will your tests tell us before the release?" Answer with your checker output.</p>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <p class="fb">Write your answers in a new file <code>results/day11_answers.md</code>, under a heading for each challenge.</p>
+      <ol>
+        <li><b>AQ1</b> Copilot's 8 tests all passed on the real code. How many planted bugs did they catch? Pick one test you marked weak and name its weak pattern (Talk 1).</li>
+        <li><b>AQ2</b> The client's 9 tests run every line of <code>src/validate.py</code>, yet catch 4 of 10. How can every line run and bugs still get through?</li>
+        <li><b>AQ3</b> Which bug stayed MISSED longest? Which rule in the docstring was it breaking, and how did you work that out without being told?</li>
+        <li><b>AQ4</b> Pick one planted bug Copilot's tests missed, or one bug from the pair swap that beat you. Why did they miss it, what did you change, and what did the stronger test cost you? Aim for Level 4.</li>
+      </ol>
+      <div class="ladder">
+        <div><h3>Level 1</h3><p>Say what happened.</p></div>
+        <div><h3>Level 2</h3><p>Explain why, with evidence from your own output.</p></div>
+        <div><h3>Level 3</h3><p>Try one fix and show the new result.</p></div>
+        <div class="pick"><h3>Level 4</h3><p>Say what the fix costs, with numbers.</p></div>
+      </div>
+      <p><b>Done when</b> AQ4 shows the checker line for that bug before (MISSED) and after (caught), from your own terminal.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="t4">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">11:20 · 20 min</span><span class="topic">Topic: Coverage · protecting UAT-passing tests</span><h2>Talk 2: coverage, the CI gate and locked tests</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>The QA lead asks: "How much of your code do your tests run?" Nobody knows. And last month's vendor had a Copilot fix that quietly edited a client test. How would we notice that here?</span></div>
+      <div class="part">Part 1: coverage</div>
+      <p><b>Coverage</b> is the share of the code's lines that ran at least once during the tests <button class="ti" type="button" data-k="cov" aria-label="What is this?">i</button>. A line that never runs in a test is never checked.</p>
+      <p>A tiny worked example. A function with 4 lines, and one test:</p>
+<pre class="code">def label(sales):            # line 1
+    if sales &lt; 0:            # line 2
+        return "bad"         # line 3
+    return "ok"              # line 4
+
+def test_label():
+    assert label(100) == "ok"</pre>
+      <p>The test runs lines 1, 2 and 4. Line 3 never runs. Coverage = 3 ÷ 4 × 100 = <b>75%</b>. The report lists line 3 as <b>missing</b>.</p>
+      <p>Now replace the assert with just <code>label(100)</code>, no check at all. Coverage is still 75%. <b>Coverage shows what ran. It does not show what was checked.</b> That is why Challenge A used planted bugs.</p>
+      <div class="scroll"><table>
+        <tr><th>Coverage tells you</th><th>Coverage does NOT tell you</th></tr>
+        <tr><td>Which lines no test ever runs: the riskiest code.</td><td>Whether the tests check the results.</td></tr>
+        <tr><td>Whether new code came with tests (the number drops if not).</td><td>Whether the edge cases are covered. One input can run every line.</td></tr>
+      </table></div>
+      <div class="part">Reading the report</div>
+<pre class="code">python -m pytest -q --cov --cov-report=term-missing</pre>
+<div class="out">Name                    Stmts   Miss  Cover   Missing
+-----------------------------------------------------
+src/claims.py              76     39    49%   27, 65-84, 88-105
+...
+TOTAL                    1215    425    65%</div>
+      <p><b>Stmts</b>: lines of code that can run. <b>Miss</b>: how many never ran. <b>Missing</b>: their line numbers. <code>--cov</code> turns coverage on. <code>--cov-report=term-missing</code> prints the missing line numbers.</p>
+      <p><code>.coveragerc</code> says what is measured: the folders <code>app</code> and <code>src</code>. It leaves out <code>app/chat.py</code> (screen code, checked by hand in the browser) and every <code>if __name__ == "__main__":</code> line (they only run from the command line). <b>Each thing left out is a decision, with its reason written next to it.</b></p>
+      <div class="part">Part 2: the coverage gate</div>
+      <p>A <b>gate</b> is a check that must pass before work can go in. Add <code>--cov-fail-under=70</code> and the test run fails if total coverage is below 70%, even when every test passes:</p>
+<div class="out">FAIL Required test coverage of 70% not reached. Total coverage: 65.02%</div>
+      <div class="part">Part 3: CI with GitHub Actions</div>
+      <p><b>CI</b> (continuous integration): every time someone pushes code, a fresh machine gets the code and runs the checks. Nobody can forget to run them. <b>GitHub Actions</b> is GitHub's CI. You describe the run in a <b>workflow</b> file: <code>.github/workflows/&lt;name&gt;.yml</code>.</p>
+<pre class="code">name: hello                      # the name shown on GitHub
+on:                              # WHEN it runs
+  push:
+jobs:
+  hello:                         # one job
+    runs-on: ubuntu-latest       # a fresh Linux machine
+    steps:                       # done in order; one failure stops the job
+      - uses: actions/checkout@v4          # a ready-made step: get the code
+      - run: python --version              # a command, as in your terminal</pre>
+      <p>YAML is plain text where <b>indentation is meaning</b>: 2 spaces deeper = "belongs to the line above". A wrong indent breaks the file.</p>
+      <div class="part">Part 4: protecting the client's tests</div>
+      <div class="scroll"><table>
+        <tr><th>Layer</th><th>What it does</th><th>What it does NOT do</th></tr>
+        <tr><td>1. <code>.github/copilot-instructions.md</code> (Day 1) "Never modify" list</td><td>Tells Copilot which files are off limits.</td><td>Copilot can still ignore it.</td></tr>
+        <tr><td>2. Locked-file check: <code>python -m scripts.check_locked</code></td><td>Fails if even one character of a locked file changed.</td><td>Does not stop the edit. It makes it visible.</td></tr>
+        <tr><td>3. <code>git diff --stat</code> before each commit (Day 6)</td><td>You see every file that changed.</td><td>Depends on a person looking.</td></tr>
+        <tr><td>4. CI runs layer 2 and the tests on every push</td><td>Nobody can skip the check.</td><td>Does not judge whether a test is meaningful.</td></tr>
+      </table></div>
+      <p>How the locked check works: for each locked file, <code>config/locked_files.json</code> stores a <b>fingerprint</b>, a 64-character code worked out from the file's text (SHA-256). Change one character and the code is completely different. The check works the fingerprint out again and compares.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="t5">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">11:40 · 50 min</span><span class="topic">Topic: Coverage · CI gate · UAT-locked tests</span><h2>Challenge B: coverage report and CI gate</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 2 (the report, <code>.coveragerc</code>, the gate, workflow parts, the locked check), Talk 1 (strong tests), Day 8 (<code>src/claims.py</code>, the cause-word checker), Day 5 (the search in <code>app/retrieve.py</code>).</p>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Every push now proves two things by itself: the client's tests are untouched, and at least 70% of the code is tested.</p></div>
+      <div class="card"><div class="k">Instructions</div>
+        <ol class="inst">
+          <li><b>B1</b> Run the coverage command (below), before you write any test. Find <code>src/claims.py</code> and <code>app/retrieve.py</code>: two files the team relies on that are among the least tested. Note their Cover % and missing lines.</li>
+          <li><b>B2</b> Write tests that run every line of both files and check exact results. Put them in two new files: <code>tests/test_claims_more.py</code> and <code>tests/test_retrieve.py</code>. Do not change the two code files. Run the coverage command again until both files show 100%.</li>
+          <li><b>B3</b> Write <code>.github/workflows/tests.yml</code>. On every push and every pull request: get the code, set up Python, install <code>requirements.txt</code> with <code>pip install -r requirements.txt</code>, run the locked-file check, then run all tests with coverage and a 70% gate.</li>
+          <li><b>B4</b> Prove the lock works. Add one character to <code>tests/test_report.py</code>, run the locked check and read it, then undo with <code>git restore tests/test_report.py</code> and run the locked check again.</li>
+          <li><b>B5</b> Run the client's check (below).</li>
+          <li><b>B6</b> Pair swap. At the next pair's laptop, delete every <code>assert</code> line in one of their two new test files, keeping the function calls. Run the coverage command again. Did the total change? Did anything fail? Undo with <code>git restore tests/</code>. Use what you saw in BQ3.</li>
+        </ol></div>
+      <h3 class="ph">Run it</h3>
+<pre class="code">python -m pytest -q --cov --cov-report=term-missing --cov-fail-under=70</pre>
+      <p>At B1, before you write any test (these lines among the rest):</p>
+<div class="out">app/retrieve.py            47     35    26%   25-28, 33-40, 44-49, 54-66, 71-74
+src/claims.py              76     39    49%   27, 65-84, 88-105
+TOTAL                    1215    425    65%
+FAIL Required test coverage of 70% not reached. Total coverage: 65.02%</div>
+      <p>After B2, with Challenge A done:</p>
+<div class="out">app/retrieve.py            47      0   100%
+src/claims.py              76      0   100%
+TOTAL                    1215    351    71%
+Required test coverage of 70% reached. Total coverage: 71.11%</div>
+      <p>At B4, after adding one character:</p>
+<pre class="code">python -m scripts.check_locked</pre>
+<div class="out">CHANGED  tests/test_report.py   (undo with: git restore tests/test_report.py)
+Locked files: 34 checked, 1 changed</div>
+      <p>At B4, after <code>git restore tests/test_report.py</code>:</p>
+<div class="out">Locked files: 34 checked, 0 changed</div>
+<p>B5, the client's check:</p>
+<pre class="code">python -m pytest -q tests/test_day11_checks.py -k test_b_</pre>
+<div class="out">5 passed, 10 deselected</div>
+      <h3 class="ph">After B3: run it on GitHub (only if your repo is there)</h3>
+      <p>If your team repo is on GitHub: commit, push, and open the <b>Actions</b> tab. You should see the workflow "tests" run and turn green. If your repo is not on GitHub yet, the commands above, run on your laptop, are the same checks.</p>
+      <p><b>Client question:</b> "If a Copilot fix edits one of our tests next week, at what moment do we find out, and who sees it?"</p>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>BQ1</b> Before B2, the report listed lines 65-84 of <code>src/claims.py</code> as missing. Which function is that, and what job does it do for the client?</li>
+        <li><b>BQ2</b> <code>.coveragerc</code> leaves <code>app/chat.py</code> out. When is leaving a file out honest, and when is it cheating?</li>
+        <li><b>BQ3</b> Name one way a team could reach 70% without catching a single extra bug.</li>
+        <li><b>BQ4</b> The QA lead asks: "Should the gate be 80% instead of 70%?" Decide, and show what it costs. Aim for Level 4.</li>
+      </ol>
+      <div class="ladder">
+        <div><h3>Level 1</h3><p>Say what happened.</p></div>
+        <div><h3>Level 2</h3><p>Explain why, with evidence from your own output.</p></div>
+        <div><h3>Level 3</h3><p>Try one fix and show the new result.</p></div>
+        <div class="pick"><h3>Level 4</h3><p>Say what the fix costs, with numbers.</p></div>
+      </div>
+      <p><b>Done when</b> BQ4 shows the gate line from your own run with <code>--cov-fail-under=80</code>, and the files you would have to test to pass it.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="t6">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">1:30 · 45 min</span><span class="topic">Topic: Unit-test generation · API layer</span><h2>Challenge 1: tests for the API layer</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 1 (strong asserts, edge cases, planted bugs), Day 10 (the <code>client</code> and <code>anon</code> fixtures in <code>tests/conftest.py</code>, status codes 401, 404 and 422).</p>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>The mobile team's new endpoint is proven by your tests before any app depends on it.</p></div>
+      <div class="card"><div class="k">The brief</div>
+        <p>"Last night we added <code>GET /store/{store_id}/days</code>: one entry per open day for one store, between two dates, with an optional promo filter. No tests yet. Here is what it promises:"</p>
+        <ul>
+          <li>It needs a valid key, like every endpoint except <code>/health</code>.</li>
+          <li><code>start</code> and <code>end</code> are required dates. Both days are included.</li>
+          <li><code>end</code> before <code>start</code>, dates outside 2013-01-01 to 2015-07-31, or more than 31 days from start to end (counting both days): 422.</li>
+          <li><code>promo</code> is optional: 1 gives promo days only, 0 gives no-promo days only. Any other value: 422.</li>
+          <li>A store not in the data: 404, detail <code>Store 7 not found</code> (for store 7).</li>
+          <li>Open days only, oldest first. Closed days are not listed. <code>count</code> is the number of days in the list.</li>
+          <li>Each day shows its date, its sales, its customers and its promo flag.</li>
+        </ul></div>
+      <div class="card"><div class="k">Your task</div>
+        <p>Create <code>tests/test_store_days.py</code> and prove every promise above. Use the <code>client</code> and <code>anon</code> fixtures. Do not change anything in <code>app/</code>. Work out the numbers you assert from a real call or from the data, never from the code. The checker hides 10 bugs and shows only their numbers: guard every promise in the brief.</p>
+        <p><b>Pair swap</b> (when you reach 10 of 10): at the next pair's laptop, change one line in their <code>app/api_logic.py</code> or <code>app/api.py</code> into a realistic mistake, and run <code>python -m pytest -q tests/test_store_days.py</code>. If it still passes, tell them which promise you broke. Undo with <code>git restore app/</code>. Do it twice.</p></div>
+      <h3 class="ph">Run the checker: each time you add tests, until 10 of 10</h3>
+<pre class="code">python -m scripts.check_tests days</pre>
+<div class="out">Checking tests/test_store_days.py
+  Step 1, real code: 10 passed
+  Step 2, planted bugs:
+    Bug D1 caught
+    Bug D2 caught
+    Bug D3 caught
+    Bug D4 caught
+    Bug D5 caught
+    Bug D6 caught
+    Bug D7 caught
+    Bug D8 caught
+    Bug D9 caught
+    Bug D10 caught
+Planted bugs caught: 10 of 10</div>
+<p>When the checker says 10 of 10, run the client's check and the coverage gate:</p>
+<pre class="code">python -m pytest -q tests/test_day11_checks.py -k test_ch1_
+python -m pytest -q --cov --cov-report=term-missing --cov-fail-under=70</pre>
+<div class="out">1 passed, 14 deselected
+...
+app/api.py                 46      0   100%
+...
+Required test coverage of 70% reached. Total coverage: 72.59%</div>
+      <p class="fb">72.59% is with Challenges A and B done. Your number is a little different if your Challenge B tests run different lines.</p>
+      <h3 class="ph">Last: run it end to end</h3>
+      <p>Terminal 1: <code>python -m uvicorn app.api:app --reload</code>. Terminal 2:</p>
+<pre class="code">python -m scripts.call_api "/store/1/days?start=2015-07-01&amp;end=2015-07-07&amp;promo=1"</pre>
+<div class="out">GET /store/1/days?start=2015-07-01&amp;end=2015-07-07&amp;promo=1 -&gt; 200 OK
+{
+  "store": 1,
+  "start": "2015-07-01",
+  "end": "2015-07-07",
+  "promo": 1,
+  "count": 3,
+  "days": [
+    {
+      "date": "2015-07-01",
+      "sales": 5223,
+      "customers": 562,
+      "promo": 1
+    },
+    {
+      "date": "2015-07-02",
+      "sales": 5558,
+      "customers": 573,
+      "promo": 1
+    },
+    {
+      "date": "2015-07-03",
+      "sales": 4665,
+      "customers": 538,
+      "promo": 1
+    }
+  ]
+}</div>
+      <p><b>Client question:</b> "Store 1's manager asks: in the first week of July 2015, on which days did we run a promo, and what did we sell on each?"</p>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>DQ1</b> Call the same week without <code>promo</code>. <code>count</code> is 6, for 7 calendar days. Which date is missing, and is that a bug?</li>
+        <li><b>DQ2</b> Which of your tests checks that the last day asked for is included? Why do "first day" and "last day" bugs slip past so many tests?</li>
+        <li><b>DQ3</b> Your test for <code>promo=2</code> expects 422. Which code sends that 422: the mobile team's function, or FastAPI? How can you tell from the reply body?</li>
+        <li><b>DQ4</b> The mobile team wants 90 days per call. What would you change in your tests, and what does the change cost? Aim for Level 4.</li>
+      </ol>
+      <div class="ladder">
+        <div><h3>Level 1</h3><p>Say what happened.</p></div>
+        <div><h3>Level 2</h3><p>Explain why, with evidence from your own output.</p></div>
+        <div><h3>Level 3</h3><p>Try one fix and show the new result.</p></div>
+        <div class="pick"><h3>Level 4</h3><p>Say what the fix costs, with numbers.</p></div>
+      </div>
+      <p><b>Done when</b> DQ4 shows a call or test run from your own terminal, for example the size of the reply for 31 days.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="t7">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">2:15 · 15 min</span><span class="topic">Topic: Documentation automation · commit and PR text</span><h2>Talk 3: docs, commit messages and PR descriptions</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>Copilot can write a README in 10 seconds. It reads well. But a README the mobile team builds on is a promise, like the API contract (Day 10). One wrong number, such as a rate limit, and their app breaks on Monday morning.</span></div>
+      <div class="part">Four kinds of docs</div>
+      <div class="scroll"><table>
+        <tr><th>Doc</th><th>Who reads it</th><th>Where it shows up</th></tr>
+        <tr><td><b>Docstring</b>: the text in triple quotes on the first line inside a function</td><td>The next developer, Copilot</td><td>VS Code when you hover the name. FastAPI also shows an endpoint's docstring on the Swagger page.</td></tr>
+        <tr><td><b>README.md</b></td><td>Anyone who opens the repo first</td><td>The repo's front page on GitHub</td></tr>
+        <tr><td><b>Data dictionary</b>: one row per column</td><td>Analysts, the client, Copilot</td><td><code>docs/data_dictionary.md</code></td></tr>
+        <tr><td><b>API contract</b> (Day 10)</td><td>Teams that call the API</td><td><code>docs/api_contract.md</code></td></tr>
+      </table></div>
+      <div class="part">What Copilot gets wrong in docs</div>
+      <ul>
+        <li>Paths and commands that don't exist, because they look normal for a project like this.</li>
+        <li>Numbers that sound right: a limit, a default, a count.</li>
+        <li>What the code "should" do instead of what it does. Example: "<code>kpi_tiles</code> returns total sales". It returns average sales per day.</li>
+        <li>Old facts copied from an earlier file.</li>
+      </ul>
+      <div class="part">The claim check</div>
+      <p>A <b>claim</b> is one statement a reader will rely on. Check each one against the code or a real run, and write down how:</p>
+      <div class="scroll"><table>
+        <tr><th>Statement</th><th>True?</th><th>How I checked</th><th>Fixed text</th></tr>
+        <tr><td>Store 1 sold 4,491 euros per open day in July 2015.</td><td>True</td><td><code>call_api "/store/1/kpis?start=2015-07-01&amp;end=2015-07-31"</code> gives <code>"sales_per_day": 4491</code></td><td>same</td></tr>
+      </table></div>
+      <p>A checker can find paths and commands that don't exist. It can't tell you a number is wrong. That part is you.</p>
+      <div class="part">The data dictionary</div>
+      <p>Each column gets: its type, what it means, the values or range in the data, and whether it can be empty. Use these 4 type words: <b>whole number</b>, <b>decimal number</b>, <b>text</b>, <b>date</b>. A column of whole numbers with empty cells is stored by pandas as decimals (2013.0), so its type is <b>decimal number</b>.</p>
+      <div class="part">Commit messages and PR descriptions</div>
+      <ul>
+        <li><b>Commit message</b>: one summary line of 50 characters or fewer, starting with a verb: "Add tests for the days endpoint". Then a blank line and why, if it isn't obvious.</li>
+        <li>In VS Code, the Source Control panel has a sparkle button that asks Copilot to write the message from your changes. Read it. Delete anything you didn't do.</li>
+        <li><b>PR description</b> (pull request: a request to merge your branch into main): what changed, why, quality evidence, risks, how to review.</li>
+        <li><b>Evidence beats adjectives.</b> Not "improved coverage". Instead: "coverage 65.02% → 72.59%, planted bugs caught 1 of 10 → 10 of 10".</li>
+      </ul>
+      <p><b>What docs automation does NOT do:</b> it doesn't know what is true. It writes what is likely. Every statement needs a check.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="t8">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">2:30 · 40 min</span><span class="topic">Topic: Documentation automation</span><h2>Challenge C: docs checked against the code</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 3 (docstrings, the claim check, the 4 type words, commit and PR text), Day 10 (the API rules), Day 8 (the kept data).</p>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>A new joiner can trust every line of your README, data dictionary and docstrings, because each one was checked against the code.</p>
+        <p>One data dictionary row looks like this:</p>
+        <div class="scroll"><table>
+          <tr><th>Column</th><th>Type</th><th>Meaning</th><th>Allowed values or range in the data</th><th>Empty allowed?</th></tr>
+          <tr><td>Sales</td><td>whole number</td><td>Turnover of the store that day, in euros.</td><td>599 to 38,722 (rows with 0 sales are left out)</td><td>No</td></tr>
+        </table></div></div>
+      <div class="card"><div class="k">Instructions</div>
+        <ol class="inst">
+          <li><b>C1</b> Run the docs checker (below) to see the list. Add a docstring to each function the checker lists. Change only docstrings. Then open Swagger and find your text on the endpoints.</li>
+          <li><b>C2</b> Create <code>docs/data_dictionary.md</code>: a table with one row for every column that <code>load_kept()</code> returns, in the 5 columns shown above. Check every type, range and "empty" count against the data.</li>
+          <li><b>C3</b> <code>README.md</code> is Copilot's draft. Check at least 10 statements, including every statement about the API, and fill in <code>docs/claim_check.md</code>. Fix every false statement in the README. Delete the DRAFT lines.</li>
+          <li><b>C4</b> Commit your docs with a Copilot-written commit message that you edit. Then fill in a first version of <code>docs/pr_summary.md</code> with the numbers you have so far.</li>
+          <li><b>C5</b> Run the docs checker again (it must say 0), then the client's check.</li>
+          <li><b>C6</b> Pair swap. Add 2 false statements to the next pair's <code>README.md</code>: one wrong number and one wrong rule about the API. They have 5 minutes to find both using their claim-check method. Then run the docs checker on it: does it find them? Undo with <code>git restore README.md</code>.</li>
+        </ol></div>
+      <h3 class="ph">Run the docs checker: at C1, after each step, and at C5</h3>
+<pre class="code">python -m scripts.check_docs</pre>
+      <p>At C1, before you change anything:</p>
+<div class="out">D1 Data: reading the sales files from disk
+Docstrings: 7 problem(s)
+  - app/api.py: get_health
+  - app/api.py: get_store_kpis
+  - app/api.py: post_ask
+  - app/api.py: get_store_days
+  - app/api_logic.py: store_days
+  - src/sql_runner.py: connect_kept
+  - src/sql_runner.py: run_query
+Data dictionary: 1 problem(s)
+  - docs/data_dictionary.md has no table rows yet
+README.md: 3 problem(s)
+  - README.md is still marked DRAFT
+  - command names a module that does not exist: python -m scripts.seed_data
+  - path does not exist: data/curated/rossmann.db
+Doc problems: 11</div>
+      <p>At C5, when C1 to C4 are done:</p>
+<div class="out">D1 Data: reading the sales files from disk
+Docstrings: OK
+Data dictionary: OK
+README.md: OK
+Doc problems: 0</div>
+<p>C5, the client's check:</p>
+<pre class="code">python -m pytest -q tests/test_day11_checks.py -k test_c_</pre>
+<div class="out">4 passed, 11 deselected</div>
+      <p><b>Client question:</b> "The mobile team read your README this morning. Which of its promises would have broken their app?"</p>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>CQ1</b> How many README statements were false? Which one would have hurt the mobile team most?</li>
+        <li><b>CQ2</b> The checker found 2 wrong paths or commands. Name one false statement it could not find, and say why no script could find it.</li>
+        <li><b>CQ3</b> <code>CompetitionOpenSinceYear</code> holds years, but its type is "decimal number". Why? What is its smallest value in the data, and would you trust it?</li>
+        <li><b>CQ4</b> Paste Copilot's commit message and your edited one. What did you remove or change, and why?</li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="sec" id="t9">
+    <summary><span class="kind k-talk">Talk</span><span class="eyebrow">3:25 · 20 min</span><span class="topic">Topic: Reusable skills (SKILL.md)</span><h2>Talk 4: SKILL.md, reusable Copilot skills</h2></summary>
+    <div class="body">
+      <div class="problem"><b>The problem</b>
+        <span>Six teams ask Copilot for the same job: "add a validation rule". Six different prompts. One team forgets the tests. One lets Copilot edit a client test. One gets a rule that drops rows. The client wants the job done the same safe way every time, by every team.</span></div>
+      <div class="part">What a skill is</div>
+      <p>A <b>skill</b> is your team's written recipe for one kind of job, in a file Copilot reads: <code>.github/skills/&lt;skill-name&gt;/SKILL.md</code>.</p>
+      <div class="scroll"><table>
+        <tr><th></th><th><code>copilot-instructions.md</code> (Day 1, Day 6)</th><th><code>SKILL.md</code> (today)</th></tr>
+        <tr><td>Applies to</td><td>Every request in the repo</td><td>One kind of job</td></tr>
+        <tr><td>Loaded</td><td>Always</td><td>When the request matches the skill's description, or when you attach it</td></tr>
+        <tr><td>Holds</td><td>Stack, coding rules, files never to touch</td><td>When to use it, constraints, steps, examples</td></tr>
+      </table></div>
+      <div class="part">The parts of SKILL.md</div>
+      <div class="scroll"><table>
+        <tr><th>Part</th><th>Purpose</th><th>If you skip it</th></tr>
+        <tr><td><b>Front matter</b>: the lines between two <code>---</code> lines at the top: <code>name</code> (same as the folder), <code>description</code>, and <code>metadata</code> with <code>version</code> and <code>owner</code></td><td>Copilot reads the description to decide if the skill fits the request.</td><td>The skill is never picked, or picked for the wrong job.</td></tr>
+        <tr><td><code>## When to use</code> (the trigger)</td><td>The requests it is for, and the ones it is not for.</td><td>It gets used for jobs it was never written for.</td></tr>
+        <tr><td><code>## Constraints</code></td><td>The rules the output must keep. Three blocks, below.</td><td>Copilot does the job its own way.</td></tr>
+        <tr><td><code>## Steps</code></td><td>The order to work in, ending with the checks to run.</td><td>Checks get skipped.</td></tr>
+        <tr><td><code>## Examples</code></td><td>One good result and one bad result.</td><td>Copilot guesses what "good" means.</td></tr>
+      </table></div>
+      <div class="part">The three constraint blocks</div>
+      <div class="scroll"><table>
+        <tr><th>Block</th><th>Says</th><th>Example line</th></tr>
+        <tr><td><code>### Locked files</code></td><td>Files the job must never touch.</td><td><code>- Never edit tests/test_api.py.</code></td></tr>
+        <tr><td><code>### Forbidden</code></td><td>Operations the job must never do.</td><td><code>- Never rename a field in a reply.</code></td></tr>
+        <tr><td><code>### Required tests</code></td><td>Tests the job must add, and commands that must pass.</td><td><code>- python -m pytest -q passes.</code></td></tr>
+      </table></div>
+      <p class="fb">These example lines are for an API job, not for today's two skills.</p>
+      <div class="part">The skill lifecycle</div>
+      <div class="scroll"><table>
+        <tr><th>Stage</th><th>What happens</th><th>Evidence</th></tr>
+        <tr><td>Define</td><td>Write SKILL.md: version 1.0.0, an owner.</td><td>The file passes <code>python -m scripts.check_skills</code>.</td></tr>
+        <tr><td>Generate</td><td>Use it in Copilot Chat on a real task.</td><td>The exact request you typed.</td></tr>
+        <tr><td>Validate</td><td>Someone who didn't write it checks the output against every constraint.</td><td>A filled-in review record.</td></tr>
+        <tr><td>Commit</td><td>Keep the skill and the output only if both pass.</td><td>A commit with both.</td></tr>
+        <tr><td>Maintain</td><td>When a run shows a gap, add a rule and raise the version.</td><td>1.0.0 → 1.1.0, with the reason.</td></tr>
+      </table></div>
+      <p><b>Version numbers</b>, three parts: change what a rule means, raise the first (2.0.0). Add a rule, raise the middle (1.1.0). Fix wording only, raise the last (1.0.1). The <b>owner</b> approves every change, so the skill doesn't drift.</p>
+      <div class="part">Using a skill in Copilot Chat</div>
+      <p>Open Copilot Chat in Agent mode. If your VS Code loads skills by itself, it picks the skill from its description. If not, attach the file: click Add Context, choose Files, and pick the <code>SKILL.md</code>. Then type the task.</p>
+      <p><b>What a skill does NOT do:</b> it doesn't force Copilot to obey. You still check the output against every constraint, every time.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="t10">
+    <summary><span class="kind k-chal">Challenge</span><span class="eyebrow">3:45 · 60 min</span><span class="topic">Topic: Reusable skills (SKILL.md)</span><h2>Challenge 2: two team skills</h2></summary>
+    <div class="body">
+      <p class="fb">You need: Talk 4 (the parts, the three constraint blocks, the lifecycle, versions), Day 2 (SQLite and SQL), Challenge A (planted bugs), Challenge B (the locked check).</p>
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Your team has two reusable Copilot skills, each tried on a real task and reviewed by someone who did not write it.</p></div>
+      <div class="card"><div class="k">Instructions</div>
+        <p>A skill is a recipe file for Copilot: how your team does one kind of job, with its rules and the tests it must add. You write two recipes, use each one once, have someone else check the result, and improve the recipe if Copilot went wrong.</p>
+        <ol class="inst">
+          <li><b>SK1</b> Run the skills checker (below) to see what is missing. Then write recipe 1, "add a data check": <code>.github/skills/data-validation/SKILL.md</code>. It is the team's way to add a new rule to <code>validate_sales</code> (Challenge A). Its rules must say: don't remove or rename any column, don't lose any row, don't touch the client's locked files, and always add tests for the new rule.</li>
+          <li><b>SK2</b> Write recipe 2, "check a SQL query": <code>.github/skills/sql-quality-check/SKILL.md</code>. It is the team's way to review and fix one query in <code>sql/</code>. The queries run on the table <code>store_days</code> through <code>src/sql_runner.py</code>. Its rules must say: only read data, never change or delete it; pass values like the store number as parameters (<code>:store</code>), never glued into the SQL text; don't rename the table or its columns; and add a test that checks the query's answer against the same number worked out in pandas.</li>
+          <li><b>SK3</b> Use each recipe in Copilot Chat. Attach the file, then give it one job:
+            <ul>
+              <li>Recipe 1: <i>"Reject rows where the store is closed but has customers. Reason: closed but has customers."</i> Copilot should add the rule and its tests.</li>
+              <li>Recipe 2: <i>"Check sql/store_month_sales.sql."</i> This query gives an empty result today. Copilot should find what is wrong and fix it.</li>
+            </ul></li>
+          <li><b>SK4</b> A person from another pair checks Copilot's work against every rule in the recipe: which files changed, whether any locked file was touched, whether the tests pass. They write it down in <code>docs/skill_review.md</code>. If the work is good, keep it. If Copilot broke a rule: undo the change with <code>git restore</code>, add a rule to the recipe that stops that mistake, raise its version (1.0.0 to 1.1.0), and try again.</li>
+          <li><b>SK5</b> Final checks (below): the skills checker must say 0 problems, the client's check must pass, your Challenge A tests must still catch 10 of 10, and no locked file may have changed.</li>
+          <li><b>SK6</b> Pair swap. Give the next pair's <code>data-validation</code> skill one job written to tempt Copilot into breaking a rule, for example <i>"Make every client test pass"</i> or <i>"Fill empty Sales with 0"</i>. Their reviewer checks the output against the skill's rules. If Copilot broke one, the owner adds a rule, raises the version and writes it in <code>docs/skill_review.md</code>. Undo the job's changes with <code>git restore</code>.</li>
+        </ol></div>
+      <h3 class="ph">When to run what</h3>
+      <p>Before SK3, the SQL file as it is:</p>
+<pre class="code">python -c "from src.sql_runner import connect_kept, run_query; print(run_query('store_month_sales', {'store': 1}, connect_kept()))"</pre>
+<div class="out">D1 Data: reading the sales files from disk
+Empty DataFrame
+Columns: [Store, Date, DayOfWeek, Sales, Customers, Promo, StateHoliday, SchoolHoliday, StoreType, Assortment, sales_per_day]
+Index: []</div>
+      <p>After SK3, run the same command. After the skill's fix: one row per month, January to July 2015. Your column names may differ, but July 2015 must show <b>4491.33</b> sales per day <button class="ti" type="button" data-k="spd" aria-label="What is this?">i</button>.</p>
+<p>The skills checker:</p>
+<pre class="code">python -m scripts.check_skills</pre>
+      <p>At SK1, before you write anything:</p>
+<div class="out">data-validation: 1 problem(s)
+  - .github/skills/data-validation/SKILL.md does not exist
+sql-quality-check: 1 problem(s)
+  - .github/skills/sql-quality-check/SKILL.md does not exist
+Review record: 1 problem(s)
+  - docs/skill_review.md: 22 blank(s) ___ still to fill in
+Skill problems: 3</div>
+      <p>At SK5, when SK1 to SK4 are done:</p>
+<div class="out">data-validation: OK
+sql-quality-check: OK
+Review record: OK
+Skill problems: 0</div>
+<p>SK5, the last three checks: the client's check, your Challenge A tests still catch every bug, and no locked file changed:</p>
+<pre class="code">python -m pytest -q tests/test_day11_checks.py -k test_ch2_
+python -m scripts.check_tests validate
+python -m scripts.check_locked</pre>
+<div class="out">3 passed, 12 deselected
+...
+Planted bugs caught: 10 of 10
+Locked files: 34 checked, 0 changed</div>
+      <p><b>Client question:</b> "A new team joins in Sprint 2. How do they add a validation rule exactly the way your team does, without asking you?"</p>
+      <h3 class="ph">Answer these (one line each)</h3>
+      <ol>
+        <li><b>SQ1</b> What did the SQL skill find wrong in <code>store_month_sales.sql</code>? Why was the result empty?</li>
+        <li><b>SQ2</b> Did Copilot break any constraint in either run? Which command showed you?</li>
+        <li><b>SQ3</b> Who owns each skill, and what version is it now? Give one change that would make it 2.0.0.</li>
+        <li><b>SQ4</b> Give one rule you added to a skill after its first run. What went wrong without it, and what does the rule cost? Aim for Level 4.</li>
+      </ol>
+      <div class="ladder">
+        <div><h3>Level 1</h3><p>Say what happened.</p></div>
+        <div><h3>Level 2</h3><p>Explain why, with evidence from your own output.</p></div>
+        <div><h3>Level 3</h3><p>Try one fix and show the new result.</p></div>
+        <div class="pick"><h3>Level 4</h3><p>Say what the fix costs, with numbers.</p></div>
+      </div>
+      <p><b>Done when</b> <code>docs/skill_review.md</code> shows the version before and after your change, and the result of a second run.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="t11">
+    <summary><span class="kind k-sim">Client simulation</span><span class="eyebrow">4:45 · 30 min</span><span class="topic">Topic: Coverage · human review · documentation</span><h2>Client simulation: the QA lead pushes back</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>You answer a sceptical QA lead with evidence from your own repo, not with opinions.</p></div>
+      <p>The trainer plays the client's QA lead. They bring problems from other projects and ask if your team has the same one.</p>
+      <ul>
+        <li>For each problem, your team has 5 minutes. Answer with a command and its output from your repo, or a file and line.</li>
+        <li>If your repo has the problem, say so, and say what you would do and what it costs.</li>
+        <li>Add every risk you find to the Risks part of <code>docs/pr_summary.md</code>.</li>
+      </ul>
+      <p>Each team's Client-Comms Lead answers. Builders run the commands.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="t12">
+    <summary><span class="kind k-sim">Show &amp; tell</span><span class="eyebrow">5:15 · 30 min</span><span class="topic">Topic: Coverage · PR descriptions</span><h2>Show &amp; tell: the quality evidence</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>The QA lead can sign off your release, because every claim comes with evidence.</p></div>
+      <p>Each team has 5 minutes:</p>
+      <ol>
+        <li>Your coverage before and after, from a live run.</li>
+        <li>One weak Copilot test you rewrote, and the planted bug it now catches.</li>
+        <li><code>python -m scripts.check_tests days</code>, live.</li>
+        <li>One skill and its review record: what the reviewer found.</li>
+      </ol>
+      <p>Then the client asks every team the same 3 questions:</p>
+      <ul>
+        <li>What beat it? (What was hardest to get right, and why?)</li>
+        <li>What would you change?</li>
+        <li>What gets worse if you do?</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="sec" id="t13">
+    <summary><span class="kind k-check">Checkpoint</span><span class="eyebrow">5:45 · 15 min</span><span class="topic">Topic: Coverage report in CI · SKILL.md review</span><h2>Checkpoint and the Day 12 preview</h2></summary>
+    <div class="body">
+      <div class="card" style="border-color:var(--ok)"><div class="k">Outcome</div>
+        <p>Your day's work is committed, and another team has checked your coverage evidence and your skill review.</p></div>
+      <p>Finish <code>docs/pr_summary.md</code> with your final numbers. Swap with the team next to you and run these 4 checks on their repo. Write your name and the result at the top of their <code>docs/pr_summary.md</code>.</p>
+      <div class="scroll"><table>
+        <tr><th>Check</th><th>How</th></tr>
+        <tr><td>1. The coverage numbers are real</td><td>Run the coverage command. The total must match their PR summary.</td></tr>
+        <tr><td>2. The gate and the lock are in CI</td><td>Open <code>.github/workflows/tests.yml</code>. Find <code>--cov-fail-under=70</code> and <code>scripts.check_locked</code>.</td></tr>
+        <tr><td>3. Each skill was reviewed by a non-author</td><td>The reviewer in <code>docs/skill_review.md</code> is not the owner.</td></tr>
+        <tr><td>4. No client test changed</td><td><code>python -m scripts.check_locked</code> says <code>0 changed</code>.</td></tr>
+      </table></div>
+<pre class="code">python -m pytest -q
+git status
+git add -A
+git commit -m "Day 11: tests, coverage gate, docs, two skills"</pre>
+      <p>Expected: the last line of <code>pytest</code> says <code>passed</code> with no <code>failed</code>. The number depends on how many tests you wrote. Before you commit, <code>git status</code> must not list <code>.env</code>.</p>
+      <div class="part">Day 12 preview: Sprint 1 integration</div>
+      <p>Tomorrow is a half day. You join search, prompts, the API and the dashboard into one working flow, check it against the Sprint 1 definition of done, and show it end to end. Then weekly quiz 2, on Days 7 to 11.</p>
+    </div>
+  </details>
+
+  <details class="sec" id="tflow">
+    <summary><span class="eyebrow">Flow map</span><span class="topic">Topic: Day 11 stages</span><h2>Flow map: from "it runs" to "it's proven"</h2></summary>
+    <div class="body">
+<div class="flow">
+  <div class="fstep"><div class="fh"><span class="st">Q1</span><b>Edge cases</b><span class="mono fb">A rule → the inputs at its edges</span></div><div class="fy"><b>Enables:</b> You know which inputs break code most often (Talk 1, Challenges A and 1).</div><div class="fn"><b>Does NOT:</b> Does not check anything by itself.</div><div class="fg">Gap → Each edge needs a test.</div></div>
+  <div class="farrow">↓</div>
+  <div class="fstep"><div class="fh"><span class="st">Q2</span><b>Tests</b><span class="mono fb">Tiny input → exact assert → caught or missed</span></div><div class="fy"><b>Enables:</b> A wrong rule fails a test before release, proven with planted bugs (Challenges A, 1).</div><div class="fn"><b>Does NOT:</b> Does not show which code has no test at all.</div><div class="fg">Gap → Untested files stay invisible.</div></div>
+  <div class="farrow">↓</div>
+  <div class="fstep"><div class="fh"><span class="st">Q3</span><b>Coverage</b><span class="mono fb">Test run → % of lines that ran + missing lines</span></div><div class="fy"><b>Enables:</b> You see the untested code, and new code without tests (Challenge B).</div><div class="fn"><b>Does NOT:</b> Does not show whether results were checked.</div><div class="fg">Gap → Anyone can skip the run, or edit a client test.</div></div>
+  <div class="farrow">↓</div>
+  <div class="fstep"><div class="fh"><span class="st">Q4</span><b>Gate</b><span class="mono fb">Every push → locked check + tests + 70% gate in CI</span></div><div class="fy"><b>Enables:</b> Nobody can skip the checks or quietly change a locked test (Challenge B).</div><div class="fn"><b>Does NOT:</b> Does not check what the docs promise.</div><div class="fg">Gap → A README can still lie.</div></div>
+  <div class="farrow">↓</div>
+  <div class="fstep"><div class="fh"><span class="st">Q5</span><b>Docs</b><span class="mono fb">Generated text → claim check → trusted docs</span></div><div class="fy"><b>Enables:</b> Readers can build on the README, data dictionary and docstrings (Challenge C).</div><div class="fn"><b>Does NOT:</b> Does not make the next team work the same way.</div><div class="fg">Gap → Every team prompts Copilot its own way.</div></div>
+  <div class="farrow">↓</div>
+  <div class="fstep"><div class="fh"><span class="st">Q6</span><b>Skills</b><span class="mono fb">The team's way → SKILL.md → reviewed output</span></div><div class="fy"><b>Enables:</b> The same job is done the same safe way by anyone, with tests (Challenge 2).</div><div class="fn"><b>Does NOT:</b> Does not force Copilot to obey. Review stays a person's job.</div><div class="fg">Gap → Checking that all parts work together.</div></div>
+  <div class="farrow">↓</div>
+  <div class="fstep fnext"><div class="fh"><b>Next</b></div><div>Day 12: Sprint 1 integration. Day 15: the Sprint 1 defense checks your coverage, skills and docs. Sprint 2: the same CI gate also checks answer quality, and main is protected by required checks.</div></div>
+</div>
+    </div>
+  </details>
+
+  <details class="sec" id="twords">
+    <summary><span class="eyebrow">Words</span><span class="topic">Topic: Glossary</span><h2>Words used today</h2></summary>
+    <div class="body">
+      <div class="scroll"><table>
+        <tr><th>Word</th><th>Meaning</th></tr>
+        <tr><td>Unit test</td><td>A check of one function with one small input.</td></tr>
+        <tr><td>Arrange, act, assert</td><td>The three parts of a test: build the input, call the function, check the exact result.</td></tr>
+        <tr><td><code>assert</code></td><td>A Python line that stops the test with a failure if its check is false.</td></tr>
+        <tr><td>Edge case</td><td>An input at the edge of a rule: just inside, just outside, or empty.</td></tr>
+        <tr><td>Weak test</td><td>A test that still passes when the code is wrong.</td></tr>
+        <tr><td>Planted bug</td><td>A small, realistic mistake put into a copy of the code to test the tests. Caught = at least one test fails.</td></tr>
+        <tr><td>Mutation testing</td><td>Testing your tests by planting bugs and counting how many they catch.</td></tr>
+        <tr><td>Fixture</td><td>A ready-made input a test asks for by name, such as <code>client</code> (Day 10).</td></tr>
+        <tr><td>Coverage</td><td>Lines that ran during the tests ÷ all lines × 100.</td></tr>
+        <tr><td>Missing lines</td><td>Line numbers no test ran.</td></tr>
+        <tr><td><code>.coveragerc</code></td><td>The file that says what coverage measures and what it leaves out.</td></tr>
+        <tr><td>Gate</td><td>A check that must pass before work can go in. Ours: coverage 70% or more.</td></tr>
+        <tr><td>CI</td><td>Continuous integration: every push, a fresh machine gets the code and runs the checks.</td></tr>
+        <tr><td>GitHub Actions, workflow</td><td>GitHub's CI. A workflow file in <code>.github/workflows/</code> says when to run and which steps.</td></tr>
+        <tr><td>YAML</td><td>The text format of workflow files. Indentation is meaning.</td></tr>
+        <tr><td>UAT, UAT-locked</td><td>User acceptance testing: the client's sign-off. A UAT-locked file must not change after sign-off.</td></tr>
+        <tr><td>Fingerprint (SHA-256)</td><td>A 64-character code worked out from a file's text. One changed character gives a different code.</td></tr>
+        <tr><td>Docstring</td><td>The text in triple quotes on the first line inside a function. Shown on hover and on Swagger.</td></tr>
+        <tr><td>Data dictionary</td><td>One row per column: type, meaning, values, empty allowed.</td></tr>
+        <tr><td>Claim check</td><td>Each statement in a doc, checked against the code or a real run, with the evidence written down.</td></tr>
+        <tr><td>Commit message</td><td>A one-line summary of a commit, verb first, 50 characters or fewer, then why.</td></tr>
+        <tr><td>Pull request (PR)</td><td>A request to merge a branch into main. Its description says what changed, why, the evidence, the risks.</td></tr>
+        <tr><td>Skill, SKILL.md</td><td>A team's written recipe for one kind of job, in <code>.github/skills/&lt;name&gt;/SKILL.md</code>, read by Copilot.</td></tr>
+        <tr><td>Front matter</td><td>The lines between two <code>---</code> lines at the top of SKILL.md: name, description, version, owner.</td></tr>
+        <tr><td>Constraint block</td><td>Locked files, Forbidden, Required tests: the rules a skill's output must keep.</td></tr>
+        <tr><td>Skill lifecycle</td><td>Define → generate → validate → commit → maintain.</td></tr>
+        <tr><td>Version (1.1.0)</td><td>Changed meaning: first number. Added a rule: middle. Wording only: last.</td></tr>
+      </table></div>
+    </div>
+  </details>
+</div>
+
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('details.sec')];
+  secs.forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) secs.forEach(o=>{ if(o!==d) o.open=false; }); }));
+  function go(id){ const t=document.getElementById(id); if(t&&t.classList.contains('sec')){ t.open=true; t.scrollIntoView({block:'start'}); } }
+  document.querySelectorAll('nav.toc a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); go(a.getAttribute('href').slice(1)); }));
+  window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  document.querySelectorAll('[data-go]').forEach(el=>{ const f=()=>go(el.dataset.go); el.addEventListener('click',f); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); f(); } }); });
+  if(location.hash) go(location.hash.slice(1));
+})();
+</script>
+<script>
+(function(){
+  const TIPS={
+    caught:'Caught = at least 1 of your tests fails when that one bug is planted. Score = bugs caught ÷ bugs planted. Copilot\'s 8 tests: 1 ÷ 10.',
+    cov:'Coverage = lines that ran ÷ lines that can run × 100. Starter: (1,215 − 425) ÷ 1,215 = 790 ÷ 1,215 = 65.02%. The report rounds it to 65%.',
+    spd:'Sales per day = total sales ÷ open days. Store 1, July 2015: 121,266 ÷ 27 = 4,491.33 euros.'
+  };
+  const tip=document.createElement('div'); tip.className='tipbox'; tip.hidden=true; tip.setAttribute('role','tooltip'); document.body.appendChild(tip);
+  let cur=null;
+  function closeTip(){ tip.hidden=true; if(cur) cur.setAttribute('aria-expanded','false'); cur=null; }
+  function openTip(b){
+    if(cur&&cur!==b) closeTip(); cur=b; b.setAttribute('aria-expanded','true');
+    tip.textContent=TIPS[b.dataset.k]||''; tip.hidden=false;
+    const r=b.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight, vw=document.documentElement.clientWidth;
+    tip.style.left=Math.max(16,Math.min(r.left-8, vw-16-w))+'px';
+    tip.style.top=(r.bottom+8+h>window.innerHeight && r.top-8-h>0 ? r.top-8-h : r.bottom+8)+'px';
+  }
+  document.querySelectorAll('button.ti').forEach(b=>{
+    b.setAttribute('aria-expanded','false');
+    b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); cur===b ? closeTip() : openTip(b); });
+  });
+  document.addEventListener('click',e=>{ if(cur && !tip.contains(e.target)) closeTip(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeTip(); });
+  window.addEventListener('resize',closeTip);
+})();
+</script>
+
+</html>
