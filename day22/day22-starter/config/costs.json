@@ -1,0 +1,8 @@
+{
+  "_note": "Illustrative prices for class, not real quotes. Change them to test the decision.",
+  "calls_per_day": 10000,
+  "price_in_per_m": 0.20,
+  "price_out_per_m": 0.60,
+  "build_hours": {"base": 0, "prompted": 6, "finetuned": 30},
+  "one_off_usd": {"base": 0, "prompted": 0, "finetuned": 2}
+}
