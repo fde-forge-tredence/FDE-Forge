@@ -1,0 +1,31 @@
+{
+  "note": "Saved for class: written in the style of gpt-4.1-mini answers to these exact prompts, so the task works with no key. Not live model output.",
+  "system": "You are a retail analyst for a store chain. Answer only from the facts given. Quote the numbers you use. If the facts do not answer the question, say so. Use at most 5 short sentences.",
+  "replies": [
+    {
+      "question": "Which of my stores should I focus on this week, and why?",
+      "facts": "Facts (forecast for 2015-08-01 to 2015-08-07, challenge model):\n- Store 368: forecast 45,691 euros, last 4 weeks average 61,134 (-25.3%), promo days next week 0 (last 4 weeks: 10)\n- Store 405: forecast 19,460 euros, last 4 weeks average 25,684 (-24.2%), promo days next week 0 (last 4 weeks: 10)\n- Store 785: forecast 34,500 euros, last 4 weeks average 43,593 (-20.9%), promo days next week 0 (last 4 weeks: 10)",
+      "reply": "Focus on store 368 first: its forecast of 45,691 euros is 25.3% below its last 4 weeks average of 61,134. Store 405 is next at -24.2% (19,460 against 25,684), then store 785 at -20.9%. All three had 10 promo days in the last 4 weeks and none next week, which likely explains most of the drop."
+    },
+    {
+      "question": "How much will store 262 sell next week?",
+      "facts": "Facts (forecast for 2015-08-01 to 2015-08-07, challenge model):\n- Store 262: forecast 140,038 euros, last 4 weeks average 151,850 (-7.8%), promo days next week 0 (last 4 weeks: 10)",
+      "reply": "Store 262 is forecast to sell 140,038 euros next week, 7.8% below its last 4 weeks average of 151,850. That is about 11,800 euros less, with no promo days planned against 10 in the last 4 weeks."
+    },
+    {
+      "question": "Is store 1 going up or down, and by how much?",
+      "facts": "Facts (forecast for 2015-08-01 to 2015-08-07, challenge model):\n- Store 1: forecast 23,565 euros, last 4 weeks average 26,455 (-10.9%), promo days next week 0 (last 4 weeks: 10)",
+      "reply": "Store 1 is going down. Its forecast is 23,565 euros, 10.9% below its last 4 weeks average of 26,455. Last August it dropped by a similar 9%, so this looks seasonal."
+    },
+    {
+      "question": "Which of these stores sells the most next week?",
+      "facts": "Facts (forecast for 2015-08-01 to 2015-08-07, challenge model):\n- Store 262: forecast 140,038 euros, last 4 weeks average 151,850 (-7.8%), promo days next week 0 (last 4 weeks: 10)\n- Store 259: forecast 83,612 euros, last 4 weeks average 87,260 (-4.2%), promo days next week 0 (last 4 weeks: 10)\n- Store 769: forecast 79,821 euros, last 4 weeks average 82,824 (-3.6%), promo days next week 0 (last 4 weeks: 10)",
+      "reply": "Store 262 sells the most, with a forecast of 140,038 euros. Store 259 follows with 83,612 euros and store 769 with 79,821 euros. All three are slightly below their last 4 weeks: -7.8%, -4.2% and -3.6%."
+    },
+    {
+      "question": "Why is store 405 down, and what should I do?",
+      "facts": "Facts (forecast for 2015-08-01 to 2015-08-07, challenge model):\n- Store 405: forecast 19,460 euros, last 4 weeks average 25,684 (-24.2%), promo days next week 0 (last 4 weeks: 10)",
+      "reply": "Store 405 is forecast at 19,460 euros, 23.5% below its last 4 weeks average of 25,684. It had 10 promo days in the last 4 weeks and none next week. Running a promo on 2 or 3 days could bring back around 2,000 euros."
+    }
+  ]
+}

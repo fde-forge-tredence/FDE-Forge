@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDE Forge — Daily Lab</title>
+<script>
+/* ==================== TRAINER: EDIT ONLY THIS BLOCK ==================== */
+const LAB = {
+  "day": 23,
+  "title": "Day 23 - ML sales forecasting",
+  "intro": "10 questions on today's forecasting, then 3 written answers from today's challenge. Type your name exactly as in the participant list. Click Download at the end.",
+  "questions": [
+    {
+      "q": "(Baseline) Why build a simple baseline before any model?",
+      "options": [
+        "The client asked for two models",
+        "It is the score a model must beat; without it you cannot tell if the model adds value",
+        "XGBoost needs a baseline column to train",
+        "Baselines are always more accurate"
+      ],
+      "answer": 1,
+      "hint": "What does 'better' mean without something to compare to?",
+      "why": "Today the store-weekday baseline scored 23.04% RMSPE. The guided XGBoost scored 13.96%, so it clearly adds value."
+    },
+    {
+      "q": "(Time split) Why do we split by date (train up to 19 Jun, validate 20 Jun to 31 Jul), not at random?",
+      "options": [
+        "A random split is slower",
+        "pandas cannot split at random",
+        "The forecast is always used on future days, so the test must be on days after the training days",
+        "A random split gives fewer rows"
+      ],
+      "answer": 2,
+      "hint": "When will the client use the forecast?",
+      "why": "A random split lets the model see days around the test day. The score looks good but it is not how the model is used."
+    },
+    {
+      "q": "(Metrics) Store 1 sold 5,000 on Monday and 5,000 on Tuesday. The forecasts were 4,500 and 6,500. What is the RMSPE?",
+      "options": [
+        "About 22.4%",
+        "20%",
+        "10%",
+        "40%"
+      ],
+      "answer": 0,
+      "hint": "Misses as fractions of actual sales: 500 ÷ 5,000 and 1,500 ÷ 5,000. Square, average, square root.",
+      "why": "0.1² = 0.01, 0.3² = 0.09, average 0.05, square root 0.2236, so 22.4%. MAPE would say 20%."
+    },
+    {
+      "q": "(Metrics) Why is RMSPE a better fit than MAE for comparing a small store (3,400 euros a day) and a big store (21,000 a day)?",
+      "options": [
+        "RMSPE is in euros",
+        "MAE cannot be calculated on big stores",
+        "RMSPE ignores small stores",
+        "RMSPE measures each error as a percent of that store's sales, so both stores count fairly"
+      ],
+      "answer": 3,
+      "hint": "Is a 500 euro miss the same for both stores?",
+      "why": "500 euros is 15% of the small store's day and 2% of the big store's. MAE treats them the same; RMSPE does not."
+    },
+    {
+      "q": "(Metrics) Why are closed days left out of the score?",
+      "options": [
+        "The actual sales are 0, so a percentage error divides by zero, and nobody needs a forecast for a closed store",
+        "Closed days have too many rows",
+        "XGBoost cannot read zeros",
+        "The client asked us to hide them"
+      ],
+      "answer": 0,
+      "hint": "What is (0 - forecast) / 0?",
+      "why": "A percent metric breaks at zero sales. The forecast table simply sets closed days to 0."
+    },
+    {
+      "q": "(Features) To forecast 7 days ahead, which feature is NOT allowed?",
+      "options": [
+        "lag_7: sales 7 days before",
+        "roll_28 with a 7-day gap",
+        "lag_1: yesterday's sales",
+        "Promo from the client's promo plan"
+      ],
+      "answer": 2,
+      "hint": "On 31 Jul, do you know the sales of 6 Aug's yesterday?",
+      "why": "When we forecast 7 Aug on 31 Jul, 6 Aug's sales do not exist yet. Only sales 7 or more days old are allowed."
+    },
+    {
+      "q": "(Features) What does roll_28 with gap 7 mean for a row dated 31 Jul?",
+      "options": [
+        "Sales on 24 Jul",
+        "The mean sales of 27 Jun to 24 Jul (28 days ending 7 days before)",
+        "The mean sales of 3 Jul to 31 Jul",
+        "The total sales of the last 28 days"
+      ],
+      "answer": 1,
+      "hint": "Count 7 days back first, then 28 days back from there.",
+      "why": "Gap 7 ends the window on 24 Jul. 28 days ending 24 Jul start on 27 Jun."
+    },
+    {
+      "q": "(Models) Why does the model learn log(1 + sales) instead of sales?",
+      "options": [
+        "XGBoost only accepts logs",
+        "Logs make the model faster",
+        "It turns errors into percent-like errors, which matches RMSPE, and stops big stores from dominating",
+        "Logs remove closed days"
+      ],
+      "answer": 2,
+      "hint": "log(110) - log(100) and log(1100) - log(1000): compare them.",
+      "why": "A 10% miss gives about the same log error for any store size. That is what RMSPE rewards. np.expm1 turns predictions back into euros."
+    },
+    {
+      "q": "(Drivers) The promo what-if says +35% sales with promo. What can you tell the client?",
+      "options": [
+        "Promos cause a 35% lift, guaranteed",
+        "In past data, days with promo had about 35% higher predicted sales; it is an association, not proof of cause",
+        "Run promos every day",
+        "The model is wrong"
+      ],
+      "answer": 1,
+      "hint": "Day 8: association vs causation.",
+      "why": "Promo weeks were not chosen at random, so other things move with them. The what-if shows what the model learned, not a controlled test."
+    },
+    {
+      "q": "(Predictive + generative) In the assistant, who does what?",
+      "options": [
+        "The LLM predicts next week's sales",
+        "XGBoost writes the answer",
+        "Both models predict and we average them",
+        "XGBoost makes the numbers; the LLM explains them in words, using only those numbers"
+      ],
+      "answer": 3,
+      "hint": "Which one is good at numbers from history, and which at writing?",
+      "why": "The forecast file is the grounded facts. The LLM writes the answer from those facts, so it does not invent sales numbers."
+    }
+  ],
+  "boxes": [
+    {
+      "prompt": "Challenge, Q1 (metric). Which metric should the client use to judge the forecast? Give RMSPE, MAPE and MAE for the baseline, guided and your model from your own run. Level 1: what happened. Level 2: why, with your numbers. Level 3: one case where another metric tells a different story. Level 4: what choosing the other metric would cost the client, with numbers.",
+      "min_words": 50
+    },
+    {
+      "prompt": "Challenge, Q2 (beat the baseline). What made your model beat the guided model? Show the RMSPE after each feature group you added. Level 4: what adding the feature costs (data the client must supply, or a risk), with numbers.",
+      "min_words": 50
+    },
+    {
+      "prompt": "Challenge, Q3 (drivers). Give the top 3 drivers and the promo what-if from your run. Why is the what-if an association and not proof? What would you need to prove it?",
+      "min_words": 40
+    }
+  ]
+};
+/* ======================================================================= */
+</script>
+<style>
+  :root { --bg:#18212b; --surface:#202b37; --line:#354352; --muted:#93a3b3; --text:#e9eef3; --temper:#79b8ff;
+          --good:#7fd8a0; --bad:#ff8f80; --gold:#f3c969; --heat:#f5b83d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI", system-ui, sans-serif; line-height:1.5; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); padding:12px 22px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:1.1rem; margin:0; flex:1; min-width:220px; }
+  .pill { border:1px solid var(--line); border-radius:99px; padding:3px 12px; font-weight:700; white-space:nowrap; }
+  .xpbar { width:180px; height:8px; background:#2e3a48; border-radius:4px; overflow:hidden; }
+  .xpbar span { display:block; height:100%; width:0; background:linear-gradient(90deg,#ea7a12,var(--heat),#fff1b8); transition:width .4s; }
+  main { max-width:820px; margin:0 auto; padding:22px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  .q { font-weight:650; margin-bottom:10px; }
+  .opt { display:block; width:100%; text-align:left; background:transparent; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:6px 0; cursor:pointer; font:inherit; }
+  .opt:hover:not(:disabled) { border-color:var(--temper); }
+  .opt.right { background:rgba(127,216,160,.15); border-color:var(--good); }
+  .opt.wrong { background:rgba(255,143,128,.15); border-color:var(--bad); }
+  .why { color:var(--muted); font-size:.9rem; margin-top:6px; }
+  .hint { background:none; border:0; color:var(--temper); cursor:pointer; padding:0; font:inherit; font-size:.85rem; }
+  textarea, input { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font:inherit; }
+  textarea { min-height:90px; }
+  .wc { color:var(--muted); font-size:.82rem; margin-top:4px; }
+  .wc.ok { color:var(--good); }
+  .btn { background:var(--text); color:var(--bg); border:0; border-radius:8px; padding:12px 20px; font-weight:800; cursor:pointer; font:inherit; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .toast { position:fixed; right:20px; bottom:20px; background:var(--heat); color:#18212b; font-weight:800; padding:10px 16px; border-radius:8px; }
+  :focus-visible { outline:2px solid var(--temper); outline-offset:2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <span class="pill" id="lvl">Rookie</span>
+  <div><div class="xpbar"><span id="xpfill"></span></div><small id="xp" style="color:var(--muted)">0 XP</small></div>
+  <span class="pill" id="streak">🔥 0</span>
+</header>
+<main>
+  <div class="card"><p id="intro" style="margin-top:0"></p>
+    <label for="name"><strong>Your name</strong> (as in the participant list)</label>
+    <input id="name" placeholder="e.g. Harshit Raj" autocomplete="name"></div>
+  <h2>Quiz</h2><div id="quiz"></div>
+  <h2>Your answers</h2><div id="boxes"></div>
+  <div class="card" style="text-align:center">
+    <p id="status" style="margin-top:0;color:var(--muted)"></p>
+    <button class="btn" id="dl">Download my result</button>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:0">Saves a file like <code>harshit_d09_html.json</code>. At day end run <code>python devpro.py push</code>.</p>
+  </div>
+</main>
+<script>
+const KEY = "forge-lab-d" + LAB.day;
+const st = JSON.parse(localStorage.getItem(KEY) || "null") || { picks: {}, texts: {}, hints: 0, start: Date.now(), name: "" };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const words = (t) => (t.trim().match(/\S+/g) || []).length;
+const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1600); }
+
+function score() {
+  const correct = LAB.questions.filter((q, i) => st.picks[i] === q.answer).length;
+  const boxesOk = LAB.boxes.filter((b, i) => words(st.texts[i] || "") >= b.min_words).length;
+  let streak = 0, best = 0;
+  LAB.questions.forEach((q, i) => { if (st.picks[i] === q.answer) { streak++; best = Math.max(best, streak); } else if (st.picks[i] !== undefined) streak = 0; });
+  const xp = Math.max(0, correct * 10 + boxesOk * 8 + best * 2 - st.hints * 2);
+  return { correct, boxesOk, best, xp };
+}
+function refresh() {
+  const s = score(), max = LAB.questions.length * 12 + LAB.boxes.length * 8;
+  $("xp").textContent = `${s.xp} XP`;
+  $("xpfill").style.width = Math.min(100, (100 * s.xp) / max) + "%";
+  $("streak").textContent = `🔥 ${s.best}`;
+  $("lvl").textContent = s.xp >= max * 0.85 ? "💎 Pro" : s.xp >= max * 0.6 ? "🥇 Builder" : s.xp >= max * 0.3 ? "🥈 Apprentice" : "Rookie";
+  const answered = Object.keys(st.picks).length;
+  $("status").textContent = `Quiz ${answered}/${LAB.questions.length} answered · ${s.boxesOk}/${LAB.boxes.length} answers long enough`;
+  $("dl").disabled = !st.name.trim() || answered < LAB.questions.length;
+}
+function renderQuiz() {
+  $("quiz").innerHTML = LAB.questions.map((q, i) => {
+    const picked = st.picks[i];
+    const opts = q.options.map((o, j) => {
+      const cls = picked === undefined ? "" : j === q.answer ? "right" : j === picked ? "wrong" : "";
+      return `<button class="opt ${cls}" data-q="${i}" data-o="${j}" ${picked !== undefined ? "disabled" : ""}>${esc(o)}</button>`;
+    }).join("");
+    const hint = picked === undefined && q.hint ? `<button class="hint" data-h="${i}">Need a hint? (−2 XP)</button>` : "";
+    return `<div class="card"><div class="q">${i + 1}. ${esc(q.q)}</div>${opts}${hint}<div class="why" id="why${i}">${picked !== undefined ? esc(q.why || "") : ""}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".opt").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.q, j = +b.dataset.o;
+    st.picks[i] = j; save(); renderQuiz(); refresh();
+    toast(j === LAB.questions[i].answer ? "+10 XP — correct!" : "Not quite — read why below");
+  }));
+  document.querySelectorAll(".hint").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.h; st.hints++; save(); b.outerHTML = `<div class="why">💡 ${esc(LAB.questions[i].hint)}</div>`; refresh();
+  }));
+}
+function renderBoxes() {
+  $("boxes").innerHTML = LAB.boxes.map((b, i) => `<div class="card"><label for="t${i}" class="q">${esc(b.prompt)}</label>
+    <textarea id="t${i}" data-i="${i}">${esc(st.texts[i] || "")}</textarea><div class="wc" id="wc${i}"></div></div>`).join("");
+  document.querySelectorAll("textarea").forEach((t) => {
+    const upd = () => { const i = +t.dataset.i, w = words(t.value); st.texts[i] = t.value; save();
+      const el = $("wc" + i); el.textContent = `${w} words (min ${LAB.boxes[i].min_words})`; el.className = "wc" + (w >= LAB.boxes[i].min_words ? " ok" : ""); refresh(); };
+    t.oninput = upd; upd();
+  });
+}
+$("title").textContent = `Day ${LAB.day} · ${LAB.title}`;
+$("intro").textContent = LAB.intro;
+$("name").value = st.name;
+$("name").oninput = (e) => { st.name = e.target.value; save(); refresh(); };
+$("dl").onclick = () => {
+  const s = score();
+  const data = {
+    name: st.name.trim(), day: LAB.day, type: "html", lab: LAB.title,
+    quiz: { score: s.correct, total: LAB.questions.length, attempts: 1, time_sec: Math.round((Date.now() - st.start) / 1000) },
+    answers: LAB.boxes.map((b, i) => ({ q: b.prompt, text: st.texts[i] || "" })),
+    picks: LAB.questions.map((q, i) => ({ q: q.q, picked: st.picks[i] ?? null, correct: st.picks[i] === q.answer })),
+    hints_used: st.hints, xp: s.xp, saved_at: new Date().toISOString(),
+  };
+  const first = st.name.trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, "") || "me";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = `${first}_d${String(LAB.day).padStart(2, "0")}_html.json`;
+  a.click();
+  toast("Saved! Now run: python devpro.py push");
+};
+renderQuiz(); renderBoxes(); refresh();
+</script>
+</body>
+</html>
