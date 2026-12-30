@@ -2,3 +2,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 runs/live/
+.lab_tries
+*_d22_python.json

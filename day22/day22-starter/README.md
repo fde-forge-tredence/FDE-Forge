@@ -35,3 +35,8 @@ python -m src.lora_demo
 python -m src.read_log runs/sample/qlora_log.csv
 python -m src.compare runs/sample
 ```
+
+## Readiness Arena
+At the end of the day, type your name in `lab_day22.py` and run `python lab_day22.py`.
+Open `day22_quiz.html` in your browser, answer it and click Download.
+Then push both from `genai/dashboard` with `python devpro.py push 22`.
