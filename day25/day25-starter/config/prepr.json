@@ -1,0 +1,9 @@
+{
+  "stages": [
+    {"name": "lint",     "cmd": ["python", "-m", "ruff", "check", "--output-format", "concise", "--quiet", "src", "scripts", "app"]},
+    {"name": "test",     "cmd": ["python", "-m", "pytest", "-p", "no:cacheprovider", "tests/test_logs.py", "tests/test_a_monitor.py"]},
+    {"name": "evaluate", "cmd": ["python", "-m", "scripts.eval_gate"]},
+    {"name": "scan",     "cmd": ["python", "-m", "scripts.scan_secrets", "src", "app", "config", "prompts"]},
+    {"name": "document", "cmd": ["python", "-m", "scripts.check_docs"]}
+  ]
+}

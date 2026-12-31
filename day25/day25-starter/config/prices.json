@@ -1,0 +1,9 @@
+{
+  "as_of": "2026-12-31",
+  "currency": "USD",
+  "source": "Azure OpenAI list price per million tokens, global deployment. Check the Azure pricing page before you quote a client.",
+  "models": {
+    "gpt-4.1-mini": {"input_per_mtok": 0.40, "output_per_mtok": 1.60},
+    "gpt-4.1-nano": {"input_per_mtok": 0.10, "output_per_mtok": 0.40}
+  }
+}

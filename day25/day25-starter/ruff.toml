@@ -1,0 +1,5 @@
+# Lint rules for the pre-PR check. ruff check finds unused imports, unused variables and real errors.
+line-length = 120
+[lint]
+select = ["E", "F"]
+ignore = ["E501"]

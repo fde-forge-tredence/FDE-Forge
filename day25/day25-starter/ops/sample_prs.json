@@ -1,0 +1,10 @@
+[
+  {"number": 41, "title": "Add store type to the facts line", "author_is_admin": false, "up_to_date": true, "approvals": 1,
+   "checks": {"lint": "success", "test": "success", "evaluate": "success", "scan": "success", "document": "success"}},
+  {"number": 42, "title": "Better prompt: send the whole facts table (v2)", "author_is_admin": false, "up_to_date": true, "approvals": 1,
+   "checks": {"lint": "success", "test": "success", "evaluate": "failure", "scan": "skipped", "document": "skipped"}},
+  {"number": 43, "title": "Faster retrieve step", "author_is_admin": false, "up_to_date": false, "approvals": 0,
+   "checks": {"lint": "success", "test": "success", "evaluate": "pending"}},
+  {"number": 44, "title": "Hotfix: timeout to 2340 ms", "author_is_admin": true, "up_to_date": true, "approvals": 0,
+   "checks": {"lint": "success", "Test": "success", "evaluate": "success", "scan": "success", "document": "success"}}
+]

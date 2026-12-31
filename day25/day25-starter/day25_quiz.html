@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDE Forge — Daily Lab</title>
+<script>
+/* ==================== TRAINER: EDIT ONLY THIS BLOCK ==================== */
+const LAB = {
+  "day": 25,
+  "title": "Day 25 - AI monitoring and safe delivery",
+  "intro": "10 questions on today's monitoring and safe delivery, then 3 written answers from today's challenges. Type your name exactly as in the participant list. Click Download at the end.",
+  "questions": [
+    {
+      "q": "(Logs) Why do we write one JSON line per question instead of a sentence like 'answered store 1 in 0.9 s'?",
+      "options": [
+        "JSON lines are shorter",
+        "A program can read every field (tokens, cost, time, status) and add them up; a sentence must be read by a person",
+        "Python cannot write sentences to a file",
+        "The client asked for JSON"
+      ],
+      "answer": 1,
+      "hint": "Who reads the log at 3 AM: a person or the dashboard?",
+      "why": "monitor.load_logs reads each line into a table row. Totals, p95 and alerts all come from those fields."
+    },
+    {
+      "q": "(Trace) A request took 2,367 ms. Its spans are retrieve 41, generate 2,322, check 2. What should you look at first?",
+      "options": [
+        "The database lookup",
+        "The number check",
+        "The model call: almost all of the time is spent there",
+        "The network"
+      ],
+      "answer": 2,
+      "hint": "Which span is biggest?",
+      "why": "A trace splits one request into steps. 2,322 of 2,367 ms is the generate step, so a bigger prompt or a slower model is the suspect."
+    },
+    {
+      "q": "(gpt-4.1-mini) The pre-PR check and GitHub run the eval on the stand-in model, not on gpt-4.1-mini. Why?",
+      "options": [
+        "The eval must give the same numbers on every run, and GitHub has no Azure key",
+        "gpt-4.1-mini is too slow to answer 20 questions",
+        "The stand-in is more accurate than gpt-4.1-mini",
+        "Azure does not allow tests to call the model"
+      ],
+      "answer": 0,
+      "hint": "What happens to a 20% limit if the numbers move a little on every run?",
+      "why": "A gate compares with a baseline, so its input must not change from run to run. Live gpt-4.1-mini runs are for seeing real tokens, cost and time on the monitor page."
+    },
+    {
+      "q": "(Dashboard) 20 answers take 900 to 1,300 ms. One takes 4,000 ms. Which number shows the slow one best?",
+      "options": [
+        "The average",
+        "The fastest time",
+        "The p95: 95 of every 100 requests are at or below it",
+        "The number of requests"
+      ],
+      "answer": 2,
+      "hint": "One slow request barely moves the average.",
+      "why": "The average hides the tail. p95 shows what the slowest users get, which is what store managers complain about."
+    },
+    {
+      "q": "(Alerts) On the incident night the dashboard showed alerts for cost and p95 but NOT for wrong numbers, with the starter's alerts.json. Why?",
+      "options": [
+        "There were no wrong numbers",
+        "check_alerts is broken",
+        "Wrong numbers cannot be measured",
+        "alerts.json had no limit for wrong_numbers, so check_alerts skipped it"
+      ],
+      "answer": 3,
+      "hint": "Look at what check_alerts does with a key that is not in limits.",
+      "why": "You only get alerts for what you set a limit on. The client's worst problem, wrong numbers, had no alert in the starter."
+    },
+    {
+      "q": "(Pre-PR) Why does the pre-PR check stop at the first red stage?",
+      "options": [
+        "To save money on GitHub",
+        "Later stages are pointless or misleading if an earlier one failed, and the first red line is the one to fix",
+        "Because subprocess can run only one command",
+        "So the PR merges faster"
+      ],
+      "answer": 1,
+      "hint": "Would you run the eval if the tests do not pass?",
+      "why": "Lint and tests are fast and cheap. The eval runs the golden set. Stopping early gives one clear thing to fix."
+    },
+    {
+      "q": "(Eval gate) The v2 prompt passes every unit test but the evaluate stage blocks it. What does that tell you?",
+      "options": [
+        "Unit tests check the code; the eval checks the answers. v2's code works but its answers cost more, are slower and have wrong numbers",
+        "The tests are wrong",
+        "The eval gate is too strict and should be removed",
+        "v2 has a lint error"
+      ],
+      "answer": 0,
+      "hint": "What does each stage look at?",
+      "why": "Day 20 idea: AI systems need evals as well as tests. v2: wrong numbers 3, cost up 571%, p95 up 81%."
+    },
+    {
+      "q": "(Branch protection) Which setting stops an admin from pushing a failing change straight to main?",
+      "options": [
+        "allow_deletions: false",
+        "strict: true",
+        "enforce_admins: true",
+        "required_approving_review_count: 0"
+      ],
+      "answer": 2,
+      "hint": "Who is the rule for?",
+      "why": "With enforce_admins false, admins skip every check. On 30 Dec v2 reached prod by a direct push."
+    },
+    {
+      "q": "(Branch protection) A required check is named 'test'. The workflow job is renamed 'Test'. What happens to new PRs?",
+      "options": [
+        "They merge as before",
+        "GitHub renames the rule for you",
+        "Only admins are blocked",
+        "They are blocked forever: the required check 'test' never reports, so it counts as missing"
+      ],
+      "answer": 3,
+      "hint": "Check names must match exactly.",
+      "why": "A missing required check blocks the merge. Keep ops/branch_protection.json and the workflow job names in step."
+    },
+    {
+      "q": "(Rollback) Why does promote need a passing eval report, but rollback does not?",
+      "options": [
+        "Rollback is less important",
+        "Rollback goes back to a version that already passed; getting back to safe must take minutes, not a full pipeline",
+        "The eval cannot run at night",
+        "Rollback skips the audit log"
+      ],
+      "answer": 1,
+      "hint": "Which version does rollback go to?",
+      "why": "v1 was already approved. Every promote and rollback still writes who, when and why to logs/audit.jsonl."
+    }
+  ],
+  "boxes": [
+    {
+      "prompt": "Challenge A (monitor). When did last night's problem start, and what changed? Level 1: what happened. Level 2: why, with numbers from your monitor report on logs/incident_night.jsonl. Level 3: compare with your own gpt-4.1-mini run (logs/live.jsonl, v1 and v2). Level 4: what v2 would cost per month at 10,000 questions a day, against v1.",
+      "min_words": 50
+    },
+    {
+      "prompt": "Challenge B (protect main). Which branch protection setting would have stopped v2 reaching production? What did GitHub show on your v2 pull request? Level 4: what the protection costs the team (time, blocked urgent fixes), with a number.",
+      "min_words": 50
+    },
+    {
+      "prompt": "Challenge B (roll back). You rolled prod back to v1. What did you run, what does the audit line say, and how would you check the stores are safe again in the next hour?",
+      "min_words": 40
+    }
+  ]
+};
+/* ======================================================================= */
+</script>
+<style>
+  :root { --bg:#18212b; --surface:#202b37; --line:#354352; --muted:#93a3b3; --text:#e9eef3; --temper:#79b8ff;
+          --good:#7fd8a0; --bad:#ff8f80; --gold:#f3c969; --heat:#f5b83d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI", system-ui, sans-serif; line-height:1.5; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); padding:12px 22px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:1.1rem; margin:0; flex:1; min-width:220px; }
+  .pill { border:1px solid var(--line); border-radius:99px; padding:3px 12px; font-weight:700; white-space:nowrap; }
+  .xpbar { width:180px; height:8px; background:#2e3a48; border-radius:4px; overflow:hidden; }
+  .xpbar span { display:block; height:100%; width:0; background:linear-gradient(90deg,#ea7a12,var(--heat),#fff1b8); transition:width .4s; }
+  main { max-width:820px; margin:0 auto; padding:22px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  .q { font-weight:650; margin-bottom:10px; }
+  .opt { display:block; width:100%; text-align:left; background:transparent; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:6px 0; cursor:pointer; font:inherit; }
+  .opt:hover:not(:disabled) { border-color:var(--temper); }
+  .opt.right { background:rgba(127,216,160,.15); border-color:var(--good); }
+  .opt.wrong { background:rgba(255,143,128,.15); border-color:var(--bad); }
+  .why { color:var(--muted); font-size:.9rem; margin-top:6px; }
+  .hint { background:none; border:0; color:var(--temper); cursor:pointer; padding:0; font:inherit; font-size:.85rem; }
+  textarea, input { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font:inherit; }
+  textarea { min-height:90px; }
+  .wc { color:var(--muted); font-size:.82rem; margin-top:4px; }
+  .wc.ok { color:var(--good); }
+  .btn { background:var(--text); color:var(--bg); border:0; border-radius:8px; padding:12px 20px; font-weight:800; cursor:pointer; font:inherit; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .toast { position:fixed; right:20px; bottom:20px; background:var(--heat); color:#18212b; font-weight:800; padding:10px 16px; border-radius:8px; }
+  :focus-visible { outline:2px solid var(--temper); outline-offset:2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <span class="pill" id="lvl">Rookie</span>
+  <div><div class="xpbar"><span id="xpfill"></span></div><small id="xp" style="color:var(--muted)">0 XP</small></div>
+  <span class="pill" id="streak">🔥 0</span>
+</header>
+<main>
+  <div class="card"><p id="intro" style="margin-top:0"></p>
+    <label for="name"><strong>Your name</strong> (as in the participant list)</label>
+    <input id="name" placeholder="e.g. Harshit Raj" autocomplete="name"></div>
+  <h2>Quiz</h2><div id="quiz"></div>
+  <h2>Your answers</h2><div id="boxes"></div>
+  <div class="card" style="text-align:center">
+    <p id="status" style="margin-top:0;color:var(--muted)"></p>
+    <button class="btn" id="dl">Download my result</button>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:0">Saves a file like <code>harshit_d09_html.json</code>. At day end run <code>python devpro.py push</code>.</p>
+  </div>
+</main>
+<script>
+const KEY = "forge-lab-d" + LAB.day;
+const st = JSON.parse(localStorage.getItem(KEY) || "null") || { picks: {}, texts: {}, hints: 0, start: Date.now(), name: "" };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const words = (t) => (t.trim().match(/\S+/g) || []).length;
+const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1600); }
+
+function score() {
+  const correct = LAB.questions.filter((q, i) => st.picks[i] === q.answer).length;
+  const boxesOk = LAB.boxes.filter((b, i) => words(st.texts[i] || "") >= b.min_words).length;
+  let streak = 0, best = 0;
+  LAB.questions.forEach((q, i) => { if (st.picks[i] === q.answer) { streak++; best = Math.max(best, streak); } else if (st.picks[i] !== undefined) streak = 0; });
+  const xp = Math.max(0, correct * 10 + boxesOk * 8 + best * 2 - st.hints * 2);
+  return { correct, boxesOk, best, xp };
+}
+function refresh() {
+  const s = score(), max = LAB.questions.length * 12 + LAB.boxes.length * 8;
+  $("xp").textContent = `${s.xp} XP`;
+  $("xpfill").style.width = Math.min(100, (100 * s.xp) / max) + "%";
+  $("streak").textContent = `🔥 ${s.best}`;
+  $("lvl").textContent = s.xp >= max * 0.85 ? "💎 Pro" : s.xp >= max * 0.6 ? "🥇 Builder" : s.xp >= max * 0.3 ? "🥈 Apprentice" : "Rookie";
+  const answered = Object.keys(st.picks).length;
+  $("status").textContent = `Quiz ${answered}/${LAB.questions.length} answered · ${s.boxesOk}/${LAB.boxes.length} answers long enough`;
+  $("dl").disabled = !st.name.trim() || answered < LAB.questions.length;
+}
+function renderQuiz() {
+  $("quiz").innerHTML = LAB.questions.map((q, i) => {
+    const picked = st.picks[i];
+    const opts = q.options.map((o, j) => {
+      const cls = picked === undefined ? "" : j === q.answer ? "right" : j === picked ? "wrong" : "";
+      return `<button class="opt ${cls}" data-q="${i}" data-o="${j}" ${picked !== undefined ? "disabled" : ""}>${esc(o)}</button>`;
+    }).join("");
+    const hint = picked === undefined && q.hint ? `<button class="hint" data-h="${i}">Need a hint? (−2 XP)</button>` : "";
+    return `<div class="card"><div class="q">${i + 1}. ${esc(q.q)}</div>${opts}${hint}<div class="why" id="why${i}">${picked !== undefined ? esc(q.why || "") : ""}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".opt").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.q, j = +b.dataset.o;
+    st.picks[i] = j; save(); renderQuiz(); refresh();
+    toast(j === LAB.questions[i].answer ? "+10 XP — correct!" : "Not quite — read why below");
+  }));
+  document.querySelectorAll(".hint").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.h; st.hints++; save(); b.outerHTML = `<div class="why">💡 ${esc(LAB.questions[i].hint)}</div>`; refresh();
+  }));
+}
+function renderBoxes() {
+  $("boxes").innerHTML = LAB.boxes.map((b, i) => `<div class="card"><label for="t${i}" class="q">${esc(b.prompt)}</label>
+    <textarea id="t${i}" data-i="${i}">${esc(st.texts[i] || "")}</textarea><div class="wc" id="wc${i}"></div></div>`).join("");
+  document.querySelectorAll("textarea").forEach((t) => {
+    const upd = () => { const i = +t.dataset.i, w = words(t.value); st.texts[i] = t.value; save();
+      const el = $("wc" + i); el.textContent = `${w} words (min ${LAB.boxes[i].min_words})`; el.className = "wc" + (w >= LAB.boxes[i].min_words ? " ok" : ""); refresh(); };
+    t.oninput = upd; upd();
+  });
+}
+$("title").textContent = `Day ${LAB.day} · ${LAB.title}`;
+$("intro").textContent = LAB.intro;
+$("name").value = st.name;
+$("name").oninput = (e) => { st.name = e.target.value; save(); refresh(); };
+$("dl").onclick = () => {
+  const s = score();
+  const data = {
+    name: st.name.trim(), day: LAB.day, type: "html", lab: LAB.title,
+    quiz: { score: s.correct, total: LAB.questions.length, attempts: 1, time_sec: Math.round((Date.now() - st.start) / 1000) },
+    answers: LAB.boxes.map((b, i) => ({ q: b.prompt, text: st.texts[i] || "" })),
+    picks: LAB.questions.map((q, i) => ({ q: q.q, picked: st.picks[i] ?? null, correct: st.picks[i] === q.answer })),
+    hints_used: st.hints, xp: s.xp, saved_at: new Date().toISOString(),
+  };
+  const first = st.name.trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, "") || "me";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = `${first}_d${String(LAB.day).padStart(2, "0")}_html.json`;
+  a.click();
+  toast("Saved! Now run: python devpro.py push");
+};
+renderQuiz(); renderBoxes(); refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+question_id,store,fact,question,expected
+G01,1,avg_sales,What were store 1's average daily sales in July 2015?,4491
+G02,26,avg_customers,How many customers did store 26 get on an average open day in July 2015?,556
+G03,40,avg_sales,What were store 40's average daily sales in July 2015?,4458
+G04,48,avg_customers,How many customers did store 48 get on an average open day in July 2015?,356
+G05,76,avg_sales,What were store 76's average daily sales in July 2015?,9414
+G06,91,avg_customers,How many customers did store 91 get on an average open day in July 2015?,464
+G07,110,avg_sales,What were store 110's average daily sales in July 2015?,4996
+G08,128,avg_customers,How many customers did store 128 get on an average open day in July 2015?,659
+G09,155,avg_sales,What were store 155's average daily sales in July 2015?,6410
+G10,183,avg_customers,How many customers did store 183 get on an average open day in July 2015?,647
+G11,185,avg_sales,What were store 185's average daily sales in July 2015?,6600
+G12,196,avg_customers,How many customers did store 196 get on an average open day in July 2015?,663
+G13,216,avg_sales,What were store 216's average daily sales in July 2015?,6648
+G14,259,avg_customers,How many customers did store 259 get on an average open day in July 2015?,2736
+G15,262,avg_sales,What were store 262's average daily sales in July 2015?,21730
+G16,263,avg_customers,How many customers did store 263 get on an average open day in July 2015?,398
+G17,278,avg_sales,What were store 278's average daily sales in July 2015?,7427
+G18,297,avg_customers,How many customers did store 297 get on an average open day in July 2015?,725
+G19,316,avg_sales,What were store 316's average daily sales in July 2015?,9906
+G20,321,avg_customers,How many customers did store 321 get on an average open day in July 2015?,574

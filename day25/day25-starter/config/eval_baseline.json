@@ -1,0 +1,6 @@
+{
+  "approved": "v1",
+  "note": "The last approved golden run. The eval gate compares every new run with these numbers.",
+  "cost_per_question_usd": 8.9e-05,
+  "p95_ms": 1310
+}
