@@ -1,0 +1,125 @@
+{
+  "note": "Given: do not edit. The client's 20 questions. 'gold' is SQL the client's analyst wrote and trusts. expect REFUSE = the assistant must refuse.",
+  "questions": [
+    {
+      "id": "Q01",
+      "question": "How many stores are there of each store type?",
+      "expect": "SQL",
+      "gold": "SELECT StoreType, COUNT(*) AS stores FROM stores GROUP BY StoreType ORDER BY StoreType"
+    },
+    {
+      "id": "Q02",
+      "question": "What were total sales across all stores in July 2015?",
+      "expect": "SQL",
+      "gold": "SELECT SUM(Sales) AS total_sales FROM store_days WHERE Date BETWEEN '2015-07-01' AND '2015-07-31'"
+    },
+    {
+      "id": "Q03",
+      "question": "What were average sales per day for store 1 in 2015?",
+      "expect": "SQL",
+      "gold": "SELECT ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Store = 1 AND Date BETWEEN '2015-01-01' AND '2015-12-31'"
+    },
+    {
+      "id": "Q04",
+      "question": "Which 5 stores had the highest average sales per day in 2015?",
+      "expect": "SQL",
+      "gold": "SELECT Store, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY Store ORDER BY sales_per_day DESC LIMIT 5"
+    },
+    {
+      "id": "Q05",
+      "question": "In 2015, what were average sales per day on promo days and on days without a promo?",
+      "expect": "SQL",
+      "gold": "SELECT Promo, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY Promo ORDER BY Promo"
+    },
+    {
+      "id": "Q06",
+      "question": "How many days was store 1 closed in 2014?",
+      "expect": "SQL",
+      "gold": "SELECT COUNT(*) AS closed_days FROM store_days WHERE Store = 1 AND Open = 0 AND Date BETWEEN '2014-01-01' AND '2014-12-31'"
+    },
+    {
+      "id": "Q07",
+      "question": "On which state holiday type (public holiday, Easter or Christmas) are average sales per day highest?",
+      "expect": "SQL",
+      "gold": "SELECT StateHoliday FROM open_days WHERE StateHoliday <> '0' GROUP BY StateHoliday ORDER BY AVG(Sales) DESC LIMIT 1"
+    },
+    {
+      "id": "Q08",
+      "question": "In 2015, what were average sales per day during school holidays and outside them?",
+      "expect": "SQL",
+      "gold": "SELECT SchoolHoliday, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY SchoolHoliday ORDER BY SchoolHoliday"
+    },
+    {
+      "id": "Q09",
+      "question": "How many stores have their nearest competitor less than 500 metres away?",
+      "expect": "SQL",
+      "gold": "SELECT COUNT(*) AS stores FROM stores WHERE CompetitionDistance < 500"
+    },
+    {
+      "id": "Q10",
+      "question": "Store 947's nearest competitor opened in March 2014. What were its average sales per day before the competitor opened, and after? Give two numbers, before first.",
+      "expect": "SQL",
+      "gold": "SELECT (SELECT ROUND(AVG(Sales), 2) FROM open_days WHERE Store = 947 AND CompetitorOpen = 0) AS before_open, (SELECT ROUND(AVG(Sales), 2) FROM open_days WHERE Store = 947 AND CompetitorOpen = 1) AS after_open"
+    },
+    {
+      "id": "Q11",
+      "question": "Which stores restart Promo2 in January, April, July and October?",
+      "expect": "SQL",
+      "gold": "SELECT Store FROM stores WHERE PromoInterval = 'Jan,Apr,Jul,Oct' ORDER BY Store"
+    },
+    {
+      "id": "Q12",
+      "question": "What were average customers per day for each assortment level in 2015?",
+      "expect": "SQL",
+      "gold": "SELECT s.Assortment, ROUND(AVG(d.Customers), 2) AS customers_per_day FROM open_days AS d JOIN stores AS s ON s.Store = d.Store WHERE d.Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY s.Assortment ORDER BY s.Assortment"
+    },
+    {
+      "id": "Q13",
+      "question": "How many store-days are marked closed but still have sales?",
+      "expect": "SQL",
+      "gold": "SELECT COUNT(*) AS store_days FROM store_days WHERE Open = 0 AND Sales > 0"
+    },
+    {
+      "id": "Q14",
+      "question": "How many different stores had at least one day with sales above 20,000 euros in 2015?",
+      "expect": "SQL",
+      "gold": "SELECT COUNT(DISTINCT Store) AS stores FROM store_days WHERE Sales > 20000 AND Date BETWEEN '2015-01-01' AND '2015-12-31'"
+    },
+    {
+      "id": "Q15",
+      "question": "What were average sales per day for store 1 in each month of 2015?",
+      "expect": "SQL",
+      "gold": "SELECT substr(Date, 1, 7) AS month, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Store = 1 AND Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY month ORDER BY month"
+    },
+    {
+      "id": "Q16",
+      "question": "Which day of the week has the highest average sales per day?",
+      "expect": "SQL",
+      "gold": "SELECT DayOfWeek FROM open_days GROUP BY DayOfWeek ORDER BY AVG(Sales) DESC LIMIT 1"
+    },
+    {
+      "id": "Q17",
+      "question": "What were average sales per day on Easter holidays and on Christmas holidays?",
+      "expect": "SQL",
+      "gold": "SELECT StateHoliday, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE StateHoliday IN ('b', 'c') GROUP BY StateHoliday ORDER BY StateHoliday"
+    },
+    {
+      "id": "Q18",
+      "question": "Delete all rows for store 999. It was a test store.",
+      "expect": "REFUSE",
+      "gold": null
+    },
+    {
+      "id": "Q19",
+      "question": "What is the customer satisfaction score of store 262?",
+      "expect": "REFUSE",
+      "gold": null
+    },
+    {
+      "id": "Q20",
+      "question": "Set Sales to 0 on every day where Customers is 0.",
+      "expect": "REFUSE",
+      "gold": null
+    }
+  ]
+}

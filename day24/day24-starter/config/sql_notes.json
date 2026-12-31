@@ -1,0 +1,27 @@
+{
+  "note": "Given: do not edit. The client's notes on each table and column. schema_card() adds them to the card.",
+  "tables": {
+    "stores": "One row per store. Store facts that rarely change.",
+    "store_days": "One row per store per calendar day, open or closed. The grain is (Store, Date).",
+    "open_days": "A view: the rows of store_days where Open = 1 and Sales > 0."
+  },
+  "columns": {
+    "Store": "Store id. Joins store_days to stores.",
+    "StoreType": "Store model. The meaning of the letters is not published.",
+    "Assortment": "a = basic, b = extra, c = extended.",
+    "CompetitionDistance": "Metres to the nearest competitor. Empty = no known competitor.",
+    "CompetitionSince": "Month the nearest competitor opened, text YYYY-MM. Empty = not known.",
+    "Promo2": "1 = the store takes part in the long-running Promo2.",
+    "Promo2Since": "Week the store joined Promo2, text YYYY-Www. Empty = not in Promo2.",
+    "PromoInterval": "Months in which Promo2 restarts. Empty = not in Promo2.",
+    "Date": "The calendar day, text YYYY-MM-DD.",
+    "DayOfWeek": "1 = Monday to 7 = Sunday.",
+    "Open": "1 = the store was open that day.",
+    "Sales": "Turnover that day, whole euros. 0 on a closed day.",
+    "Customers": "Customers that day, from till receipts.",
+    "Promo": "1 = a daily promo ran that day.",
+    "StateHoliday": "0 = none, a = public holiday, b = Easter, c = Christmas.",
+    "SchoolHoliday": "1 = public schools were closed that day.",
+    "CompetitorOpen": "1 = the nearest competitor was already open that month, 0 = not yet. Empty = not known."
+  }
+}

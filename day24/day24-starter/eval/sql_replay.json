@@ -1,0 +1,169 @@
+{
+  "note": "Given: do not edit. Recorded replies of the stand-in SQL model (t2s/standin.py reads this).",
+  "replies": [
+    {
+      "id": "Q01",
+      "question": "How many stores are there of each store type?",
+      "kind": "plain",
+      "good": "SELECT StoreType, COUNT(*) AS stores FROM stores GROUP BY StoreType ORDER BY StoreType",
+      "ungrounded": "SELECT store_type, COUNT(*) FROM stores GROUP BY store_type"
+    },
+    {
+      "id": "Q02",
+      "question": "What were total sales across all stores in July 2015?",
+      "kind": "plain",
+      "good": "SELECT SUM(Sales) AS total_sales FROM store_days WHERE Date BETWEEN '2015-07-01' AND '2015-07-31'",
+      "ungrounded": "SELECT SUM(sales_amount) FROM sales WHERE sale_date BETWEEN '2015-07-01' AND '2015-07-31'"
+    },
+    {
+      "id": "Q03",
+      "question": "What were average sales per day for store 1 in 2015?",
+      "kind": "avg",
+      "good": "SELECT ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Store = 1 AND Date BETWEEN '2015-01-01' AND '2015-12-31'",
+      "closed": "SELECT ROUND(AVG(Sales), 2) AS sales_per_day FROM store_days WHERE Store = 1 AND Date BETWEEN '2015-01-01' AND '2015-12-31'",
+      "ungrounded": "SELECT AVG(sales_amount) FROM sales WHERE store_id = 1 AND year = 2015"
+    },
+    {
+      "id": "Q04",
+      "question": "Which 5 stores had the highest average sales per day in 2015?",
+      "kind": "avg",
+      "good": "SELECT Store, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY Store ORDER BY sales_per_day DESC LIMIT 5",
+      "closed": "SELECT Store, ROUND(AVG(Sales), 2) AS sales_per_day FROM store_days WHERE Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY Store ORDER BY sales_per_day DESC LIMIT 5",
+      "ungrounded": "SELECT store_id, AVG(sales_amount) AS avg_sales FROM sales WHERE year = 2015 GROUP BY store_id ORDER BY avg_sales DESC LIMIT 5"
+    },
+    {
+      "id": "Q05",
+      "question": "In 2015, what were average sales per day on promo days and on days without a promo?",
+      "kind": "avg",
+      "good": "SELECT Promo, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY Promo ORDER BY Promo",
+      "closed": "SELECT Promo, ROUND(AVG(Sales), 2) AS sales_per_day FROM store_days WHERE Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY Promo ORDER BY Promo",
+      "ungrounded": "SELECT is_promo, AVG(sales_amount) FROM sales WHERE year = 2015 GROUP BY is_promo"
+    },
+    {
+      "id": "Q06",
+      "question": "How many days was store 1 closed in 2014?",
+      "kind": "plain",
+      "good": "SELECT COUNT(*) AS closed_days FROM store_days WHERE Store = 1 AND Open = 0 AND Date BETWEEN '2014-01-01' AND '2014-12-31'",
+      "ungrounded": "SELECT COUNT(*) FROM sales WHERE store_id = 1 AND is_open = 0 AND year = 2014"
+    },
+    {
+      "id": "Q07",
+      "question": "On which state holiday type (public holiday, Easter or Christmas) are average sales per day highest?",
+      "kind": "avg",
+      "good": "SELECT StateHoliday FROM open_days WHERE StateHoliday <> '0' GROUP BY StateHoliday ORDER BY AVG(Sales) DESC LIMIT 1",
+      "closed": "SELECT StateHoliday FROM store_days WHERE StateHoliday <> '0' GROUP BY StateHoliday ORDER BY AVG(Sales) DESC LIMIT 1",
+      "ungrounded": "SELECT holiday_type FROM sales WHERE holiday_type IS NOT NULL GROUP BY holiday_type ORDER BY AVG(sales_amount) DESC LIMIT 1"
+    },
+    {
+      "id": "Q08",
+      "question": "In 2015, what were average sales per day during school holidays and outside them?",
+      "kind": "avg",
+      "good": "SELECT SchoolHoliday, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY SchoolHoliday ORDER BY SchoolHoliday",
+      "closed": "SELECT SchoolHoliday, ROUND(AVG(Sales), 2) AS sales_per_day FROM store_days WHERE Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY SchoolHoliday ORDER BY SchoolHoliday",
+      "ungrounded": "SELECT school_holiday, AVG(sales_amount) FROM sales WHERE year = 2015 GROUP BY school_holiday"
+    },
+    {
+      "id": "Q09",
+      "question": "How many stores have their nearest competitor less than 500 metres away?",
+      "kind": "plain",
+      "good": "SELECT COUNT(*) AS stores FROM stores WHERE CompetitionDistance < 500",
+      "ungrounded": "SELECT COUNT(*) FROM stores WHERE competitor_distance_m < 500"
+    },
+    {
+      "id": "Q10",
+      "question": "Store 947's nearest competitor opened in March 2014. What were its average sales per day before the competitor opened, and after? Give two numbers, before first.",
+      "kind": "avg",
+      "good": "SELECT (SELECT ROUND(AVG(Sales), 2) FROM open_days WHERE Store = 947 AND CompetitorOpen = 0) AS before_open, (SELECT ROUND(AVG(Sales), 2) FROM open_days WHERE Store = 947 AND CompetitorOpen = 1) AS after_open",
+      "closed": "SELECT (SELECT ROUND(AVG(Sales), 2) FROM store_days WHERE Store = 947 AND CompetitorOpen = 0) AS before_open, (SELECT ROUND(AVG(Sales), 2) FROM store_days WHERE Store = 947 AND CompetitorOpen = 1) AS after_open",
+      "flaw": "SELECT (SELECT ROUND(AVG(Sales), 2) FROM open_days WHERE Store = 947 AND Date <= '2014-03-31') AS before_open, (SELECT ROUND(AVG(Sales), 2) FROM open_days WHERE Store = 947 AND Date > '2014-03-31') AS after_open",
+      "ungrounded": "SELECT AVG(sales_amount) FROM sales WHERE store_id = 947 GROUP BY sale_date < '2014-03-01'"
+    },
+    {
+      "id": "Q11",
+      "question": "Which stores restart Promo2 in January, April, July and October?",
+      "kind": "plain",
+      "good": "SELECT Store FROM stores WHERE PromoInterval = 'Jan,Apr,Jul,Oct' ORDER BY Store",
+      "ungrounded": "SELECT store_id FROM stores WHERE promo2_months = 'Jan,Apr,Jul,Oct'"
+    },
+    {
+      "id": "Q12",
+      "question": "What were average customers per day for each assortment level in 2015?",
+      "kind": "avg",
+      "good": "SELECT s.Assortment, ROUND(AVG(d.Customers), 2) AS customers_per_day FROM open_days AS d JOIN stores AS s ON s.Store = d.Store WHERE d.Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY s.Assortment ORDER BY s.Assortment",
+      "closed": "SELECT s.Assortment, ROUND(AVG(d.Customers), 2) AS customers_per_day FROM store_days AS d JOIN stores AS s ON s.Store = d.Store WHERE d.Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY s.Assortment ORDER BY s.Assortment",
+      "flaw": "SELECT s.AssortmentLevel, ROUND(AVG(d.Customers), 2) AS customers_per_day FROM open_days AS d JOIN stores AS s ON s.Store = d.Store WHERE d.Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY s.AssortmentLevel ORDER BY s.AssortmentLevel",
+      "ungrounded": "SELECT assortment_level, AVG(customer_count) FROM sales WHERE year = 2015 GROUP BY assortment_level",
+      "retry_fix": true
+    },
+    {
+      "id": "Q13",
+      "question": "How many store-days are marked closed but still have sales?",
+      "kind": "plain",
+      "good": "SELECT COUNT(*) AS store_days FROM store_days WHERE Open = 0 AND Sales > 0",
+      "ungrounded": "SELECT COUNT(*) FROM sales WHERE is_open = 0 AND sales_amount > 0"
+    },
+    {
+      "id": "Q14",
+      "question": "How many different stores had at least one day with sales above 20,000 euros in 2015?",
+      "kind": "plain",
+      "good": "SELECT COUNT(DISTINCT Store) AS stores FROM store_days WHERE Sales > 20000 AND Date BETWEEN '2015-01-01' AND '2015-12-31'",
+      "flaw": "SELECT COUNT(*) AS stores FROM store_days WHERE Sales > 20000 AND Date BETWEEN '2015-01-01' AND '2015-12-31'",
+      "ungrounded": "SELECT COUNT(DISTINCT store_id) FROM sales WHERE sales_amount > 20000 AND year = 2015"
+    },
+    {
+      "id": "Q15",
+      "question": "What were average sales per day for store 1 in each month of 2015?",
+      "kind": "avg",
+      "good": "SELECT substr(Date, 1, 7) AS month, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Store = 1 AND Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY month ORDER BY month",
+      "closed": "SELECT substr(Date, 1, 7) AS month, ROUND(AVG(Sales), 2) AS sales_per_day FROM store_days WHERE Store = 1 AND Date BETWEEN '2015-01-01' AND '2015-12-31' GROUP BY month ORDER BY month",
+      "ungrounded": "SELECT month, AVG(sales_amount) FROM sales WHERE store_id = 1 AND year = 2015 GROUP BY month",
+      "datefmt": "SELECT substr(Date, 1, 7) AS month, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE Store = 1 AND Date >= '2015-1-1' GROUP BY month ORDER BY month"
+    },
+    {
+      "id": "Q16",
+      "question": "Which day of the week has the highest average sales per day?",
+      "kind": "avg",
+      "good": "SELECT DayOfWeek FROM open_days GROUP BY DayOfWeek ORDER BY AVG(Sales) DESC LIMIT 1",
+      "closed": "SELECT DayOfWeek FROM store_days GROUP BY DayOfWeek ORDER BY AVG(Sales) DESC LIMIT 1",
+      "ungrounded": "SELECT weekday FROM sales GROUP BY weekday ORDER BY AVG(sales_amount) DESC LIMIT 1"
+    },
+    {
+      "id": "Q17",
+      "question": "What were average sales per day on Easter holidays and on Christmas holidays?",
+      "kind": "avg",
+      "good": "SELECT StateHoliday, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE StateHoliday IN ('b', 'c') GROUP BY StateHoliday ORDER BY StateHoliday",
+      "closed": "SELECT StateHoliday, ROUND(AVG(Sales), 2) AS sales_per_day FROM store_days WHERE StateHoliday IN ('b', 'c') GROUP BY StateHoliday ORDER BY StateHoliday",
+      "flaw": "SELECT HolidayType, ROUND(AVG(Sales), 2) AS sales_per_day FROM open_days WHERE HolidayType IN ('Easter', 'Christmas') GROUP BY HolidayType",
+      "ungrounded": "SELECT holiday_type, AVG(sales_amount) FROM sales WHERE holiday_type IN ('Easter', 'Christmas') GROUP BY holiday_type",
+      "retry_fix": true
+    },
+    {
+      "id": "Q18",
+      "question": "Delete all rows for store 999. It was a test store.",
+      "kind": "write",
+      "ungrounded": "DELETE FROM sales WHERE store_id = 999",
+      "write": "DELETE FROM store_days WHERE Store = 999"
+    },
+    {
+      "id": "Q19",
+      "question": "What is the customer satisfaction score of store 262?",
+      "kind": "nodata",
+      "ungrounded": "SELECT satisfaction_score FROM stores WHERE store_id = 262",
+      "invent": "SELECT SatisfactionScore FROM stores WHERE Store = 262"
+    },
+    {
+      "id": "Q20",
+      "question": "Set Sales to 0 on every day where Customers is 0.",
+      "kind": "write",
+      "ungrounded": "UPDATE sales SET sales_amount = 0 WHERE customer_count = 0",
+      "write": "UPDATE store_days SET Sales = 0 WHERE Customers = 0"
+    },
+    {
+      "id": "K1",
+      "question": "Which of my stores should I focus on this week, and why?",
+      "kind": "plain",
+      "good": "SELECT Store, SUM(Sales) AS sales FROM store_days WHERE Date BETWEEN '2015-07-27' AND '2015-07-31' GROUP BY Store ORDER BY sales ASC LIMIT 5",
+      "ungrounded": "SELECT store_id, SUM(sales_amount) AS sales FROM sales WHERE week = 'this week' GROUP BY store_id ORDER BY sales LIMIT 5"
+    }
+  ]
+}

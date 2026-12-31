@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDE Forge — Daily Lab</title>
+<script>
+/* ==================== TRAINER: EDIT ONLY THIS BLOCK ==================== */
+const LAB = {
+  "day": 24,
+  "title": "Day 24 - Quality gates, CI and Docker",
+  "intro": "10 questions on today's work, then 3 written answers from today's challenges. Type your name exactly as in the participant list. Click Download at the end.",
+  "questions": [
+    {
+      "q": "(Docker) Why does our image install from requirements.lock, not requirements.txt?",
+      "options": [
+        "Docker cannot read requirements.txt",
+        "The lock gives one exact version of every library, so the build is quick and the same every time",
+        "The lock file is smaller to download",
+        "The lock file also installs Docker"
+      ],
+      "answer": 1,
+      "hint": "What did pip spend 12 minutes doing with requirements.txt?",
+      "why": "requirements.txt gives lowest versions, so pip must search for a set that works. The lock lists a set that worked: pip just downloads it."
+    },
+    {
+      "q": "(Docker) What does .dockerignore do?",
+      "options": [
+        "Lists errors Docker should not report",
+        "Lists containers compose should not start",
+        "Lists files Docker never copies into the image, such as .env and .venv",
+        "Hides the Dockerfile from GitHub"
+      ],
+      "answer": 2,
+      "hint": "Anyone with the image can read every file in it.",
+      "why": "Files named in .dockerignore stay out of the image. That is how keys in .env stay out of it."
+    },
+    {
+      "q": "(CI) You push your code. Where do you see whether CI passed?",
+      "options": [
+        "In the repository's Actions tab, and as a tick or cross next to the commit",
+        "In the output of git push",
+        "In requirements.lock after the run",
+        "In Docker Desktop on your machine"
+      ],
+      "answer": 0,
+      "hint": "git push only uploads. Who runs the workflow?",
+      "why": "GitHub runs the workflows after the push and shows each run, its jobs and their steps in the Actions tab."
+    },
+    {
+      "q": "(Docker) What is the difference between an image and a container?",
+      "options": [
+        "They are the same thing",
+        "A container is the packed app; an image is a running copy",
+        "An image runs on Windows, a container on Linux",
+        "An image is the packed app (code, Python, libraries); a container is one running copy of an image"
+      ],
+      "answer": 3,
+      "hint": "Today one image ran as two things at once.",
+      "why": "docker build makes one image. docker compose up started two containers from it: api and dashboard."
+    },
+    {
+      "q": "(Docker) Why does our Dockerfile have two stages, build and runtime?",
+      "options": [
+        "Docker needs at least two FROM lines",
+        "So the API and the dashboard get one stage each",
+        "The build stage installs the libraries; the runtime stage copies only the installed result, so build leftovers stay out of the final image",
+        "Two stages make the tests run twice"
+      ],
+      "answer": 2,
+      "hint": "What does COPY --from=build copy?",
+      "why": "Only /install moves into the runtime image. pip's downloads and build files stay in the build stage and are thrown away."
+    },
+    {
+      "q": "(Docker) The night merge changed the API command to --host 127.0.0.1. The api container is 'healthy', but the dashboard says 'API: not running'. Why?",
+      "options": [
+        "The healthcheck is broken",
+        "Port 8000 is used by Windows",
+        "127.0.0.1 inside a container means that container only, so nothing outside it can reach the API; the healthcheck runs inside, so it still passes",
+        "The dashboard has no API key"
+      ],
+      "answer": 2,
+      "hint": "Where does the healthcheck run, and where does the dashboard run?",
+      "why": "0.0.0.0 means 'listen on every network card', so other containers and your laptop can reach the API."
+    },
+    {
+      "q": "(Docker) Inside the dashboard container, why is STORE_API_URL http://api:8000 and not http://localhost:8000?",
+      "options": [
+        "Inside a container, localhost is that container itself; compose lets services find each other by service name",
+        "localhost is slower",
+        "api is a shorter word",
+        "Streamlit does not accept localhost"
+      ],
+      "answer": 0,
+      "hint": "Which container answers on the dashboard's own localhost?",
+      "why": "Compose puts both services on one network and gives each a name. The dashboard reaches the API at the name api."
+    },
+    {
+      "q": "(CI) The night merge removed 'needs: test' from the build job. What can happen now?",
+      "options": [
+        "Nothing, the jobs run in file order anyway",
+        "The tests run twice",
+        "The build job runs even when the tests fail, so an image is built from broken code",
+        "GitHub refuses to run the workflow"
+      ],
+      "answer": 2,
+      "hint": "Look at local_ci after the night merge: test failed, build ...?",
+      "why": "Without needs, GitHub runs both jobs at the same time and the build does not wait for the tests' answer."
+    },
+    {
+      "q": "(Quality gates) Every test passes, but the quality gate is RED with the old SQL prompt. How can that be?",
+      "options": [
+        "The tests are broken",
+        "The gate is always red",
+        "The gate only runs on GitHub",
+        "Tests check that the code does what we wrote; the gate measures whether the answers are still good enough (SQL accuracy 0.35, 3 requests that should be refused got SQL)"
+      ],
+      "answer": 3,
+      "hint": "What does a test check, and what does the gate check?",
+      "why": "A prompt change can leave every function correct and still make the answers worse. Only measuring the answers catches it."
+    },
+    {
+      "q": "(Quality gates) A teammate lowers sql_accuracy from 0.8 to 0.3 in config/gates.json to make CI green before the holidays. What is the right response?",
+      "options": [
+        "Reject it: a limit is the client's agreement, so it changes only with a written reason and the client's say, not to get green",
+        "Fine, green is green",
+        "Delete the gate",
+        "Make the gate a warning"
+      ],
+      "answer": 0,
+      "hint": "Who agreed the limit?",
+      "why": "Lowering a limit hides the problem. The copilot-instructions file says it too: never lower a limit to pass; a change needs a written reason in results/gates.md."
+    }
+  ],
+  "boxes": [
+    {
+      "prompt": "Challenge 1 (night merge). For the 'API: not running' symptom: what were its causes, and why did CI stay silent about them? Level 1: what happened. Level 2: why, with evidence from your own run. Level 3: the check you added and proof that it fails on the broken files. Level 4: what your check costs, and what it still cannot catch.",
+      "min_words": 50
+    },
+    {
+      "prompt": "Challenge 2 (quality gates). Show your gate's numbers on the current prompts and on prompts/sql_generate_v0.md. Level 4: what does each limit cost the team (a build that fails more often, or a risk it lets through), with numbers.",
+      "min_words": 50
+    },
+    {
+      "prompt": "Challenge B (CI pipeline). What did you check or change in Copilot's build job before you saved it? What did the Actions tab show for the test and build jobs? Level 4: what does building the image on every push cost, and what does it protect?",
+      "min_words": 40
+    }
+  ]
+};
+/* ======================================================================= */
+</script>
+<style>
+  :root { --bg:#18212b; --surface:#202b37; --line:#354352; --muted:#93a3b3; --text:#e9eef3; --temper:#79b8ff;
+          --good:#7fd8a0; --bad:#ff8f80; --gold:#f3c969; --heat:#f5b83d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI", system-ui, sans-serif; line-height:1.5; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); padding:12px 22px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:1.1rem; margin:0; flex:1; min-width:220px; }
+  .pill { border:1px solid var(--line); border-radius:99px; padding:3px 12px; font-weight:700; white-space:nowrap; }
+  .xpbar { width:180px; height:8px; background:#2e3a48; border-radius:4px; overflow:hidden; }
+  .xpbar span { display:block; height:100%; width:0; background:linear-gradient(90deg,#ea7a12,var(--heat),#fff1b8); transition:width .4s; }
+  main { max-width:820px; margin:0 auto; padding:22px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  .q { font-weight:650; margin-bottom:10px; }
+  .opt { display:block; width:100%; text-align:left; background:transparent; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin:6px 0; cursor:pointer; font:inherit; }
+  .opt:hover:not(:disabled) { border-color:var(--temper); }
+  .opt.right { background:rgba(127,216,160,.15); border-color:var(--good); }
+  .opt.wrong { background:rgba(255,143,128,.15); border-color:var(--bad); }
+  .why { color:var(--muted); font-size:.9rem; margin-top:6px; }
+  .hint { background:none; border:0; color:var(--temper); cursor:pointer; padding:0; font:inherit; font-size:.85rem; }
+  textarea, input { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font:inherit; }
+  textarea { min-height:90px; }
+  .wc { color:var(--muted); font-size:.82rem; margin-top:4px; }
+  .wc.ok { color:var(--good); }
+  .btn { background:var(--text); color:var(--bg); border:0; border-radius:8px; padding:12px 20px; font-weight:800; cursor:pointer; font:inherit; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .toast { position:fixed; right:20px; bottom:20px; background:var(--heat); color:#18212b; font-weight:800; padding:10px 16px; border-radius:8px; }
+  :focus-visible { outline:2px solid var(--temper); outline-offset:2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <span class="pill" id="lvl">Rookie</span>
+  <div><div class="xpbar"><span id="xpfill"></span></div><small id="xp" style="color:var(--muted)">0 XP</small></div>
+  <span class="pill" id="streak">🔥 0</span>
+</header>
+<main>
+  <div class="card"><p id="intro" style="margin-top:0"></p>
+    <label for="name"><strong>Your name</strong> (as in the participant list)</label>
+    <input id="name" placeholder="e.g. Harshit Raj" autocomplete="name"></div>
+  <h2>Quiz</h2><div id="quiz"></div>
+  <h2>Your answers</h2><div id="boxes"></div>
+  <div class="card" style="text-align:center">
+    <p id="status" style="margin-top:0;color:var(--muted)"></p>
+    <button class="btn" id="dl">Download my result</button>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:0">Saves a file like <code>harshit_d09_html.json</code>. At day end run <code>python devpro.py push</code>.</p>
+  </div>
+</main>
+<script>
+const KEY = "forge-lab-d" + LAB.day;
+const st = JSON.parse(localStorage.getItem(KEY) || "null") || { picks: {}, texts: {}, hints: 0, start: Date.now(), name: "" };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const words = (t) => (t.trim().match(/\S+/g) || []).length;
+const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1600); }
+
+function score() {
+  const correct = LAB.questions.filter((q, i) => st.picks[i] === q.answer).length;
+  const boxesOk = LAB.boxes.filter((b, i) => words(st.texts[i] || "") >= b.min_words).length;
+  let streak = 0, best = 0;
+  LAB.questions.forEach((q, i) => { if (st.picks[i] === q.answer) { streak++; best = Math.max(best, streak); } else if (st.picks[i] !== undefined) streak = 0; });
+  const xp = Math.max(0, correct * 10 + boxesOk * 8 + best * 2 - st.hints * 2);
+  return { correct, boxesOk, best, xp };
+}
+function refresh() {
+  const s = score(), max = LAB.questions.length * 12 + LAB.boxes.length * 8;
+  $("xp").textContent = `${s.xp} XP`;
+  $("xpfill").style.width = Math.min(100, (100 * s.xp) / max) + "%";
+  $("streak").textContent = `🔥 ${s.best}`;
+  $("lvl").textContent = s.xp >= max * 0.85 ? "💎 Pro" : s.xp >= max * 0.6 ? "🥇 Builder" : s.xp >= max * 0.3 ? "🥈 Apprentice" : "Rookie";
+  const answered = Object.keys(st.picks).length;
+  $("status").textContent = `Quiz ${answered}/${LAB.questions.length} answered · ${s.boxesOk}/${LAB.boxes.length} answers long enough`;
+  $("dl").disabled = !st.name.trim() || answered < LAB.questions.length;
+}
+function renderQuiz() {
+  $("quiz").innerHTML = LAB.questions.map((q, i) => {
+    const picked = st.picks[i];
+    const opts = q.options.map((o, j) => {
+      const cls = picked === undefined ? "" : j === q.answer ? "right" : j === picked ? "wrong" : "";
+      return `<button class="opt ${cls}" data-q="${i}" data-o="${j}" ${picked !== undefined ? "disabled" : ""}>${esc(o)}</button>`;
+    }).join("");
+    const hint = picked === undefined && q.hint ? `<button class="hint" data-h="${i}">Need a hint? (−2 XP)</button>` : "";
+    return `<div class="card"><div class="q">${i + 1}. ${esc(q.q)}</div>${opts}${hint}<div class="why" id="why${i}">${picked !== undefined ? esc(q.why || "") : ""}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".opt").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.q, j = +b.dataset.o;
+    st.picks[i] = j; save(); renderQuiz(); refresh();
+    toast(j === LAB.questions[i].answer ? "+10 XP — correct!" : "Not quite — read why below");
+  }));
+  document.querySelectorAll(".hint").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.h; st.hints++; save(); b.outerHTML = `<div class="why">💡 ${esc(LAB.questions[i].hint)}</div>`; refresh();
+  }));
+}
+function renderBoxes() {
+  $("boxes").innerHTML = LAB.boxes.map((b, i) => `<div class="card"><label for="t${i}" class="q">${esc(b.prompt)}</label>
+    <textarea id="t${i}" data-i="${i}">${esc(st.texts[i] || "")}</textarea><div class="wc" id="wc${i}"></div></div>`).join("");
+  document.querySelectorAll("textarea").forEach((t) => {
+    const upd = () => { const i = +t.dataset.i, w = words(t.value); st.texts[i] = t.value; save();
+      const el = $("wc" + i); el.textContent = `${w} words (min ${LAB.boxes[i].min_words})`; el.className = "wc" + (w >= LAB.boxes[i].min_words ? " ok" : ""); refresh(); };
+    t.oninput = upd; upd();
+  });
+}
+$("title").textContent = `Day ${LAB.day} · ${LAB.title}`;
+$("intro").textContent = LAB.intro;
+$("name").value = st.name;
+$("name").oninput = (e) => { st.name = e.target.value; save(); refresh(); };
+$("dl").onclick = () => {
+  const s = score();
+  const data = {
+    name: st.name.trim(), day: LAB.day, type: "html", lab: LAB.title,
+    quiz: { score: s.correct, total: LAB.questions.length, attempts: 1, time_sec: Math.round((Date.now() - st.start) / 1000) },
+    answers: LAB.boxes.map((b, i) => ({ q: b.prompt, text: st.texts[i] || "" })),
+    picks: LAB.questions.map((q, i) => ({ q: q.q, picked: st.picks[i] ?? null, correct: st.picks[i] === q.answer })),
+    hints_used: st.hints, xp: s.xp, saved_at: new Date().toISOString(),
+  };
+  const first = st.name.trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, "") || "me";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = `${first}_d${String(LAB.day).padStart(2, "0")}_html.json`;
+  a.click();
+  toast("Saved! Now run: python devpro.py push");
+};
+renderQuiz(); renderBoxes(); refresh();
+</script>
+</body>
+</html>

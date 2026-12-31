@@ -1,0 +1,26 @@
+# Day 24: the CI pipeline. GitHub runs it on every push and pull request.
+# Push to GitHub, then open the Actions tab. (Optional quick check before a push: python -m scripts.local_ci)
+# Day 11's tests.yml stays as it is (its own client tests check it). This file is the full pipeline:
+# test, then build the image, then (Challenge 2) the quality gate.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install exact versions from the lock file (about 30 seconds)
+        run: pip install -r requirements.lock
+      - name: Locked files unchanged
+        run: python -m scripts.check_locked
+      - name: Tests with coverage gate
+        run: python -m pytest -q --cov --cov-report=term-missing --cov-fail-under=70
+
+  # B2: your lines go here
